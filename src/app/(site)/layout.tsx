@@ -9,7 +9,7 @@ export async function generateMetadata(): Promise<Metadata> {
   const s = await getSiteSettings();
   return {
     title: { default: `${s.name} | ${s.tagline}`, template: `%s | ${s.name}` },
-    description: `${s.slogan} Dance classes every Friday in ${s.address.city}. First class is free.`,
+    description: s.seoDescription || s.slogan,
   };
 }
 

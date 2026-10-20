@@ -1,0 +1,323 @@
+import { CogIcon } from "@sanity/icons/Cog";
+import { DocumentTextIcon } from "@sanity/icons/DocumentText";
+import { HomeIcon } from "@sanity/icons/Home";
+import { defineArrayMember, defineField, defineType } from "sanity";
+import { noEmDash } from "../objects";
+
+const links = (name: string, title: string, description?: string) =>
+  defineField({ name, title, description, type: "array", of: [defineArrayMember({ type: "link" })] });
+
+const seoFields = [
+  defineField({ name: "seoTitle", title: "SEO title", type: "string", group: "seo" }),
+  defineField({ name: "seoDescription", title: "SEO description", type: "text", rows: 2, group: "seo", validation: (r) => r.max(160) }),
+];
+const groups = [
+  { name: "content", title: "Content", default: true },
+  { name: "seo", title: "SEO" },
+];
+
+// ---------- Site settings ----------
+
+export const siteSettings = defineType({
+  name: "siteSettings",
+  title: "Site settings",
+  type: "document",
+  icon: CogIcon,
+  groups: [
+    { name: "brand", title: "Brand", default: true },
+    { name: "contact", title: "Contact & social" },
+    { name: "navigation", title: "Navigation" },
+    { name: "hero", title: "Hero media" },
+    { name: "seo", title: "SEO" },
+  ],
+  fields: [
+    defineField({ name: "name", type: "string", group: "brand", validation: (r) => r.required() }),
+    defineField({
+      name: "logo",
+      type: "image",
+      group: "brand",
+      description: "SVG logo from the brand kit. Until it is uploaded, the logo lines below are typeset.",
+      options: { accept: "image/svg+xml,image/png" },
+    }),
+    defineField({ name: "logoLines", type: "array", group: "brand", of: [{ type: "string" }], validation: (r) => r.min(1) }),
+    defineField({ name: "tagline", type: "string", group: "brand", validation: (r) => r.custom(noEmDash) }),
+    defineField({ name: "slogan", type: "string", group: "brand", validation: (r) => r.custom(noEmDash) }),
+    defineField({
+      name: "address",
+      type: "object",
+      group: "contact",
+      fields: [
+        defineField({ name: "street", type: "string" }),
+        defineField({ name: "postcode", type: "string" }),
+        defineField({ name: "city", type: "string" }),
+        defineField({ name: "mapsUrl", title: "Google Maps link", type: "url" }),
+      ],
+    }),
+    defineField({ name: "scheduleSummary", type: "string", group: "contact", description: 'Footer line, e.g. "Every Friday 18:00 – 21:00"' }),
+    defineField({
+      name: "social",
+      type: "object",
+      group: "contact",
+      fields: [
+        defineField({ name: "instagram", type: "url" }),
+        defineField({ name: "tiktok", title: "TikTok", type: "url" }),
+        defineField({ name: "youtube", title: "YouTube", type: "url" }),
+        defineField({ name: "spotify", type: "url" }),
+        defineField({ name: "whatsapp", title: "WhatsApp link", type: "url", description: "https://wa.me/31…" }),
+        defineField({ name: "whatsappNumber", title: "WhatsApp number (display)", type: "string" }),
+        defineField({ name: "email", type: "string", validation: (r) => r.email() }),
+      ],
+    }),
+    defineField({
+      name: "nav",
+      title: "Navigation",
+      type: "object",
+      group: "navigation",
+      fields: [
+        links("homeDesktop", "Home, desktop", "Links next to the menu button on the home page."),
+        links("homeMobile", "Home, mobile"),
+        links("innerMobile", "Other pages, mobile"),
+        links("overlay", "Full-screen menu"),
+        links("footerPages", "Footer: pages"),
+        links("legal", "Footer: legal"),
+      ],
+    }),
+    defineField({ name: "overlayCta", title: "Menu button", type: "link", group: "navigation" }),
+    defineField({
+      name: "hero",
+      type: "object",
+      group: "hero",
+      description: "Full-bleed footage on the home page, also shown blurred behind the menu.",
+      fields: [
+        defineField({ name: "still", title: "Still / poster (16:9)", type: "imageWithAlt", validation: (r) => r.required() }),
+        defineField({ name: "stillMobile", title: "Still / poster (9:16)", type: "imageWithAlt" }),
+        defineField({ name: "video", title: "Video (16:9, MP4)", type: "file", options: { accept: "video/mp4" } }),
+        defineField({ name: "videoMobile", title: "Video (9:16, MP4)", type: "file", options: { accept: "video/mp4" } }),
+      ],
+    }),
+    defineField({ name: "seoDescription", title: "Default SEO description", type: "text", rows: 2, group: "seo", validation: (r) => r.max(160) }),
+    defineField({ name: "ogImage", title: "Social share image", type: "image", group: "seo" }),
+  ],
+  preview: { prepare: () => ({ title: "Site settings" }) },
+});
+
+// ---------- Pages ----------
+
+export const homePage = defineType({
+  name: "homePage",
+  title: "Home",
+  type: "document",
+  icon: HomeIcon,
+  groups,
+  fields: [
+    defineField({ name: "heroScript", title: "Hero script line (desktop)", type: "string", group: "content", validation: (r) => r.custom(noEmDash) }),
+    defineField({
+      name: "heroCta",
+      title: "Hero call to action",
+      type: "object",
+      group: "content",
+      fields: [
+        defineField({ name: "heading", type: "string", description: "Anton, the loudest line.", validation: (r) => r.required().custom(noEmDash) }),
+        defineField({ name: "primary", type: "link" }),
+        defineField({ name: "secondary", type: "link" }),
+      ],
+    }),
+    defineField({ name: "ticker", type: "array", group: "content", of: [{ type: "string" }], validation: (r) => r.custom(noEmDash) }),
+    defineField({
+      name: "latestVideo",
+      type: "object",
+      group: "content",
+      fields: [
+        defineField({
+          name: "mode",
+          type: "string",
+          options: {
+            list: [
+              { title: "Newest post automatically", value: "auto" },
+              { title: "Pick a post", value: "manual" },
+            ],
+            layout: "radio",
+          },
+          initialValue: "auto",
+        }),
+        defineField({
+          name: "source",
+          type: "string",
+          options: { list: ["instagram", "youtube"], layout: "radio" },
+          initialValue: "instagram",
+        }),
+        defineField({ name: "url", title: "Post URL", type: "url", hidden: ({ parent }) => parent?.mode !== "manual" }),
+        defineField({ name: "poster", type: "imageWithAlt", description: "Optional. Overrides the post's own thumbnail." }),
+        defineField({ name: "title", type: "string", validation: (r) => r.custom(noEmDash) }),
+        defineField({ name: "meta", type: "string", description: '"K-pop · Choreography by … · 12 Oct 2026"' }),
+        defineField({ name: "blurb", type: "text", rows: 2, validation: (r) => r.custom(noEmDash) }),
+        defineField({ name: "more", title: "More link", type: "link" }),
+      ],
+    }),
+    defineField({
+      name: "positioning",
+      type: "object",
+      group: "content",
+      fields: [
+        defineField({ name: "heading", type: "text", rows: 2, description: "One line per row.", validation: (r) => r.custom(noEmDash) }),
+        defineField({ name: "body", type: "paragraphs" }),
+      ],
+    }),
+    defineField({
+      name: "sections",
+      title: "Section headings",
+      type: "object",
+      group: "content",
+      fields: [
+        defineField({ name: "classes", type: "string", initialValue: "Classes" }),
+        defineField({ name: "classesLink", type: "link" }),
+        defineField({ name: "schedule", type: "string", initialValue: "Every Friday" }),
+        defineField({ name: "scheduleLink", type: "link" }),
+        defineField({ name: "scheduleRowCta", title: "Row button", type: "string", initialValue: "Book trial" }),
+        defineField({ name: "prices", type: "string", initialValue: "Prices" }),
+        defineField({ name: "pricesLink", type: "link" }),
+        defineField({ name: "agenda", type: "string", initialValue: "Agenda" }),
+        defineField({ name: "agendaLink", type: "link" }),
+      ],
+    }),
+    defineField({
+      name: "community",
+      type: "object",
+      group: "content",
+      fields: [
+        defineField({ name: "watermark", type: "string", initialValue: "DDS" }),
+        defineField({ name: "script", type: "string" }),
+        defineField({ name: "heading", type: "string", validation: (r) => r.custom(noEmDash) }),
+        defineField({ name: "body", type: "paragraphs" }),
+        defineField({ name: "primary", type: "link" }),
+        defineField({ name: "secondary", type: "link" }),
+      ],
+    }),
+    defineField({
+      name: "founder",
+      type: "object",
+      group: "content",
+      fields: [
+        defineField({ name: "person", type: "reference", to: [{ type: "person" }] }),
+        defineField({ name: "teaser", type: "text", rows: 3, description: "Short version of the bio for the home page." }),
+        defineField({ name: "link", type: "link" }),
+      ],
+    }),
+    defineField({ name: "socialHeading", type: "string", group: "content", initialValue: "@d.nisdancestudio" }),
+    ...seoFields,
+  ],
+  preview: { prepare: () => ({ title: "Home" }) },
+});
+
+const page = (
+  name: string,
+  title: string,
+  fields: ReturnType<typeof defineField>[],
+) =>
+  defineType({
+    name,
+    title,
+    type: "document",
+    icon: DocumentTextIcon,
+    groups,
+    fields: [
+      defineField({ name: "header", type: "pageHeader", group: "content", validation: (r) => r.required() }),
+      ...fields.map((f) => ({ ...f, group: "content" })),
+      ...seoFields,
+    ],
+    preview: { prepare: () => ({ title }) },
+  });
+
+export const aboutPage = page("aboutPage", "About", [
+  defineField({ name: "introHeading", type: "string", validation: (r) => r.custom(noEmDash) }),
+  defineField({ name: "introBody", type: "paragraphs" }),
+  defineField({ name: "photo", type: "imageWithAlt" }),
+  defineField({ name: "photoCaption", type: "string" }),
+  defineField({ name: "pillars", title: "Mission / vision / values", type: "array", of: [defineArrayMember({ type: "feature" })] }),
+  defineField({ name: "founder", type: "reference", to: [{ type: "person" }] }),
+  defineField({ name: "founderScript", type: "string" }),
+  defineField({ name: "closing", type: "closing" }),
+]);
+
+export const classesPage = page("classesPage", "Classes", [
+  defineField({ name: "ticker", type: "array", of: [{ type: "string" }] }),
+  defineField({ name: "trialCta", title: "Class row: trial button", type: "string", initialValue: "Book your free trial" }),
+  defineField({ name: "regularCta", title: "Class row: sign-up link", type: "string", initialValue: "Sign up for regular classes" }),
+  defineField({ name: "signupHeading", type: "string", initialValue: "Sign up" }),
+  defineField({ name: "signupScript", type: "string" }),
+  defineField({
+    name: "trialForm",
+    type: "object",
+    fields: [
+      defineField({ name: "heading", type: "string" }),
+      defineField({ name: "body", type: "text", rows: 2 }),
+      defineField({ name: "submit", title: "Button", type: "string" }),
+    ],
+  }),
+  defineField({
+    name: "regularForm",
+    type: "object",
+    fields: [
+      defineField({ name: "heading", type: "string" }),
+      defineField({ name: "body", type: "text", rows: 2 }),
+      defineField({ name: "submit", title: "Button", type: "string" }),
+    ],
+  }),
+]);
+
+export const pricesPage = page("pricesPage", "Prices", [
+  defineField({ name: "monthlyHeading", type: "string", initialValue: "Monthly" }),
+  defineField({ name: "paygHeading", title: "Pay as you go heading", type: "string", initialValue: "Pay as you go" }),
+  defineField({ name: "faqHeading", type: "string", initialValue: "Good to know" }),
+  defineField({ name: "faq", title: "Good to know", type: "array", of: [defineArrayMember({ type: "feature" })] }),
+  defineField({ name: "closing", type: "closing" }),
+]);
+
+export const agendaPage = page("agendaPage", "Agenda", [
+  defineField({ name: "subscribe", title: "Add to calendar link", type: "link" }),
+  defineField({ name: "follow", title: "Follow link", type: "link" }),
+  defineField({ name: "allFilterLabel", type: "string", initialValue: "All" }),
+  defineField({ name: "pastHeading", type: "string", initialValue: "Already happened" }),
+  defineField({ name: "pastScript", type: "string" }),
+]);
+
+export const communityPage = page("communityPage", "Community", [
+  defineField({ name: "watermark", type: "string", initialValue: "DDS" }),
+  defineField({ name: "primary", type: "link" }),
+  defineField({ name: "secondary", type: "link" }),
+  defineField({
+    name: "groupChat",
+    type: "object",
+    fields: [
+      defineField({ name: "heading", type: "string" }),
+      defineField({ name: "body", type: "text", rows: 3 }),
+      defineField({ name: "cta", type: "link" }),
+      defineField({ name: "qr", title: "QR code", type: "image" }),
+    ],
+  }),
+  defineField({ name: "opportunitiesHeading", type: "string" }),
+  defineField({ name: "opportunitiesScript", type: "string" }),
+  defineField({ name: "opportunities", type: "array", of: [defineArrayMember({ type: "feature" })] }),
+  defineField({ name: "closing", type: "closing" }),
+]);
+
+export const contactPage = page("contactPage", "Contact", [
+  defineField({ name: "formHeading", type: "string", initialValue: "Send a message" }),
+  defineField({ name: "subjectPlaceholder", type: "string" }),
+  defineField({ name: "submitLabel", type: "string", initialValue: "Send" }),
+  defineField({ name: "mapHeading", type: "string" }),
+  defineField({ name: "mapWatermark", type: "string", initialValue: "058" }),
+]);
+
+export const singletonTypes = [
+  siteSettings,
+  homePage,
+  aboutPage,
+  classesPage,
+  pricesPage,
+  agendaPage,
+  communityPage,
+  contactPage,
+];
+
+export const singletonNames = new Set(singletonTypes.map((t) => t.name));

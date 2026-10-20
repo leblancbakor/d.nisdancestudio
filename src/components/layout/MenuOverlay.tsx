@@ -98,9 +98,11 @@ export const MenuOverlay = forwardRef<HTMLDivElement, MenuOverlayProps>(
                 ))}
               </ul>
             ) : null}
-            <Link href={overlayCta.href} onClick={onNavigate} className="btn-primary w-full md:w-auto">
-              {overlayCta.label}
-            </Link>
+            {overlayCta ? (
+              <Link href={overlayCta.href} onClick={onNavigate} className="btn-primary w-full md:w-auto">
+                {overlayCta.label}
+              </Link>
+            ) : null}
           </div>
         </div>
       </div>

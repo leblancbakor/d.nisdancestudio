@@ -1,0 +1,388 @@
+// Seed dataset, written in Sanity document shape.
+//
+// Two jobs:
+// 1. `npm run seed:export` turns it into seed/dataset.ndjson for
+//    `sanity dataset import`, so the Studio starts filled in.
+// 2. While no Sanity project ID is set, the site runs the same GROQ
+//    queries against these documents (groq-js), so there is one code path.
+//
+// Copy comes from the approved wireframes. Text in [brackets] is still to
+// be confirmed with Dinan and must not ship.
+
+type Doc = { _id: string; _type: string; [key: string]: unknown };
+
+let n = 0;
+const k = () => `k${(n++).toString(36)}`;
+const link = (label: string, href: string, extra: Record<string, unknown> = {}) => ({
+  _type: "link",
+  _key: k(),
+  label,
+  href,
+  ...extra,
+});
+const feature = (title: string, body: string) => ({ _type: "feature", _key: k(), title, body });
+const ref = (id: string) => ({ _type: "reference", _ref: id });
+const slug = (current: string) => ({ _type: "slug", current });
+
+const TRIAL = "/classes#free-trial";
+
+export const seedDocuments: Doc[] = [
+  // ---------------------------------------------------------- settings
+  {
+    _id: "siteSettings",
+    _type: "siteSettings",
+    name: "D.NIS Dance Studio",
+    logoLines: ["D.NIS", "Dance", "Studio"],
+    tagline: "Create. Move. Evolve.",
+    slogan: "There is room for all of us.",
+    address: {
+      street: "Ruiterskwartier 41",
+      postcode: "8911 BP",
+      city: "Leeuwarden",
+      mapsUrl: "https://www.google.com/maps/search/?api=1&query=Ruiterskwartier+41+8911+BP+Leeuwarden",
+    },
+    scheduleSummary: "Every Friday 18:00 – 21:00",
+    social: {
+      instagram: "https://www.instagram.com/d.nisdancestudio/",
+      tiktok: "https://www.tiktok.com/@d.nisdancestudio",
+      youtube: "https://www.youtube.com/@d.nisdancestudio",
+    },
+    nav: {
+      homeDesktop: [link("Schedule", "/#schedule"), link("Prices", "/prices"), link("Free trial", TRIAL, { accent: true })],
+      homeMobile: [link("Prices", "/prices"), link("Free trial", TRIAL, { accent: true })],
+      innerMobile: [link("Free trial", TRIAL, { accent: true })],
+      overlay: [
+        link("Home", "/"),
+        link("Classes", "/classes"),
+        link("Prices", "/prices"),
+        link("Agenda", "/agenda"),
+        link("Community", "/community"),
+        link("About", "/about"),
+        link("Contact", "/contact"),
+      ],
+      footerPages: [
+        link("About us", "/about", { shortLabel: "About" }),
+        link("Classes", "/classes"),
+        link("Prices", "/prices"),
+        link("Agenda", "/agenda"),
+        link("Community", "/community"),
+        link("Contact", "/contact"),
+      ],
+      legal: [link("Privacy", "/privacy"), link("Terms", "/terms")],
+    },
+    overlayCta: link("Book your free trial", TRIAL, { accent: true }),
+    seoDescription:
+      "Dance classes every Friday in Leeuwarden: K-pop, Urban Experienced and Foundations, taught by Dinan Seerden. First class is free.",
+  },
+
+  // ---------------------------------------------------------- people
+  {
+    _id: "person-dinan",
+    _type: "person",
+    name: "Dinan Seerden",
+    slug: slug("dinan-seerden"),
+    role: "Founder",
+    label: "Founder · Est. 2026",
+    bio: [
+      "[Background: training, companies, stages, years dancing.]",
+      "[Why a studio in Leeuwarden, and what Dinan wants every dancer to leave class with.]",
+    ],
+  },
+
+  // ---------------------------------------------------------- classes
+  {
+    _id: "class-kpop",
+    _type: "danceClass",
+    title: "K-pop",
+    slug: slug("k-pop"),
+    level: "all",
+    levelLabel: "All levels",
+    tagline: "Choreo to current K-pop",
+    description:
+      "Learn choreography to current K-pop tracks, broken down step by step. Clean execution, performance and your own flavour on top. Open to every level.",
+    order: 10,
+  },
+  {
+    _id: "class-urban",
+    _type: "danceClass",
+    title: "Urban Experienced",
+    shortTitle: "Urban Exp.",
+    slug: slug("urban-experienced"),
+    level: "experienced",
+    levelLabel: "Experienced",
+    tagline: "Push your limits",
+    description:
+      "For dancers with experience who want to be challenged. Faster choreography, musicality, texture and freestyle moments. We push your limits and give personal feedback every class.",
+    order: 20,
+  },
+  {
+    _id: "class-foundations",
+    _type: "danceClass",
+    title: "Foundations",
+    slug: slug("foundations"),
+    level: "beginner",
+    levelLabel: "Beginners",
+    tagline: "Technique and basics",
+    description:
+      "Where you start. Grooves, basics, body control and how to pick up choreography. No experience needed. Just show up. There is room for all of us.",
+    order: 30,
+  },
+
+  // ---------------------------------------------------------- schedule
+  { _id: "slot-kpop-fri", _type: "scheduleSlot", danceClass: ref("class-kpop"), weekday: 5, start: "18:00", end: "19:00", active: true },
+  { _id: "slot-urban-fri", _type: "scheduleSlot", danceClass: ref("class-urban"), weekday: 5, start: "19:00", end: "20:00", active: true },
+  { _id: "slot-foundations-fri", _type: "scheduleSlot", danceClass: ref("class-foundations"), weekday: 5, start: "20:00", end: "21:00", active: true },
+
+  // ---------------------------------------------------------- prices
+  {
+    _id: "plan-1x",
+    _type: "pricePlan",
+    title: "1x per week",
+    sku: slug("monthly-1x"),
+    kind: "monthly",
+    price: 28,
+    unitLabel: "/ month",
+    subtitle: "K-pop / Urban / Foundations",
+    description: "One class a week. K-pop, Urban Experienced or Foundations.",
+    classesPerWeek: 1,
+    ctaLabel: "Choose",
+    order: 10,
+  },
+  {
+    _id: "plan-2x",
+    _type: "pricePlan",
+    title: "2x per week",
+    sku: slug("monthly-2x"),
+    kind: "monthly",
+    price: 42,
+    unitLabel: "/ month",
+    subtitle: "2 classes by choice",
+    description: "Two classes by choice every week.",
+    classesPerWeek: 2,
+    ctaLabel: "Choose",
+    order: 20,
+  },
+  {
+    _id: "plan-unlimited",
+    _type: "pricePlan",
+    title: "Unlimited",
+    sku: slug("monthly-unlimited"),
+    kind: "monthly",
+    price: 67,
+    unitLabel: "/ month",
+    subtitle: "3+ classes per week",
+    description: "3+ classes per week. All three classes, every Friday.",
+    highlight: true,
+    highlightLabel: "best value!",
+    ctaLabel: "Choose",
+    order: 30,
+  },
+  {
+    _id: "plan-single",
+    _type: "pricePlan",
+    title: "Single class",
+    sku: slug("single-class"),
+    kind: "single",
+    price: 12,
+    unitLabel: "Per class",
+    subtitle: "Tag along whenever",
+    ctaLabel: "Book",
+    order: 40,
+  },
+  {
+    _id: "plan-pass-5",
+    _type: "pricePlan",
+    title: "5-class pass",
+    sku: slug("pass-5"),
+    kind: "pass",
+    price: 50,
+    unitLabel: "For 5 classes",
+    subtitle: "Valid for 3 months · €10 per class",
+    credits: 5,
+    validityMonths: 3,
+    ctaLabel: "Buy",
+    order: 50,
+  },
+
+  // ---------------------------------------------------------- pages
+  {
+    _id: "homePage",
+    _type: "homePage",
+    heroScript: "There is room for all of us.",
+    heroCta: {
+      heading: "First class is free.",
+      primary: link("Book your free trial", TRIAL, { accent: true }),
+      secondary: link("See prices", "/prices"),
+    },
+    ticker: [
+      "Create. Move. Evolve.",
+      "There is room for all of us",
+      "Every Friday · Leeuwarden",
+      "K-pop · Urban · Foundations",
+    ],
+    latestVideo: {
+      mode: "auto",
+      source: "instagram",
+      more: link("More videos on Instagram", "https://www.instagram.com/d.nisdancestudio/"),
+    },
+    positioning: {
+      heading: "Taught by Dinan Seerden.\nBuilt for your growth.",
+      body: [
+        "D.NIS Dance Studio focuses on personal development: we watch each dancer closely and give personal feedback, so you grow where you have the most potential.",
+        "Most of our dancers already have some experience, and every class is tailored to its level. New to dance? Foundations is where you start, and your first class is free. Classes are in English.",
+      ],
+    },
+    sections: {
+      classes: "Classes",
+      classesLink: link("All classes", "/classes"),
+      schedule: "Every Friday",
+      scheduleLink: link("Full schedule", "/classes"),
+      scheduleRowCta: "Book trial",
+      prices: "Prices",
+      pricesLink: link("All prices", "/prices"),
+      agenda: "Agenda",
+      agendaLink: link("All events", "/agenda"),
+    },
+    community: {
+      watermark: "DDS",
+      script: "not rivals, a community",
+      heading: "There is room for all of us.",
+      body: [
+        "A group chat with studio updates and dance news for everyone in the North of the Netherlands. Performances, music-video background work, new opportunities first.",
+        "International friendly: everything is in English, so students from everywhere dance together without a language barrier.",
+      ],
+      primary: link("Join the community", "/community"),
+      secondary: link("What we stand for", "/about"),
+    },
+    founder: {
+      person: ref("person-dinan"),
+      teaser:
+        "[3 to 4 lines: background, notable credits, why Dinan opened a studio in Leeuwarden. Our values: growth, equality, positivity, with respect, safety, discipline and a passion for dance.]",
+      link: link("About the studio", "/about"),
+    },
+    socialHeading: "@d.nisdancestudio",
+  },
+  {
+    _id: "aboutPage",
+    _type: "aboutPage",
+    header: { title: "About us", script: "founded 2026 by Dinan Seerden" },
+    introHeading: "A dance studio that focuses on personal development.",
+    introBody: [
+      "We carefully observe the dancer and give personal feedback. We help dancers grow in the areas where they have the most potential, so they build confidence, strengthen their performance and develop their own unique style.",
+      "We mainly work with dancers who already have some experience, so each class is tailored to the appropriate level. Our main objective is to support personal growth and a deeper understanding and stronger execution of dance.",
+    ],
+    photoCaption: "Friday class · Leeuwarden",
+    pillars: [
+      feature("Mission", "Help dancers grow where they have the most potential: confidence, performance and a style of their own. Every class is tailored to its level."),
+      feature("Vision", "A supportive environment that challenges dancers to push their limits and become the best version of themselves. We want to reach as many dancers as possible."),
+      feature("Values", "Growth, equality and positivity. With respect, safety, discipline and a passion for dance."),
+    ],
+    founder: ref("person-dinan"),
+    founderScript: "create. move. evolve.",
+    closing: {
+      _type: "closing",
+      heading: "Come dance\nwith us.",
+      primary: link("Book your free trial", TRIAL, { accent: true }),
+      secondary: link("Join the community", "/community"),
+    },
+  },
+  {
+    _id: "classesPage",
+    _type: "classesPage",
+    header: {
+      title: "Classes",
+      script: "every Friday in Leeuwarden",
+      intro: "Three classes, one evening. Pick the one that fits your level, or try one for free. Classes are taught in English.",
+    },
+    ticker: ["18:00 K-pop", "19:00 Urban Experienced", "20:00 Foundations", "Every Friday"],
+    trialCta: "Book your free trial",
+    regularCta: "Sign up for regular classes",
+    signupHeading: "Sign up",
+    signupScript: "first time? your first class is free",
+    trialForm: {
+      heading: "Trial class",
+      body: "Your first class is free. One class to see if it fits; we confirm by email and WhatsApp.",
+      submit: "Book my free trial",
+    },
+    regularForm: {
+      heading: "Regular classes",
+      body: "Pick a plan, choose your class(es), pay by iDEAL. Monthly plans renew automatically; cancel any month.",
+      submit: "Continue to payment · iDEAL",
+    },
+  },
+  {
+    _id: "pricesPage",
+    _type: "pricesPage",
+    header: {
+      title: "Prices",
+      script: "no yearly contract",
+      intro: "Monthly plans renew automatically and can be cancelled every month. Passes and single classes are pay-as-you-go. All payments by iDEAL.",
+    },
+    monthlyHeading: "Monthly",
+    paygHeading: "Pay as you go",
+    faqHeading: "Good to know",
+    faq: [
+      feature("Trial class", "Free. Book one on the Classes page and just show up."),
+      feature("Payment", "iDEAL for everything. Monthly plans: first month by iDEAL, then automatic collection."),
+      feature("Cancelling", "[Monthly, before the [1st] of the next month, confirm.]"),
+      feature("Holidays", "[Studio holidays and how plans are handled, confirm.]"),
+    ],
+    closing: {
+      _type: "closing",
+      kicker: "Not sure yet?",
+      heading: "First one is free.",
+      primary: link("Book your free trial", TRIAL, { accent: true }),
+    },
+  },
+  {
+    _id: "agendaPage",
+    _type: "agendaPage",
+    header: { title: "Agenda", script: "workshops, showcases, open days" },
+    subscribe: link("Add to my calendar", "#subscribe"),
+    follow: link("Follow for updates", "https://www.instagram.com/d.nisdancestudio/"),
+    allFilterLabel: "All",
+    pastHeading: "Already happened",
+    pastScript: "you should have been there",
+  },
+  {
+    _id: "communityPage",
+    _type: "communityPage",
+    header: {
+      title: "There is room for all of us.",
+      script: "not rivals, a community",
+      intro:
+        "We believe we should work and bond together over the thing we are passionate about, instead of being each other's rivals. A space to develop your skills while having fun and connecting, whether you want to keep moving through the week or become a professional dancer.",
+    },
+    watermark: "DDS",
+    primary: link("Join the group chat", "#group-chat", { accent: true }),
+    secondary: link("See opportunities", "#opportunities"),
+    groupChat: {
+      heading: "The group chat",
+      body: "Updates about the studio, plus dance-related news for all dancers in the North of the Netherlands: new opportunities, auditions, workshops, jams. Everything in English so nobody is left out.",
+      cta: link("Join on WhatsApp", "/contact"),
+    },
+    opportunitiesHeading: "Opportunities",
+    opportunitiesScript: "add your own spice",
+    opportunities: [
+      feature("Performances", "Get on stage. Showcases, festivals and events across Friesland. We bring our dancers along."),
+      feature("Music videos", "Background-dancer spots on music videos. Calls go out in the group chat first."),
+      feature("Your own style", "We encourage you to find your own style and always add your own spice. Growth, equality, positivity."),
+      feature("International friendly", "Communication is in English, so international students in the area can dance without a language barrier."),
+    ],
+    closing: {
+      _type: "closing",
+      heading: "Come as\nyou are.",
+      primary: link("Book your free trial", TRIAL, { accent: true }),
+    },
+  },
+  {
+    _id: "contactPage",
+    _type: "contactPage",
+    header: { title: "Contact us", script: "WhatsApp is fastest" },
+    formHeading: "Send a message",
+    subjectPlaceholder: "Trial class, prices, bookings…",
+    submitLabel: "Send",
+    mapHeading: "Ruiterskwartier 41, Leeuwarden",
+    mapWatermark: "058",
+  },
+];

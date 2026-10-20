@@ -1,5 +1,5 @@
-// Content shapes. These mirror the Sanity documents planned for step 2,
-// so swapping the source in src/lib/content.ts does not touch components.
+// Shapes components receive. src/lib/content.ts maps Sanity query results
+// into these, applying defaults, so components never see raw CMS data.
 
 export type NavLink = {
   label: string;
@@ -28,11 +28,14 @@ export type Media = {
 
 export type SiteSettings = {
   name: string;
+  /** Uploaded SVG/PNG logo. Null until the brand-kit logo is in the CMS. */
+  logoUrl: string | null;
+  seoDescription: string;
   /** Logo lines, stacked. Replaced by the SVG logo once it arrives. */
   logoLines: string[];
   tagline: string;
   slogan: string;
-  address: { street: string; postcode: string; city: string };
+  address: { street: string; postcode: string; city: string; mapsUrl?: string };
   /** Short schedule line for the footer, e.g. "Every Friday 18:00 – 21:00". */
   scheduleSummary: string;
   social: SocialLinks;
@@ -50,7 +53,12 @@ export type SiteSettings = {
     /** Footer legal links. */
     legal: NavLink[];
   };
-  overlayCta: NavLink;
+  overlayCta: NavLink | null;
   /** Hero master, reused blurred behind the overlay menu. */
-  hero: { still: Media; video?: { mp4: string; webm?: string } };
+  hero: {
+    still: Media;
+    stillMobile: Media | null;
+    video?: { mp4: string };
+    videoMobile?: { mp4: string };
+  };
 };
