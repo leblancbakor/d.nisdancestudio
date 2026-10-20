@@ -19,7 +19,8 @@ export async function sanityFetch<T>({ query, params = {}, tags }: FetchArgs): P
   "use cache";
   cacheTag("sanity", ...tags);
   // Safety net if the webhook is not set up yet; publishes revalidate sooner.
-  cacheLife("hours");
+  if (process.env.NODE_ENV === "development") cacheLife("seconds");
+  else cacheLife("hours");
 
   if (client) {
     return client.fetch<T>(query, params);
