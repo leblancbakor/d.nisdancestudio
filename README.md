@@ -16,6 +16,7 @@ npm run build
 - `src/sanity`: schema, Studio desk structure, GROQ queries, client and the cached `sanityFetch`.
 - `src/content/seed.ts`: seed dataset from the wireframe copy. Text in [brackets] still needs Dinan's confirmation.
 - `src/components/layout`: header (transparent, blurred backdrop past the hero), burger (morphs to X), full-screen menu overlay, footer.
+- `src/components/home`: home page sections (hero + straddling CTA, ticker, latest video, positioning, classes, schedule, prices, community, founder, social, agenda).
 - Inner pages are stubs (`PageStub`) until build step 4.
 
 ## Sanity
@@ -32,4 +33,5 @@ Singletons (site settings and the seven pages) can be edited and published but n
 
 ## Placeholders
 
-- `public/media/hero-still.jpg` is the low-res wireframe test still (1318×518). Replace with the 16:9 and 9:16 hero masters.
+- `public/media/*` are the low-res wireframe photos (with Instagram overlays). `npm run seed:import` uploads them to Sanity; replace them there with Dinan's clean photos and the 16:9 + 9:16 hero masters.
+- The social grid uses CMS photos until the Instagram feed is connected (step 6). The home agenda hides itself until there are upcoming events.

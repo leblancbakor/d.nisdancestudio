@@ -61,8 +61,9 @@ export const closing = defineType({
     defineField({ name: "kicker", type: "string", description: 'Small line above, e.g. "Not sure yet?"' }),
     defineField({
       name: "heading",
-      type: "string",
-      description: "The loudest line on the page (Anton). Use a line break where it should wrap.",
+      type: "text",
+      rows: 2,
+      description: "The loudest line on the page (Anton). Press Enter where the desktop line should break.",
       validation: (r) => r.required().custom(noEmDash),
     }),
     defineField({ name: "primary", title: "Primary button", type: "link" }),

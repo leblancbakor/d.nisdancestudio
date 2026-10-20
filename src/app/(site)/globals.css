@@ -108,13 +108,6 @@
     letter-spacing: 0.14em;
   }
 
-  .link-underline {
-    font-size: 0.875rem;
-    font-weight: 500;
-    letter-spacing: 0.08em;
-    border-bottom: 1px solid var(--color-sky);
-    padding-bottom: 3px;
-  }
 
   .btn-primary {
     display: inline-flex;
@@ -133,9 +126,38 @@
     background: var(--color-white);
     color: var(--color-ground);
   }
+  .btn-light {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 3.25rem;
+    padding: 0 2rem;
+    background: var(--color-white);
+    color: var(--color-ground);
+    font-size: 0.9375rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    transition: background-color 0.2s ease, color 0.2s ease;
+  }
+  .btn-light:hover {
+    background: var(--color-sky);
+    color: var(--color-ground);
+  }
   @media (min-width: 768px) {
-    .btn-primary {
+    .btn-primary,
+    .btn-light {
       min-height: 3.75rem;
+    }
+  }
+
+  /* Schedule / price / agenda rows: hover pulls the row 8px right. */
+  .row-nudge {
+    transition: translate 0.4s var(--ease-out-expo), color 0.2s ease;
+  }
+  @media (hover: hover) and (min-width: 768px) {
+    .row-nudge:hover {
+      translate: 8px 0;
+      color: var(--color-white);
     }
   }
 
@@ -150,13 +172,59 @@
   }
 }
 
-/* Mobile hero heights use small-viewport units. */
+/* Underline link. A utility (not a component class) so it takes variants. */
+@utility link-underline {
+  display: inline-block;
+  font-size: 0.875rem;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  border-bottom: 1px solid var(--color-sky);
+  padding-bottom: 3px;
+}
+
+@utility no-scrollbar {
+  scrollbar-width: none;
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+/* Ticker: four identical rows, slide one row's width, loop. */
+.ticker-track {
+  animation: ticker 40s linear infinite;
+}
+@keyframes ticker {
+  to {
+    transform: translateX(-25%);
+  }
+}
+
+/* Slow Ken Burns on the hero still (until the video exists). */
+.hero-kenburns {
+  animation: kenburns 24s ease-in-out infinite alternate;
+  transform-origin: 60% 40%;
+}
+@keyframes kenburns {
+  from {
+    transform: scale(1);
+  }
+  to {
+    transform: scale(1.08);
+  }
+}
+
+/* Mobile hero heights use small-viewport units.*/
 .h-screen-svh {
   height: 100vh;
   height: 100svh;
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .ticker-track,
+  .hero-kenburns {
+    animation: none !important;
+  }
+
   *,
   *::before,
   *::after {

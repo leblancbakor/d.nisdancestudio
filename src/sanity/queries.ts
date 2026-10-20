@@ -32,7 +32,7 @@ export const SCHEDULE_QUERY = defineQuery(`*[_type == "scheduleSlot" && active !
 }`);
 
 export const PRICES_QUERY = defineQuery(`*[_type == "pricePlan"] | order(order asc){
-  _id, title, "sku": sku.current, kind, price, unitLabel, subtitle, description,
+  _id, title, "sku": sku.current, kind, price, unitLabel, unitShort, subtitle, description,
   classesPerWeek, credits, validityMonths, highlight, highlightLabel, ctaLabel
 }`);
 
@@ -53,4 +53,25 @@ export const PAGE_QUERY = defineQuery(`*[_id == $id][0]{
   },
   "founderPerson": select(defined(founder._ref) => founder->${person}, defined(founder.person) => founder.person->${person}),
   groupChat { ..., "qrUrl": qr.asset->url }
+}`);
+
+export const HOME_QUERY = defineQuery(`*[_id == "homePage"][0]{
+  heroScript,
+  heroCta { heading, primary${linkFields}, secondary${linkFields} },
+  ticker,
+  latestVideo { mode, source, url, poster${image}, title, meta, blurb, more${linkFields} },
+  positioning { heading, body },
+  sections {
+    classes, classesLink${linkFields}, schedule, scheduleLink${linkFields}, scheduleRowCta,
+    prices, pricesLink${linkFields}, agenda, agendaLink${linkFields}, ticketsLabel, freeLabel
+  },
+  community { watermark, script, heading, body, primary${linkFields}, secondary${linkFields} },
+  founder { teaser, link${linkFields}, "person": person->${person} },
+  socialHeading,
+  socialFallback[]${image}
+}`);
+
+export const UPCOMING_EVENTS_QUERY = defineQuery(`*[_type == "event" && dateTime(coalesce(end, start)) >= dateTime(now())] | order(start asc)[0...$limit]{
+  _id, title, "slug": slug.current, type, start, end, host, venue, summary, price, ticketUrl,
+  image${image}
 }`);

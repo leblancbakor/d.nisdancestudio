@@ -24,6 +24,17 @@ const feature = (title: string, body: string) => ({ _type: "feature", _key: k(),
 const ref = (id: string) => ({ _type: "reference", _ref: id });
 const slug = (current: string) => ({ _type: "slug", current });
 
+// Placeholder photos from the wireframes, in public/media. On import Sanity
+// uploads them as real assets (`_sanityAsset`); export-seed swaps the root
+// token for the absolute project path. Without Sanity, the content layer
+// serves the same files from /media.
+export const SEED_ROOT = "__SEED_ROOT__";
+const img = (file: string, alt = "") => ({
+  _type: "imageWithAlt",
+  alt,
+  _sanityAsset: `image@file://${SEED_ROOT}/public/media/${file}`,
+});
+
 const TRIAL = "/classes#free-trial";
 
 export const seedDocuments: Doc[] = [
@@ -71,6 +82,7 @@ export const seedDocuments: Doc[] = [
       legal: [link("Privacy", "/privacy"), link("Terms", "/terms")],
     },
     overlayCta: link("Book your free trial", TRIAL, { accent: true }),
+    hero: { still: img("hero-still.jpg") },
     seoDescription:
       "Dance classes every Friday in Leeuwarden: K-pop, Urban Experienced and Foundations, taught by Dinan Seerden. First class is free.",
   },
@@ -83,6 +95,7 @@ export const seedDocuments: Doc[] = [
     slug: slug("dinan-seerden"),
     role: "Founder",
     label: "Founder · Est. 2026",
+    portrait: img("dinan.jpg", "Dinan Seerden"),
     bio: [
       "[Background: training, companies, stages, years dancing.]",
       "[Why a studio in Leeuwarden, and what Dinan wants every dancer to leave class with.]",
@@ -100,6 +113,7 @@ export const seedDocuments: Doc[] = [
     tagline: "Choreo to current K-pop",
     description:
       "Learn choreography to current K-pop tracks, broken down step by step. Clean execution, performance and your own flavour on top. Open to every level.",
+    image: img("class-kpop.jpg", "K-pop class"),
     order: 10,
   },
   {
@@ -113,6 +127,7 @@ export const seedDocuments: Doc[] = [
     tagline: "Push your limits",
     description:
       "For dancers with experience who want to be challenged. Faster choreography, musicality, texture and freestyle moments. We push your limits and give personal feedback every class.",
+    image: img("class-urban.jpg", "Urban Experienced class"),
     order: 20,
   },
   {
@@ -125,6 +140,7 @@ export const seedDocuments: Doc[] = [
     tagline: "Technique and basics",
     description:
       "Where you start. Grooves, basics, body control and how to pick up choreography. No experience needed. Just show up. There is room for all of us.",
+    image: img("class-foundations.jpg", "Foundations class"),
     order: 30,
   },
 
@@ -141,7 +157,8 @@ export const seedDocuments: Doc[] = [
     sku: slug("monthly-1x"),
     kind: "monthly",
     price: 28,
-    unitLabel: "/ month",
+    unitLabel: "Per month",
+    unitShort: "/ month",
     subtitle: "K-pop / Urban / Foundations",
     description: "One class a week. K-pop, Urban Experienced or Foundations.",
     classesPerWeek: 1,
@@ -155,7 +172,8 @@ export const seedDocuments: Doc[] = [
     sku: slug("monthly-2x"),
     kind: "monthly",
     price: 42,
-    unitLabel: "/ month",
+    unitLabel: "Per month",
+    unitShort: "/ month",
     subtitle: "2 classes by choice",
     description: "Two classes by choice every week.",
     classesPerWeek: 2,
@@ -169,7 +187,8 @@ export const seedDocuments: Doc[] = [
     sku: slug("monthly-unlimited"),
     kind: "monthly",
     price: 67,
-    unitLabel: "/ month",
+    unitLabel: "Per month",
+    unitShort: "/ month",
     subtitle: "3+ classes per week",
     description: "3+ classes per week. All three classes, every Friday.",
     highlight: true,
@@ -210,7 +229,7 @@ export const seedDocuments: Doc[] = [
     _type: "homePage",
     heroScript: "There is room for all of us.",
     heroCta: {
-      heading: "First class is free.",
+      heading: "First class\nis free.",
       primary: link("Book your free trial", TRIAL, { accent: true }),
       secondary: link("See prices", "/prices"),
     },
@@ -223,6 +242,7 @@ export const seedDocuments: Doc[] = [
     latestVideo: {
       mode: "auto",
       source: "instagram",
+      poster: img("latest-video-poster.jpg", "Latest video from D.NIS Dance Studio"),
       more: link("More videos on Instagram", "https://www.instagram.com/d.nisdancestudio/"),
     },
     positioning: {
@@ -242,6 +262,8 @@ export const seedDocuments: Doc[] = [
       pricesLink: link("All prices", "/prices"),
       agenda: "Agenda",
       agendaLink: link("All events", "/agenda"),
+      ticketsLabel: "Tickets",
+      freeLabel: "Free · RSVP",
     },
     community: {
       watermark: "DDS",
@@ -261,6 +283,12 @@ export const seedDocuments: Doc[] = [
       link: link("About the studio", "/about"),
     },
     socialHeading: "@d.nisdancestudio",
+    socialFallback: [
+      { ...img("social-1.jpg", "Dancers in the studio"), _key: k() },
+      { ...img("social-2.jpg", "A dancer mid-move in front of graffiti"), _key: k() },
+      { ...img("social-3.jpg", "Class at D.NIS Dance Studio"), _key: k() },
+      { ...img("social-4.jpg", "The D.NIS community"), _key: k() },
+    ],
   },
   {
     _id: "aboutPage",
@@ -271,6 +299,7 @@ export const seedDocuments: Doc[] = [
       "We carefully observe the dancer and give personal feedback. We help dancers grow in the areas where they have the most potential, so they build confidence, strengthen their performance and develop their own unique style.",
       "We mainly work with dancers who already have some experience, so each class is tailored to the appropriate level. Our main objective is to support personal growth and a deeper understanding and stronger execution of dance.",
     ],
+    photo: img("social-1.jpg", "Class at D.NIS"),
     photoCaption: "Friday class · Leeuwarden",
     pillars: [
       feature("Mission", "Help dancers grow where they have the most potential: confidence, performance and a style of their own. Every class is tailored to its level."),

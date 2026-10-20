@@ -4,6 +4,7 @@ import { CreditCardIcon } from "@sanity/icons/CreditCard";
 import { UserIcon } from "@sanity/icons/User";
 import { UsersIcon } from "@sanity/icons/Users";
 import { defineField, defineType } from "sanity";
+import { EVENT_TYPES } from "../../../content/event-types";
 import { noEmDash } from "../objects";
 
 const HHMM = /^([01]\d|2[0-3]):[0-5]\d$/;
@@ -116,7 +117,8 @@ export const pricePlan = defineType({
       validation: (r) => r.required(),
     }),
     defineField({ name: "price", title: "Price (€)", type: "number", validation: (r) => r.required().min(0).precision(2) }),
-    defineField({ name: "unitLabel", type: "string", description: 'e.g. "/ month", "Per class", "For 5 classes"' }),
+    defineField({ name: "unitLabel", type: "string", description: 'Shown in price rows, e.g. "Per month", "Per class", "For 5 classes"' }),
+    defineField({ name: "unitShort", type: "string", description: 'Shown right after the price, e.g. "/ month". Leave empty for one-off prices.' }),
     defineField({ name: "subtitle", type: "string", description: 'Short line, e.g. "2 classes by choice"', validation: (r) => r.custom(noEmDash) }),
     defineField({ name: "description", type: "text", rows: 2, validation: (r) => r.custom(noEmDash) }),
     defineField({
@@ -141,12 +143,7 @@ export const pricePlan = defineType({
   },
 });
 
-export const eventTypes = [
-  { title: "Workshop", value: "workshop" },
-  { title: "Showcase", value: "showcase" },
-  { title: "Open day", value: "openDay" },
-  { title: "Community", value: "community" },
-];
+export const eventTypes = EVENT_TYPES.map((t) => ({ ...t }));
 
 export const event = defineType({
   name: "event",

@@ -1,33 +1,58 @@
-import Image from "next/image";
-import { getSiteSettings } from "@/lib/content";
+import { AgendaSection } from "@/components/home/AgendaSection";
+import { ClassesSection } from "@/components/home/ClassesSection";
+import { CommunitySection } from "@/components/home/CommunitySection";
+import { FounderSection } from "@/components/home/FounderSection";
+import { Hero } from "@/components/home/Hero";
+import { LatestVideo } from "@/components/home/LatestVideo";
+import { Positioning } from "@/components/home/Positioning";
+import { PricesSection } from "@/components/home/PricesSection";
+import { ScheduleSection } from "@/components/home/ScheduleSection";
+import { SocialSection } from "@/components/home/SocialSection";
+import { Ticker } from "@/components/home/Ticker";
+import {
+  getClasses,
+  getHomePage,
+  getPricePlans,
+  getSchedule,
+  getSiteSettings,
+  getUpcomingEvents,
+} from "@/lib/content";
 
-// Scaffold hero so the transparent nav and overlay can be checked.
-// The real home page (hero video, CTA straddle, ticker, sections) is step 3.
 export default async function Home() {
-  const { hero, logoLines } = await getSiteSettings();
+  const [settings, home, classes, schedule, plans, events] = await Promise.all([
+    getSiteSettings(),
+    getHomePage(),
+    getClasses(),
+    getSchedule(),
+    getPricePlans(),
+    getUpcomingEvents(3),
+  ]);
+  const { sections } = home;
 
   return (
-    <section aria-label="Intro" className="h-screen-svh relative overflow-hidden">
-      <Image
-        src={hero.still.src}
-        alt={hero.still.alt}
-        fill
-        priority
-        sizes="100vw"
-        className="object-cover object-[50%_30%] brightness-[0.55]"
+    <>
+      <Hero hero={settings.hero} logoLines={settings.logoLines} home={home} />
+      <Ticker items={home.ticker} />
+      <LatestVideo {...home.latestVideo} profileUrl={settings.social.instagram} />
+      <Positioning {...home.positioning} />
+      <ClassesSection title={sections.classes} link={sections.classesLink} classes={classes} />
+      <ScheduleSection
+        title={sections.schedule}
+        link={sections.scheduleLink}
+        rowCta={sections.scheduleRowCta}
+        slots={schedule}
       />
-      <div
-        aria-hidden="true"
-        className="absolute inset-0 bg-[linear-gradient(180deg,rgba(0,0,0,0.45)_0%,rgba(0,0,0,0.25)_45%,rgba(0,0,0,0.8)_100%)] md:bg-[linear-gradient(180deg,rgba(0,0,0,0.5)_0%,rgba(0,0,0,0.3)_50%,rgba(0,0,0,0.7)_100%)]"
+      <PricesSection title={sections.prices} link={sections.pricesLink} plans={plans} />
+      <CommunitySection data={home.community} />
+      <FounderSection data={home.founder} />
+      <SocialSection heading={home.socialHeading} social={settings.social} photos={home.socialPhotos} />
+      <AgendaSection
+        title={sections.agenda}
+        link={sections.agendaLink}
+        events={events}
+        ticketsLabel={sections.ticketsLabel}
+        freeLabel={sections.freeLabel}
       />
-      {/* Mobile only: stacked wordmark. Desktop hero is footage only. */}
-      <h1 className="t-loud absolute inset-x-gutter top-[104px] text-[84px] leading-none md:sr-only">
-        {logoLines.map((l) => (
-          <span key={l} className="block">
-            {l}
-          </span>
-        ))}
-      </h1>
-    </section>
+    </>
   );
 }

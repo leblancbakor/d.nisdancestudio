@@ -1,25 +1,18 @@
 import type { Media, NavLink, SiteSettings } from "@/content/types";
+import { resolveImage, type ResolvedImage, type SanityImage } from "@/lib/images";
 import { sanityFetch } from "@/sanity/fetch";
-import { urlFor } from "@/sanity/image";
 import {
   CLASSES_QUERY,
   EVENTS_QUERY,
+  HOME_QUERY,
   PAGE_QUERY,
   PRICES_QUERY,
   SCHEDULE_QUERY,
   SETTINGS_QUERY,
+  UPCOMING_EVENTS_QUERY,
 } from "@/sanity/queries";
 
 // Raw shapes as the queries return them.
-export type SanityImage = {
-  asset?: { _ref: string };
-  alt: string;
-  hotspot?: { x: number; y: number };
-  crop?: unknown;
-  dimensions?: { width: number; height: number; aspectRatio: number };
-  lqip?: string;
-} | null;
-
 type RawSettings = {
   name?: string;
   logoLines?: string[];
@@ -43,15 +36,11 @@ type RawSettings = {
 // Local test still from the wireframes, used until a hero is uploaded.
 const DEFAULT_HERO: Media = { src: "/media/hero-still.jpg", alt: "", width: 1318, height: 518 };
 
-const toMedia = (img: SanityImage | undefined, width = 2400): Media | null => {
-  if (!img?.asset) return null;
-  const dims = img.dimensions;
-  return {
-    src: urlFor(img).width(width).auto("format").quality(80).url(),
-    alt: img.alt ?? "",
-    width: dims?.width ?? width,
-    height: dims?.height ?? Math.round(width * 0.5625),
-  };
+const toMedia = (img: SanityImage, width = 2400): Media | null => {
+  const r = resolveImage(img);
+  if (!r) return null;
+  const d = img?.dimensions;
+  return { src: r.src, alt: r.alt, width: d?.width ?? width, height: d?.height ?? Math.round(width * 0.5625) };
 };
 
 const list = (v: NavLink[] | null | undefined) => (v ?? []).filter((l) => l?.label && l?.href);
@@ -96,6 +85,8 @@ export async function getSiteSettings(): Promise<SiteSettings> {
 
 export type Slot = { weekday: number; start: string; end: string };
 
+export type { ResolvedImage, SanityImage };
+
 export type DanceClass = {
   _id: string;
   title: string;
@@ -121,6 +112,7 @@ export type PricePlan = {
   kind: "monthly" | "pass" | "single";
   price: number;
   unitLabel?: string;
+  unitShort?: string;
   subtitle?: string;
   description?: string;
   classesPerWeek?: number | null;
@@ -171,3 +163,127 @@ export type PageId =
 /** Raw page document; each page component types the fields it reads (step 3–4). */
 export const getPage = <T = Record<string, unknown>>(id: PageId) =>
   sanityFetch<T | null>({ query: PAGE_QUERY, params: { id }, tags: [id, "person"] });
+
+export const getUpcomingEvents = (limit = 3) =>
+  sanityFetch<StudioEvent[]>({ query: UPCOMING_EVENTS_QUERY, params: { limit }, tags: ["event"] });
+
+// ---------- Home ----------
+
+type Person = {
+  name: string;
+  role?: string;
+  label?: string;
+  slug?: string;
+  portrait: SanityImage;
+  bio?: string[];
+};
+
+type RawHome = {
+  heroScript?: string;
+  heroCta?: { heading?: string; primary?: NavLink | null; secondary?: NavLink | null };
+  ticker?: string[];
+  latestVideo?: {
+    mode?: "auto" | "manual";
+    source?: "instagram" | "youtube";
+    url?: string;
+    poster?: SanityImage;
+    title?: string;
+    meta?: string;
+    blurb?: string;
+    more?: NavLink | null;
+  };
+  positioning?: { heading?: string; body?: string[] };
+  sections?: {
+    classes?: string;
+    classesLink?: NavLink | null;
+    schedule?: string;
+    scheduleLink?: NavLink | null;
+    scheduleRowCta?: string;
+    prices?: string;
+    pricesLink?: NavLink | null;
+    agenda?: string;
+    agendaLink?: NavLink | null;
+    ticketsLabel?: string;
+    freeLabel?: string;
+  };
+  community?: {
+    watermark?: string;
+    script?: string;
+    heading?: string;
+    body?: string[];
+    primary?: NavLink | null;
+    secondary?: NavLink | null;
+  };
+  founder?: { teaser?: string; link?: NavLink | null; person?: Person | null };
+  socialHeading?: string;
+  socialFallback?: SanityImage[];
+} | null;
+
+const isLink = (l: NavLink | null | undefined): l is NavLink => !!l?.label && !!l?.href;
+const linkOrNull = (l: NavLink | null | undefined) => (isLink(l) ? l : null);
+
+export async function getHomePage() {
+  const h = await sanityFetch<RawHome>({ query: HOME_QUERY, tags: ["homePage", "person"] });
+  const s = h?.sections ?? {};
+  const v = h?.latestVideo ?? {};
+  const f = h?.founder ?? {};
+
+  return {
+    heroScript: h?.heroScript ?? "",
+    heroCta: {
+      headingLines: (h?.heroCta?.heading ?? "").split("\n").map((l) => l.trim()).filter(Boolean),
+      primary: linkOrNull(h?.heroCta?.primary),
+      secondary: linkOrNull(h?.heroCta?.secondary),
+    },
+    ticker: (h?.ticker ?? []).filter(Boolean),
+    latestVideo: {
+      source: v.source ?? "instagram",
+      url: v.mode === "manual" ? v.url : undefined,
+      poster: resolveImage(v.poster, "Latest video"),
+      title: v.title ?? "",
+      meta: v.meta ?? "",
+      blurb: v.blurb ?? "",
+      more: linkOrNull(v.more),
+    },
+    positioning: {
+      headingLines: (h?.positioning?.heading ?? "").split("\n").map((l) => l.trim()).filter(Boolean),
+      body: (h?.positioning?.body ?? []).filter(Boolean),
+    },
+    sections: {
+      classes: s.classes ?? "",
+      classesLink: linkOrNull(s.classesLink),
+      schedule: s.schedule ?? "",
+      scheduleLink: linkOrNull(s.scheduleLink),
+      scheduleRowCta: s.scheduleRowCta ?? "",
+      prices: s.prices ?? "",
+      pricesLink: linkOrNull(s.pricesLink),
+      agenda: s.agenda ?? "",
+      agendaLink: linkOrNull(s.agendaLink),
+      ticketsLabel: s.ticketsLabel ?? "",
+      freeLabel: s.freeLabel ?? "",
+    },
+    community: {
+      watermark: h?.community?.watermark ?? "",
+      script: h?.community?.script ?? "",
+      heading: h?.community?.heading ?? "",
+      body: (h?.community?.body ?? []).filter(Boolean),
+      primary: linkOrNull(h?.community?.primary),
+      secondary: linkOrNull(h?.community?.secondary),
+    },
+    founder: f.person
+      ? {
+          name: f.person.name,
+          label: f.person.label ?? f.person.role ?? "",
+          portrait: resolveImage(f.person.portrait, f.person.name),
+          teaser: f.teaser ?? f.person.bio?.[0] ?? "",
+          link: linkOrNull(f.link),
+        }
+      : null,
+    socialHeading: h?.socialHeading ?? "",
+    socialPhotos: (h?.socialFallback ?? [])
+      .map((img) => resolveImage(img))
+      .filter((x): x is ResolvedImage => !!x),
+  };
+}
+
+export type HomePage = Awaited<ReturnType<typeof getHomePage>>;
