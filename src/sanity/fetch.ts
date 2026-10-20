@@ -18,9 +18,16 @@ type FetchArgs = {
 export async function sanityFetch<T>({ query, params = {}, tags }: FetchArgs): Promise<T> {
   "use cache";
   cacheTag("sanity", ...tags);
-  // Safety net if the webhook is not set up yet; publishes revalidate sooner.
-  if (process.env.NODE_ENV === "development") cacheLife("seconds");
-  else cacheLife("hours");
+  if (process.env.NODE_ENV === "development") {
+    // Local editing: refresh after 1s (stale-while-revalidate, so an edit
+    // shows on the second reload). Keep stale >= 300s and expire >= 300s:
+    // shorter lifetimes drop the data out of the prerendered shell and
+    // Next reports a blocking route.
+    cacheLife({ stale: 300, revalidate: 1, expire: 3600 });
+  } else {
+    // Safety net if the webhook is not set up; publishes revalidate sooner.
+    cacheLife("hours");
+  }
 
   if (client) {
     return client.fetch<T>(query, params);
