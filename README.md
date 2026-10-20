@@ -22,10 +22,10 @@ npm run build
 
 Studio is embedded at `/studio`. Without a project ID the site runs the same GROQ queries on the seed dataset (via groq-js), so everything builds and renders before Sanity is set up.
 
-1. Create a project at sanity.io/manage, dataset `production`.
+1. Project: `jcp0w9dz`, dataset `production` (sanity.io/manage).
 2. Copy `.env.example` to `.env.local` and fill in `NEXT_PUBLIC_SANITY_PROJECT_ID` (and the same vars on Vercel).
 3. In the project's API settings, add CORS origins `http://localhost:3000` and the production domain, with credentials allowed.
-4. `npx sanity login`, then `NEXT_PUBLIC_SANITY_PROJECT_ID=<id> npm run seed:import` to fill the dataset with the seed content.
+4. `npx sanity login`, then `npm run seed:import` to fill the dataset with the seed content.
 5. Add a webhook (API → Webhooks): URL `https://<domain>/api/revalidate`, trigger on create/update/delete, projection `{_type, _id}`, secret = `SANITY_REVALIDATE_SECRET`. Publishing then refreshes the site immediately; without it, content refreshes hourly.
 
 Singletons (site settings and the seven pages) can be edited and published but not duplicated or deleted. Copy fields reject em dashes.
