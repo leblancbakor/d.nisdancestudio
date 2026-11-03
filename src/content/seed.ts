@@ -82,7 +82,7 @@ export const seedDocuments: Doc[] = [
       legal: [link("Privacy", "/privacy"), link("Terms", "/terms")],
     },
     overlayCta: link("Book your free trial", TRIAL, { accent: true }),
-    hero: { still: img("hero-still.jpg") },
+    hero: { still: img("hero-still.jpg"), darken: 45 },
     booking: { trialWeeksAhead: 4, cutoffHours: 2, closedDates: [] },
     seoDescription:
       "Dance classes every Friday in Leeuwarden: K-pop, Urban Experienced and Foundations, taught by Dinan Seerden. First class is free.",

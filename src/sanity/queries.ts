@@ -16,7 +16,8 @@ export const SETTINGS_QUERY = defineQuery(`*[_id == "siteSettings"][0]{
   hero {
     still${image}, stillMobile${image},
     "videoUrl": video.asset->url,
-    "videoMobileUrl": videoMobile.asset->url
+    "videoMobileUrl": videoMobile.asset->url,
+    darken
   },
   ogImage
 }`);

@@ -9,21 +9,21 @@ type Props = { hero: SiteSettings["hero"]; logoLines: string[]; home: HomePage }
 // wordmark. The CTA block straddles the hero's bottom edge (top right).
 export function Hero({ hero, logoLines, home }: Props) {
   const { heroCta, heroScript } = home;
-  const { still, stillMobile, video, videoMobile } = hero;
+  const { still, stillMobile, video, videoMobile, darken } = hero;
 
   return (
     <div data-hero className="relative">
       <div data-hero-sticky>
         <section aria-label="Intro" className="h-screen-svh relative overflow-hidden bg-ground">
-          <div data-hero-media className="absolute inset-0">
+          <div data-hero-media className="absolute inset-0 will-change-transform">
             {video ? (
               <video
-                className="absolute inset-0 h-full w-full object-cover object-[50%_30%] brightness-[0.55]"
+                className="absolute inset-0 h-full w-full object-cover object-[50%_30%]"
                 autoPlay
                 muted
                 loop
                 playsInline
-                preload="metadata"
+                preload="auto"
                 poster={still.src}
                 aria-hidden="true"
               >
@@ -39,7 +39,7 @@ export function Hero({ hero, logoLines, home }: Props) {
                     fill
                     priority
                     sizes="100vw"
-                    className="object-cover object-[50%_30%] brightness-[0.55] md:hidden"
+                    className="object-cover object-[50%_30%] md:hidden"
                   />
                 ) : null}
                 <Image
@@ -48,11 +48,14 @@ export function Hero({ hero, logoLines, home }: Props) {
                   fill
                   priority
                   sizes="100vw"
-                  className={`object-cover object-[50%_30%] brightness-[0.55] ${stillMobile ? "hidden md:block" : ""}`}
+                  className={`object-cover object-[50%_30%] ${stillMobile ? "hidden md:block" : ""}`}
                 />
               </div>
             )}
           </div>
+          {/* Darkening as a black layer, not a CSS filter: a filter on a playing
+              video is redrawn every frame and makes playback stutter. */}
+          <div aria-hidden="true" className="absolute inset-0 bg-black" style={{ opacity: darken / 100 }} />
           <div
             aria-hidden="true"
             className="absolute inset-0 bg-[linear-gradient(180deg,rgba(0,0,0,0.45)_0%,rgba(0,0,0,0.25)_45%,rgba(0,0,0,0.8)_100%)] md:bg-[linear-gradient(180deg,rgba(0,0,0,0.5)_0%,rgba(0,0,0,0.3)_50%,rgba(0,0,0,0.7)_100%)]"

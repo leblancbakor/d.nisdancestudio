@@ -61,5 +61,7 @@ export type SiteSettings = {
     stillMobile: Media | null;
     video?: { mp4: string };
     videoMobile?: { mp4: string };
+    /** 0–90: how much the hero media is darkened. */
+    darken: number;
   };
 };

@@ -94,6 +94,14 @@ export const siteSettings = defineType({
         defineField({ name: "stillMobile", title: "Still / poster (9:16)", type: "imageWithAlt" }),
         defineField({ name: "video", title: "Video (16:9, MP4)", type: "file", options: { accept: "video/mp4" } }),
         defineField({ name: "videoMobile", title: "Video (9:16, MP4)", type: "file", options: { accept: "video/mp4" } }),
+        defineField({
+          name: "darken",
+          title: "Darken (%)",
+          type: "number",
+          description: "How much darker the hero video/photo is shown, so the text stays readable. 0 = original, 45 = default, 80 = very dark.",
+          initialValue: 45,
+          validation: (r) => r.min(0).max(90),
+        }),
       ],
     }),
     defineField({

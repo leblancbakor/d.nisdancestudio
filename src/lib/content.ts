@@ -35,6 +35,7 @@ type RawSettings = {
     stillMobile?: SanityImage;
     videoUrl?: string | null;
     videoMobileUrl?: string | null;
+    darken?: number | null;
   };
 } | null;
 
@@ -97,6 +98,7 @@ export async function getSiteSettings(): Promise<SiteSettings> {
       stillMobile: toMedia(s?.hero?.stillMobile, 1400),
       video: s?.hero?.videoUrl ? { mp4: s.hero.videoUrl } : undefined,
       videoMobile: s?.hero?.videoMobileUrl ? { mp4: s.hero.videoMobileUrl } : undefined,
+      darken: Math.min(90, Math.max(0, s?.hero?.darken ?? 45)),
     },
   };
 }
