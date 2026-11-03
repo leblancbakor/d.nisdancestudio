@@ -202,16 +202,6 @@ type RawHome = {
   heroScript?: string;
   heroCta?: { heading?: string; primary?: NavLink | null; secondary?: NavLink | null };
   ticker?: string[];
-  latestVideo?: {
-    mode?: "auto" | "manual";
-    source?: "instagram" | "youtube";
-    url?: string;
-    poster?: SanityImage;
-    title?: string;
-    meta?: string;
-    blurb?: string;
-    more?: NavLink | null;
-  };
   positioning?: { heading?: string; body?: string[] };
   sections?: {
     classes?: string;
@@ -245,7 +235,6 @@ const linkOrNull = (l: NavLink | null | undefined) => (isLink(l) ? l : null);
 export async function getHomePage() {
   const h = await sanityFetch<RawHome>({ query: HOME_QUERY, tags: ["homePage", "person"] });
   const s = h?.sections ?? {};
-  const v = h?.latestVideo ?? {};
   const f = h?.founder ?? {};
 
   return {
@@ -256,16 +245,6 @@ export async function getHomePage() {
       secondary: linkOrNull(h?.heroCta?.secondary),
     },
     ticker: (h?.ticker ?? []).filter(Boolean),
-    latestVideo: {
-      mode: v.mode ?? "auto",
-      source: v.source ?? "instagram",
-      url: v.mode === "manual" ? v.url : undefined,
-      poster: resolveImage(v.poster, "Latest video"),
-      title: v.title ?? "",
-      meta: v.meta ?? "",
-      blurb: v.blurb ?? "",
-      more: linkOrNull(v.more),
-    },
     positioning: {
       headingLines: (h?.positioning?.heading ?? "").split("\n").map((l) => l.trim()).filter(Boolean),
       body: (h?.positioning?.body ?? []).filter(Boolean),

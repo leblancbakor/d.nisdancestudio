@@ -21,7 +21,8 @@ const useIsoLayoutEffect = typeof window === "undefined" ? useEffect : useLayout
  *   data-lines           its children rise line by line (headings)
  *   data-script          handwriting accent "writes" on, left to right
  *   data-parallax="0.6"  moves slower than the page (desktop only)
- *   data-hero            home hero: pins briefly while the CTA heading rises (desktop only)
+ *   data-hero            home hero: holds briefly while the CTA heading rises (desktop only)
+ * Never use ScrollTrigger `pin` here: it reparents DOM nodes React manages.
  * Schedule, price and agenda rows (.row-nudge) stagger in automatically.
  * Mobile gets fades and staggers only. Reduced motion gets nothing.
  */
@@ -111,8 +112,10 @@ export function useScrollMotion() {
         if (hero) {
           const media = hero.querySelector("[data-hero-media]");
           const heading = hero.querySelector("[data-hero-cta]");
+          // The hold itself is CSS (sticky + spacer in globals.css): a GSAP pin
+          // would wrap the hero in a new element, and React then loses track of it.
           const tl = gsap.timeline({
-            scrollTrigger: { trigger: hero, start: "top top", end: "+=40%", pin: true, scrub: 0.6 },
+            scrollTrigger: { trigger: hero, start: "top top", end: "+=40%", scrub: 0.6 },
           });
           if (media) tl.to(media, { scale: 1.06, ease: "none" }, 0);
           if (heading) tl.fromTo(heading, { y: 0 }, { y: -80, ease: "none" }, 0);

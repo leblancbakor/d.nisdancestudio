@@ -175,41 +175,6 @@ export const homePage = defineType({
     }),
     defineField({ name: "ticker", type: "array", group: "content", of: [{ type: "string" }], validation: (r) => r.custom(noEmDash) }),
     defineField({
-      name: "latestVideo",
-      type: "object",
-      group: "content",
-      fields: [
-        defineField({
-          name: "mode",
-          type: "string",
-          options: {
-            list: [
-              { title: "Newest post automatically", value: "auto" },
-              { title: "Pick a post", value: "manual" },
-            ],
-            layout: "radio",
-          },
-          initialValue: "auto",
-        }),
-        defineField({
-          name: "source",
-          type: "string",
-          options: { list: ["instagram", "youtube"], layout: "radio" },
-          initialValue: "instagram",
-        }),
-        defineField({ name: "url", title: "Post URL", type: "url", hidden: ({ parent }) => parent?.mode !== "manual" }),
-        defineField({
-          name: "poster",
-          type: "imageWithAlt",
-          description: "Used for a picked post, or when the Instagram feed isn't connected. In automatic mode the post's own thumbnail is used.",
-        }),
-        defineField({ name: "title", type: "string", validation: (r) => r.custom(noEmDash) }),
-        defineField({ name: "meta", type: "string", description: '"K-pop · Choreography by … · 12 Oct 2026"' }),
-        defineField({ name: "blurb", type: "text", rows: 2, validation: (r) => r.custom(noEmDash) }),
-        defineField({ name: "more", title: "More link", type: "link" }),
-      ],
-    }),
-    defineField({
       name: "positioning",
       type: "object",
       group: "content",

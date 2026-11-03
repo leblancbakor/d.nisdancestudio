@@ -226,6 +226,17 @@
   color: var(--color-white);
 }
 
+/* Desktop hero "pin": sticky for 40vh of scroll while the CTA heading rises. */
+@media (min-width: 768px) and (prefers-reduced-motion: no-preference) {
+  [data-hero-sticky] {
+    position: sticky;
+    top: 0;
+  }
+  [data-hero-spacer] {
+    height: 40vh;
+  }
+}
+
 /* Mobile hero heights use small-viewport units.*/
 .h-screen-svh {
   height: 100vh;

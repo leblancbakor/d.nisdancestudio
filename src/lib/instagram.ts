@@ -62,12 +62,3 @@ export async function getInstagramPosts(): Promise<InstagramPost[]> {
     return [];
   }
 }
-
-/** First caption line without hashtags/mentions, for the latest-video title. */
-export const captionTitle = (caption: string) =>
-  caption
-    .split("\n")[0]
-    .replace(/[#@][\w.]+/g, "")
-    .replace(/\s{2,}/g, " ")
-    .trim()
-    .slice(0, 80);

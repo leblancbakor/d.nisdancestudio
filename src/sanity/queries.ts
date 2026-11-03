@@ -64,7 +64,6 @@ export const HOME_QUERY = defineQuery(`*[_id == "homePage"][0]{
   heroScript,
   heroCta { heading, primary${linkFields}, secondary${linkFields} },
   ticker,
-  latestVideo { mode, source, url, poster${image}, title, meta, blurb, more${linkFields} },
   positioning { heading, body },
   sections {
     classes, classesLink${linkFields}, schedule, scheduleLink${linkFields}, scheduleRowCta,

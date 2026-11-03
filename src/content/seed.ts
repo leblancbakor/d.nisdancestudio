@@ -240,12 +240,6 @@ export const seedDocuments: Doc[] = [
       "Every Friday · Leeuwarden",
       "K-pop · Urban · Foundations",
     ],
-    latestVideo: {
-      mode: "auto",
-      source: "instagram",
-      poster: img("latest-video-poster.jpg", "Latest video from D.NIS Dance Studio"),
-      more: link("More videos on Instagram", "https://www.instagram.com/d.nisdancestudio/"),
-    },
     positioning: {
       heading: "Taught by Dinan Seerden.\nBuilt for your growth.",
       body: [
