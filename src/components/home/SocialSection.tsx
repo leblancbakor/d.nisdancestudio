@@ -1,10 +1,10 @@
 import Image from "next/image";
 import type { SocialLinks } from "@/content/types";
-import type { ResolvedImage } from "@/lib/images";
+import { isExternalImage, type ResolvedImage } from "@/lib/images";
 
-type Props = { heading: string; social: SocialLinks; photos: ResolvedImage[] };
+type Props = { heading: string; social: SocialLinks; photos: (ResolvedImage & { href?: string })[] };
 
-// Placeholder grid from the CMS until the live Instagram feed lands (step 6).
+// Newest Instagram posts when the feed is connected, otherwise the CMS photos.
 export function SocialSection({ heading, social, photos }: Props) {
   if (!heading && !photos.length) return null;
 
@@ -34,11 +34,11 @@ export function SocialSection({ heading, social, photos }: Props) {
       </div>
 
       {photos.length ? (
-        <ul className="grid grid-cols-2 gap-2 md:grid-cols-4 md:gap-3">
+        <ul data-stagger className="grid grid-cols-2 gap-2 md:grid-cols-4 md:gap-3">
           {photos.slice(0, 4).map((p, i) => (
             <li key={i} className="relative h-[220px] overflow-hidden bg-surface md:h-[clamp(280px,28vw,400px)]">
               <a
-                href={social.instagram}
+                href={p.href ?? social.instagram}
                 target="_blank"
                 rel="noopener noreferrer"
                 aria-label={p.alt ? `${p.alt} (Instagram)` : "View on Instagram"}
@@ -48,6 +48,7 @@ export function SocialSection({ heading, social, photos }: Props) {
                   src={p.src}
                   alt=""
                   fill
+                  unoptimized={isExternalImage(p.src)}
                   sizes="(min-width: 768px) 25vw, 50vw"
                   style={{ objectPosition: p.position ?? "50% 50%" }}
                   className="object-cover transition-transform duration-700 ease-out-expo group-hover:scale-[1.04]"

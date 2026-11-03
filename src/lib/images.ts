@@ -41,3 +41,6 @@ export function resolveImage(img: SanityImage, fallbackAlt = ""): ResolvedImage 
   const local = img._sanityAsset?.match(LOCAL)?.[1];
   return local ? { src: local, alt, position } : null;
 }
+
+/** Remote images we haven't allow-listed for optimisation (e.g. Instagram CDN). */
+export const isExternalImage = (src: string) => /^https?:/.test(src) && !src.startsWith("https://cdn.sanity.io/");

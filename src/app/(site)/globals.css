@@ -189,6 +189,13 @@
   }
 }
 
+/* Native select with a drawn chevron. */
+.select-chevron {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' fill='none'%3E%3Cpath d='M1 1.5l5 5 5-5' stroke='%238DD3FF' stroke-width='1.5'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 16px center;
+}
+
 /* Ticker: four identical rows, slide one row's width, loop. */
 .ticker-track {
   animation: ticker 40s linear infinite;
@@ -211,6 +218,12 @@
   to {
     transform: scale(1.08);
   }
+}
+
+/* Light blue on brand blue is 4.2:1: fine for big script, too low for small
+   labels. Small light-blue text inside blue blocks turns white. */
+.on-blue .text-sky:not(.t-script) {
+  color: var(--color-white);
 }
 
 /* Mobile hero heights use small-viewport units.*/

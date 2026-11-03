@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { SiteFooter } from "@/components/layout/SiteFooter";
 import { SiteHeader } from "@/components/layout/SiteHeader";
+import { Motion } from "@/components/motion/Motion";
 import { getSiteSettings } from "@/lib/content";
 import { fontVariables } from "@/lib/fonts";
 import "./globals.css";
@@ -25,6 +26,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
     <html lang="en" className={fontVariables}>
       <body className="min-h-svh bg-ground">
         <SiteHeader settings={settings} />
+        <Motion />
         <div data-menu-inert className="flex min-h-svh flex-col">
           <main id="main" className="flex-1">
             {children}

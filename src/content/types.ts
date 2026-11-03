@@ -16,6 +16,7 @@ export type SocialLinks = {
   youtube?: string;
   spotify?: string;
   whatsapp?: string;
+  whatsappNumber?: string;
   email?: string;
 };
 

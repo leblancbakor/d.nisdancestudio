@@ -78,8 +78,10 @@ export const feature = defineType({
   fields: [
     defineField({ name: "title", type: "string", validation: (r) => r.required().custom(noEmDash) }),
     defineField({ name: "body", type: "text", rows: 3, validation: (r) => r.custom(noEmDash) }),
+    defineField({ name: "image", type: "imageWithAlt", description: "Optional background photo (Opportunities tiles)." }),
+    defineField({ name: "highlight", title: "Brand-blue tile", type: "boolean", initialValue: false }),
   ],
-  preview: { select: { title: "title", subtitle: "body" } },
+  preview: { select: { title: "title", subtitle: "body", media: "image" } },
 });
 
 export const paragraphs = defineType({

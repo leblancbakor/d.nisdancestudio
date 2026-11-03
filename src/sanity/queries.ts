@@ -12,6 +12,7 @@ export const SETTINGS_QUERY = defineQuery(`*[_id == "siteSettings"][0]{
     overlay[]${linkFields}, footerPages[]${linkFields}, legal[]${linkFields}
   },
   overlayCta${linkFields},
+  "booking": booking { trialWeeksAhead, cutoffHours, "closedDates": closedDates[].date, notificationEmail },
   hero {
     still${image}, stillMobile${image},
     "videoUrl": video.asset->url,
@@ -47,6 +48,10 @@ const person = `{ name, role, label, "slug": slug.current, portrait${image}, bio
 export const PAGE_QUERY = defineQuery(`*[_id == $id][0]{
   ...,
   photo${image},
+  "faq": faq[]{ ..., image${image} },
+  "pillars": pillars[]{ ..., image${image} },
+  "opportunities": opportunities[]{ ..., image${image} },
+  "sections": sections[]{ ..., image${image} },
   founder {
     ...,
     "person": person->${person}
@@ -69,9 +74,4 @@ export const HOME_QUERY = defineQuery(`*[_id == "homePage"][0]{
   founder { teaser, link${linkFields}, "person": person->${person} },
   socialHeading,
   socialFallback[]${image}
-}`);
-
-export const UPCOMING_EVENTS_QUERY = defineQuery(`*[_type == "event" && dateTime(coalesce(end, start)) >= dateTime(now())] | order(start asc)[0...$limit]{
-  _id, title, "slug": slug.current, type, start, end, host, venue, summary, price, ticketUrl,
-  image${image}
 }`);

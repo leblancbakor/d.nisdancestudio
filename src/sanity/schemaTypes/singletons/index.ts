@@ -28,6 +28,7 @@ export const siteSettings = defineType({
     { name: "contact", title: "Contact & social" },
     { name: "navigation", title: "Navigation" },
     { name: "hero", title: "Hero media" },
+    { name: "booking", title: "Booking" },
     { name: "seo", title: "SEO" },
   ],
   fields: [
@@ -95,6 +96,50 @@ export const siteSettings = defineType({
         defineField({ name: "videoMobile", title: "Video (9:16, MP4)", type: "file", options: { accept: "video/mp4" } }),
       ],
     }),
+    defineField({
+      name: "booking",
+      type: "object",
+      group: "booking",
+      fields: [
+        defineField({
+          name: "trialWeeksAhead",
+          title: "Trial classes bookable (weeks ahead)",
+          type: "number",
+          initialValue: 4,
+          validation: (r) => r.required().integer().min(1).max(12),
+        }),
+        defineField({
+          name: "cutoffHours",
+          title: "Stop bookings this many hours before class",
+          type: "number",
+          initialValue: 2,
+          validation: (r) => r.required().min(0).max(72),
+        }),
+        defineField({
+          name: "closedDates",
+          title: "No class on these dates",
+          description: "Holidays, cancellations. These dates disappear from the trial form and the calendar feed.",
+          type: "array",
+          of: [
+            defineArrayMember({
+              type: "object",
+              name: "closedDate",
+              fields: [
+                defineField({ name: "date", type: "date", validation: (r) => r.required() }),
+                defineField({ name: "note", type: "string", description: 'e.g. "Christmas break"' }),
+              ],
+              preview: { select: { title: "date", subtitle: "note" } },
+            }),
+          ],
+        }),
+        defineField({
+          name: "notificationEmail",
+          title: "Send booking and contact notifications to",
+          type: "string",
+          validation: (r) => r.email(),
+        }),
+      ],
+    }),
     defineField({ name: "seoDescription", title: "Default SEO description", type: "text", rows: 2, group: "seo", validation: (r) => r.max(160) }),
     defineField({ name: "ogImage", title: "Social share image", type: "image", group: "seo" }),
   ],
@@ -153,7 +198,11 @@ export const homePage = defineType({
           initialValue: "instagram",
         }),
         defineField({ name: "url", title: "Post URL", type: "url", hidden: ({ parent }) => parent?.mode !== "manual" }),
-        defineField({ name: "poster", type: "imageWithAlt", description: "Optional. Overrides the post's own thumbnail." }),
+        defineField({
+          name: "poster",
+          type: "imageWithAlt",
+          description: "Used for a picked post, or when the Instagram feed isn't connected. In automatic mode the post's own thumbnail is used.",
+        }),
         defineField({ name: "title", type: "string", validation: (r) => r.custom(noEmDash) }),
         defineField({ name: "meta", type: "string", description: '"K-pop · Choreography by … · 12 Oct 2026"' }),
         defineField({ name: "blurb", type: "text", rows: 2, validation: (r) => r.custom(noEmDash) }),
@@ -269,6 +318,7 @@ export const classesPage = page("classesPage", "Classes", [
       defineField({ name: "heading", type: "string" }),
       defineField({ name: "body", type: "text", rows: 2 }),
       defineField({ name: "submit", title: "Button", type: "string" }),
+      defineField({ name: "success", title: "Message after booking", type: "text", rows: 2 }),
     ],
   }),
   defineField({
@@ -294,12 +344,15 @@ export const agendaPage = page("agendaPage", "Agenda", [
   defineField({ name: "subscribe", title: "Add to calendar link", type: "link" }),
   defineField({ name: "follow", title: "Follow link", type: "link" }),
   defineField({ name: "allFilterLabel", type: "string", initialValue: "All" }),
+  defineField({ name: "emptyText", title: "Text when nothing is planned", type: "string" }),
+  defineField({ name: "classesNote", title: "Classes line", type: "string", description: 'Shown above the list, e.g. "Classes every Friday 18:00 – 21:00"' }),
   defineField({ name: "pastHeading", type: "string", initialValue: "Already happened" }),
   defineField({ name: "pastScript", type: "string" }),
 ]);
 
 export const communityPage = page("communityPage", "Community", [
   defineField({ name: "watermark", type: "string", initialValue: "DDS" }),
+  defineField({ name: "photo", title: "Group photo", type: "imageWithAlt" }),
   defineField({ name: "primary", type: "link" }),
   defineField({ name: "secondary", type: "link" }),
   defineField({
@@ -322,9 +375,18 @@ export const contactPage = page("contactPage", "Contact", [
   defineField({ name: "formHeading", type: "string", initialValue: "Send a message" }),
   defineField({ name: "subjectPlaceholder", type: "string" }),
   defineField({ name: "submitLabel", type: "string", initialValue: "Send" }),
+  defineField({ name: "successText", title: "Message after sending", type: "string" }),
   defineField({ name: "mapHeading", type: "string" }),
   defineField({ name: "mapWatermark", type: "string", initialValue: "058" }),
 ]);
+
+const legal = (name: string, title: string) =>
+  page(name, title, [
+    defineField({ name: "updated", title: "Last updated", type: "date" }),
+    defineField({ name: "sections", type: "array", of: [defineArrayMember({ type: "feature" })] }),
+  ]);
+export const privacyPage = legal("privacyPage", "Privacy");
+export const termsPage = legal("termsPage", "Terms");
 
 export const singletonTypes = [
   siteSettings,
@@ -335,6 +397,8 @@ export const singletonTypes = [
   agendaPage,
   communityPage,
   contactPage,
+  privacyPage,
+  termsPage,
 ];
 
 export const singletonNames = new Set(singletonTypes.map((t) => t.name));

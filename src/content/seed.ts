@@ -83,6 +83,7 @@ export const seedDocuments: Doc[] = [
     },
     overlayCta: link("Book your free trial", TRIAL, { accent: true }),
     hero: { still: img("hero-still.jpg") },
+    booking: { trialWeeksAhead: 4, cutoffHours: 2, closedDates: [] },
     seoDescription:
       "Dance classes every Friday in Leeuwarden: K-pop, Urban Experienced and Foundations, taught by Dinan Seerden. First class is free.",
   },
@@ -332,6 +333,7 @@ export const seedDocuments: Doc[] = [
       heading: "Trial class",
       body: "Your first class is free. One class to see if it fits; we confirm by email and WhatsApp.",
       submit: "Book my free trial",
+      success: "You're booked. Check your email for the details; we'll also confirm on WhatsApp.",
     },
     regularForm: {
       heading: "Regular classes",
@@ -370,6 +372,8 @@ export const seedDocuments: Doc[] = [
     subscribe: link("Add to my calendar", "#subscribe"),
     follow: link("Follow for updates", "https://www.instagram.com/d.nisdancestudio/"),
     allFilterLabel: "All",
+    emptyText: "Nothing planned right now. Follow us on Instagram for new dates.",
+    classesNote: "Classes every Friday 18:00 – 21:00",
     pastHeading: "Already happened",
     pastScript: "you should have been there",
   },
@@ -380,9 +384,10 @@ export const seedDocuments: Doc[] = [
       title: "There is room for all of us.",
       script: "not rivals, a community",
       intro:
-        "We believe we should work and bond together over the thing we are passionate about, instead of being each other's rivals. A space to develop your skills while having fun and connecting, whether you want to keep moving through the week or become a professional dancer.",
+        "We believe we should work and bond together over the thing we are passionate about, instead of being each other's rivals.\n\nA space to develop your skills while having fun and connecting, whether you want to keep moving through the week or become a professional dancer.",
     },
     watermark: "DDS",
+    photo: img("social-4.jpg", "The D.NIS community"),
     primary: link("Join the group chat", "#group-chat", { accent: true }),
     secondary: link("See opportunities", "#opportunities"),
     groupChat: {
@@ -394,9 +399,9 @@ export const seedDocuments: Doc[] = [
     opportunitiesScript: "add your own spice",
     opportunities: [
       feature("Performances", "Get on stage. Showcases, festivals and events across Friesland. We bring our dancers along."),
-      feature("Music videos", "Background-dancer spots on music videos. Calls go out in the group chat first."),
+      { ...feature("Music videos", "Background-dancer spots on music videos. Calls go out in the group chat first."), image: img("social-2.jpg") },
       feature("Your own style", "We encourage you to find your own style and always add your own spice. Growth, equality, positivity."),
-      feature("International friendly", "Communication is in English, so international students in the area can dance without a language barrier."),
+      { ...feature("International friendly", "Communication is in English, so international students in the area can dance without a language barrier."), highlight: true },
     ],
     closing: {
       _type: "closing",
@@ -411,7 +416,54 @@ export const seedDocuments: Doc[] = [
     formHeading: "Send a message",
     subjectPlaceholder: "Trial class, prices, bookings…",
     submitLabel: "Send",
+    successText: "Thanks! We'll get back to you soon. For anything urgent, WhatsApp is fastest.",
     mapHeading: "Ruiterskwartier 41, Leeuwarden",
     mapWatermark: "058",
+  },
+  {
+    _id: "privacyPage",
+    _type: "privacyPage",
+    header: {
+      title: "Privacy",
+      intro:
+        "[Draft: have this checked before launch.] D.NIS Dance Studio only collects what it needs to book your classes and answer your messages. No tracking cookies, no ads.",
+    },
+    sections: [
+      feature(
+        "What we collect",
+        "When you book a trial class: your name, email and (if you give it) your WhatsApp number, the class and the date.\n\nWhen you sign up for a plan: your name, email, the plan and classes you chose, and the status of your payments. Your bank details are handled by our payment provider Mollie; we never see them.\n\nWhen you send a message: your name, email and what you wrote.",
+      ),
+      feature("Why", "To book and confirm your classes, collect payments for your plan, and reply to you. We don't use your details for anything else and never sell them."),
+      feature(
+        "Who processes it",
+        "Hosting: Vercel. Bookings and orders: Supabase (EU data centre). Payments: Mollie (Netherlands). Email: Resend. Website content: Sanity (holds no personal data).",
+      ),
+      feature(
+        "How long we keep it",
+        "Trial bookings and messages: up to 12 months. Orders and payment records: 7 years, because Dutch tax law requires it.",
+      ),
+      feature(
+        "Your rights",
+        "You can ask to see, correct or delete your details at any time: email [studio email]. If you think we handle your data wrongly, you can complain to the Autoriteit Persoonsgegevens.",
+      ),
+      feature("Cookies", "This site uses no tracking or advertising cookies. Payment pages from Mollie may use cookies that are needed for the payment to work."),
+    ],
+  },
+  {
+    _id: "termsPage",
+    _type: "termsPage",
+    header: { title: "Terms", intro: "[Draft: confirm with Dinan before launch.]" },
+    sections: [
+      feature("Trial class", "Your first class at D.NIS Dance Studio is free. One free trial per person."),
+      feature(
+        "Monthly plans",
+        "You pay the first month by iDEAL; after that the amount is collected every month by direct debit. Plans continue until you cancel. There is no yearly contract.",
+      ),
+      feature("Cancelling", "[How and by when to cancel, e.g. by message before the 1st of the next month.]"),
+      feature("Holidays and missed classes", "[What happens to plans during studio holidays, and whether missed classes can be made up.]"),
+      feature("Class passes", "A 5-class pass is valid for 3 months from the date of purchase. Unused classes expire after that."),
+      feature("Health and safety", "You dance at your own risk. Tell us about injuries before class so we can adapt. Follow the teacher's instructions in the studio."),
+      feature("Photos and video", "We sometimes film classes for our socials. Don't want to be in it? Tell us before class and we'll keep you out of frame."),
+    ],
   },
 ];

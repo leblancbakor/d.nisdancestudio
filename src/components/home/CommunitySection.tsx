@@ -15,13 +15,14 @@ export function CommunitySection({ data }: { data: HomePage["community"] }) {
       {watermark ? (
         <span
           aria-hidden="true"
+          data-parallax="0.6"
           className="t-display pointer-events-none absolute -right-5 -top-2 select-none whitespace-nowrap text-[160px] font-extrabold leading-[0.8] tracking-[-0.04em] text-ground/[0.14] md:-right-10 md:top-10 md:text-[clamp(200px,22vw,320px)]"
         >
           {watermark}
         </span>
       ) : null}
 
-      {script ? <p className="t-script relative text-[28px] md:text-[40px]">{script}</p> : null}
+      {script ? <p data-script className="t-script relative text-[28px] md:text-[40px]">{script}</p> : null}
 
       <h2
         id="community-title"

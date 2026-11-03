@@ -20,7 +20,7 @@ export function ClassesSection({ title, link, classes }: Props) {
     >
       <SectionHeader id="classes-title" title={title} link={link} className="px-gutter md:px-0" />
 
-      <ul className="no-scrollbar flex snap-x snap-mandatory scroll-px-gutter gap-3 overflow-x-auto px-gutter md:grid md:grid-cols-3 md:gap-4 md:overflow-visible md:px-0">
+      <ul data-stagger className="no-scrollbar flex snap-x snap-mandatory scroll-px-gutter gap-3 overflow-x-auto px-gutter md:grid md:grid-cols-3 md:gap-4 md:overflow-visible md:px-0">
         {classes.map((c) => {
           const slot = c.slots[0];
           const href = `/classes#${c.slug}`;

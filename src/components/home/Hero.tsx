@@ -12,44 +12,46 @@ export function Hero({ hero, logoLines, home }: Props) {
   const { still, stillMobile, video, videoMobile } = hero;
 
   return (
-    <div className="relative">
+    <div data-hero className="relative">
       <section aria-label="Intro" className="h-screen-svh relative overflow-hidden bg-ground">
-        {video ? (
-          <video
-            className="absolute inset-0 h-full w-full object-cover object-[50%_30%] brightness-[0.55]"
-            autoPlay
-            muted
-            loop
-            playsInline
-            preload="metadata"
-            poster={still.src}
-            aria-hidden="true"
-          >
-            {videoMobile ? <source src={videoMobile.mp4} type="video/mp4" media="(max-width: 767px)" /> : null}
-            <source src={video.mp4} type="video/mp4" />
-          </video>
-        ) : (
-          <div className="hero-kenburns absolute inset-0">
-            {stillMobile ? (
+        <div data-hero-media className="absolute inset-0">
+          {video ? (
+            <video
+              className="absolute inset-0 h-full w-full object-cover object-[50%_30%] brightness-[0.55]"
+              autoPlay
+              muted
+              loop
+              playsInline
+              preload="metadata"
+              poster={still.src}
+              aria-hidden="true"
+            >
+              {videoMobile ? <source src={videoMobile.mp4} type="video/mp4" media="(max-width: 767px)" /> : null}
+              <source src={video.mp4} type="video/mp4" />
+            </video>
+          ) : (
+            <div className="hero-kenburns absolute inset-0">
+              {stillMobile ? (
+                <Image
+                  src={stillMobile.src}
+                  alt={stillMobile.alt}
+                  fill
+                  priority
+                  sizes="100vw"
+                  className="object-cover object-[50%_30%] brightness-[0.55] md:hidden"
+                />
+              ) : null}
               <Image
-                src={stillMobile.src}
-                alt={stillMobile.alt}
+                src={still.src}
+                alt={still.alt}
                 fill
                 priority
                 sizes="100vw"
-                className="object-cover object-[50%_30%] brightness-[0.55] md:hidden"
+                className={`object-cover object-[50%_30%] brightness-[0.55] ${stillMobile ? "hidden md:block" : ""}`}
               />
-            ) : null}
-            <Image
-              src={still.src}
-              alt={still.alt}
-              fill
-              priority
-              sizes="100vw"
-              className={`object-cover object-[50%_30%] brightness-[0.55] ${stillMobile ? "hidden md:block" : ""}`}
-            />
-          </div>
-        )}
+            </div>
+          )}
+        </div>
         <div
           aria-hidden="true"
           className="absolute inset-0 bg-[linear-gradient(180deg,rgba(0,0,0,0.45)_0%,rgba(0,0,0,0.25)_45%,rgba(0,0,0,0.8)_100%)] md:bg-[linear-gradient(180deg,rgba(0,0,0,0.5)_0%,rgba(0,0,0,0.3)_50%,rgba(0,0,0,0.7)_100%)]"
@@ -67,6 +69,7 @@ export function Hero({ hero, logoLines, home }: Props) {
         {heroScript ? (
           <p
             aria-hidden="true"
+            data-script
             className="t-script absolute bottom-24 left-gutter-lg hidden origin-bottom-left -rotate-[5deg] text-[48px] md:block"
           >
             {heroScript}
@@ -77,7 +80,7 @@ export function Hero({ hero, logoLines, home }: Props) {
       {/* CTA straddles the hero edge: pulled up 70px (mobile) / 90px (desktop). */}
       {heroCta.headingLines.length ? (
         <div className="relative z-10 -mt-[70px] flex flex-col items-end gap-6 px-gutter pb-16 md:-mt-[90px] md:gap-9 md:px-gutter-lg md:pb-6">
-          <p className="t-loud max-w-[11ch] text-right text-[clamp(52px,18.5vw,72px)] leading-none md:max-w-none md:text-[clamp(88px,9.45vw,136px)] md:leading-[0.88]">
+          <p data-hero-cta className="t-loud max-w-[11ch] text-right text-[clamp(52px,18.5vw,72px)] leading-none md:max-w-none md:text-[clamp(88px,9.45vw,136px)] md:leading-[0.88]">
             {heroCta.headingLines.map((line, i) => (
               <span key={i} className="md:block">
                 {line}

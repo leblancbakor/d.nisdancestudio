@@ -9,7 +9,6 @@ import {
   PRICES_QUERY,
   SCHEDULE_QUERY,
   SETTINGS_QUERY,
-  UPCOMING_EVENTS_QUERY,
 } from "@/sanity/queries";
 
 // Raw shapes as the queries return them.
@@ -25,6 +24,12 @@ type RawSettings = {
   social?: SiteSettings["social"] & { whatsappNumber?: string };
   nav?: Partial<Record<keyof SiteSettings["nav"], NavLink[] | null>>;
   overlayCta?: NavLink | null;
+  booking?: {
+    trialWeeksAhead?: number;
+    cutoffHours?: number;
+    closedDates?: (string | null)[] | null;
+    notificationEmail?: string;
+  } | null;
   hero?: {
     still?: SanityImage;
     stillMobile?: SanityImage;
@@ -45,8 +50,23 @@ const toMedia = (img: SanityImage, width = 2400): Media | null => {
 
 const list = (v: NavLink[] | null | undefined) => (v ?? []).filter((l) => l?.label && l?.href);
 
+const getRawSettings = () => sanityFetch<RawSettings>({ query: SETTINGS_QUERY, tags: ["siteSettings"] });
+
+/** Booking rules + notification address. Server-only: never pass to client components whole. */
+export async function getBookingSettings() {
+  const b = (await getRawSettings())?.booking;
+  return {
+    rules: {
+      weeksAhead: b?.trialWeeksAhead ?? 4,
+      cutoffHours: b?.cutoffHours ?? 2,
+      closedDates: (b?.closedDates ?? []).filter((d): d is string => !!d),
+    },
+    notificationEmail: b?.notificationEmail || process.env.STUDIO_EMAIL || "",
+  };
+}
+
 export async function getSiteSettings(): Promise<SiteSettings> {
-  const s = await sanityFetch<RawSettings>({ query: SETTINGS_QUERY, tags: ["siteSettings"] });
+  const s = await getRawSettings();
 
   return {
     name: s?.name ?? "D.NIS Dance Studio",
@@ -158,14 +178,14 @@ export type PageId =
   | "pricesPage"
   | "agendaPage"
   | "communityPage"
-  | "contactPage";
+  | "contactPage"
+  | "privacyPage"
+  | "termsPage";
 
 /** Raw page document; each page component types the fields it reads (step 3–4). */
 export const getPage = <T = Record<string, unknown>>(id: PageId) =>
   sanityFetch<T | null>({ query: PAGE_QUERY, params: { id }, tags: [id, "person"] });
 
-export const getUpcomingEvents = (limit = 3) =>
-  sanityFetch<StudioEvent[]>({ query: UPCOMING_EVENTS_QUERY, params: { limit }, tags: ["event"] });
 
 // ---------- Home ----------
 
@@ -237,6 +257,7 @@ export async function getHomePage() {
     },
     ticker: (h?.ticker ?? []).filter(Boolean),
     latestVideo: {
+      mode: v.mode ?? "auto",
       source: v.source ?? "instagram",
       url: v.mode === "manual" ? v.url : undefined,
       poster: resolveImage(v.poster, "Latest video"),
@@ -287,3 +308,169 @@ export async function getHomePage() {
 }
 
 export type HomePage = Awaited<ReturnType<typeof getHomePage>>;
+
+// ---------- Inner pages ----------
+
+export const splitLines = (s?: string | null) => (s ?? "").split("\n").map((l) => l.trim()).filter(Boolean);
+export const paragraphs = (p?: (string | null)[] | null) => (p ?? []).filter((x): x is string => !!x);
+export { linkOrNull };
+
+type RawHeader = { title?: string; script?: string; intro?: string } | null;
+type RawClosing = { kicker?: string; heading?: string; primary?: NavLink | null; secondary?: NavLink | null } | null;
+type RawFeature = { _key?: string; title?: string; body?: string; image?: SanityImage; highlight?: boolean };
+
+const header = (h: RawHeader | undefined, fallback: string) => ({
+  title: h?.title || fallback,
+  script: h?.script ?? "",
+  intro: h?.intro ?? "",
+});
+
+const closing = (c: RawClosing | undefined) =>
+  c?.heading
+    ? {
+        kicker: c.kicker ?? "",
+        headingLines: splitLines(c.heading),
+        primary: linkOrNull(c.primary),
+        secondary: linkOrNull(c.secondary),
+      }
+    : null;
+
+const features = (f?: RawFeature[] | null) =>
+  (f ?? [])
+    .filter((x) => x.title)
+    .map((x, i) => ({
+      key: x._key ?? String(i),
+      title: x.title!,
+      body: x.body ?? "",
+      image: resolveImage(x.image),
+      highlight: !!x.highlight,
+    }));
+
+type RawPage = Record<string, unknown> & {
+  header?: RawHeader;
+  closing?: RawClosing;
+  seoTitle?: string;
+  seoDescription?: string;
+};
+
+const page = async (id: PageId) => (await getPage<RawPage>(id)) ?? ({} as RawPage);
+
+export const seo = (p: RawPage, fallbackTitle: string) => ({
+  title: p.seoTitle || fallbackTitle,
+  description: p.seoDescription || undefined,
+});
+
+export async function getClassesPage() {
+  const p = await page("classesPage");
+  const form = (f: unknown) => (f ?? {}) as { heading?: string; body?: string; submit?: string; success?: string };
+  return {
+    seo: seo(p, header(p.header, "Classes").title),
+    header: header(p.header, "Classes"),
+    ticker: paragraphs(p.ticker as string[]),
+    trialCta: (p.trialCta as string) ?? "",
+    regularCta: (p.regularCta as string) ?? "",
+    signupHeading: (p.signupHeading as string) ?? "",
+    signupScript: (p.signupScript as string) ?? "",
+    trialForm: form(p.trialForm),
+    regularForm: form(p.regularForm),
+  };
+}
+
+export async function getPricesPage() {
+  const p = await page("pricesPage");
+  return {
+    seo: seo(p, header(p.header, "Prices").title),
+    header: header(p.header, "Prices"),
+    monthlyHeading: (p.monthlyHeading as string) ?? "",
+    paygHeading: (p.paygHeading as string) ?? "",
+    faqHeading: (p.faqHeading as string) ?? "",
+    faq: features(p.faq as RawFeature[]),
+    closing: closing(p.closing),
+  };
+}
+
+export async function getAgendaPage() {
+  const p = await page("agendaPage");
+  return {
+    seo: seo(p, header(p.header, "Agenda").title),
+    header: header(p.header, "Agenda"),
+    subscribe: linkOrNull(p.subscribe as NavLink),
+    follow: linkOrNull(p.follow as NavLink),
+    allFilterLabel: (p.allFilterLabel as string) || "All",
+    emptyText: (p.emptyText as string) ?? "",
+    classesNote: (p.classesNote as string) ?? "",
+    pastHeading: (p.pastHeading as string) ?? "",
+    pastScript: (p.pastScript as string) ?? "",
+  };
+}
+
+export async function getAboutPage() {
+  const p = await page("aboutPage");
+  const f = p.founderPerson as Person | null | undefined;
+  return {
+    seo: seo(p, header(p.header, "About us").title),
+    header: header(p.header, "About us"),
+    introHeading: (p.introHeading as string) ?? "",
+    introBody: paragraphs(p.introBody as string[]),
+    photo: resolveImage(p.photo as SanityImage),
+    photoCaption: (p.photoCaption as string) ?? "",
+    pillars: features(p.pillars as RawFeature[]),
+    founder: f
+      ? {
+          name: f.name,
+          role: f.role ?? "",
+          portrait: resolveImage(f.portrait, f.name),
+          bio: paragraphs(f.bio),
+        }
+      : null,
+    founderScript: (p.founderScript as string) ?? "",
+    closing: closing(p.closing),
+  };
+}
+
+export async function getCommunityPage() {
+  const p = await page("communityPage");
+  const chat = (p.groupChat ?? {}) as { heading?: string; body?: string; cta?: NavLink | null; qrUrl?: string | null };
+  return {
+    seo: seo(p, header(p.header, "Community").title),
+    header: header(p.header, "Community"),
+    watermark: (p.watermark as string) ?? "",
+    photo: resolveImage(p.photo as SanityImage),
+    primary: linkOrNull(p.primary as NavLink),
+    secondary: linkOrNull(p.secondary as NavLink),
+    groupChat: {
+      heading: chat.heading ?? "",
+      body: chat.body ?? "",
+      cta: linkOrNull(chat.cta),
+      qrUrl: chat.qrUrl ?? null,
+    },
+    opportunitiesHeading: (p.opportunitiesHeading as string) ?? "",
+    opportunitiesScript: (p.opportunitiesScript as string) ?? "",
+    opportunities: features(p.opportunities as RawFeature[]),
+    closing: closing(p.closing),
+  };
+}
+
+export async function getContactPage() {
+  const p = await page("contactPage");
+  return {
+    seo: seo(p, header(p.header, "Contact").title),
+    header: header(p.header, "Contact"),
+    formHeading: (p.formHeading as string) ?? "",
+    subjectPlaceholder: (p.subjectPlaceholder as string) ?? "",
+    submitLabel: (p.submitLabel as string) || "Send",
+    successText: (p.successText as string) ?? "",
+    mapHeading: (p.mapHeading as string) ?? "",
+    mapWatermark: (p.mapWatermark as string) ?? "",
+  };
+}
+
+export async function getLegalPage(id: "privacyPage" | "termsPage", fallback: string) {
+  const p = await page(id);
+  return {
+    seo: seo(p, header(p.header, fallback).title),
+    header: header(p.header, fallback),
+    updated: (p.updated as string) ?? "",
+    sections: features(p.sections as RawFeature[]),
+  };
+}

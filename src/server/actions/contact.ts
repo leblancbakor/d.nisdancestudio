@@ -1,0 +1,52 @@
+"use server";
+
+import { after } from "next/server";
+import { z } from "zod";
+import { getBookingSettings } from "@/lib/content";
+import { demoMode, has } from "../config";
+import { db } from "../db";
+import { sendMail } from "../email";
+import type { FormState } from "./types";
+
+const schema = z.object({
+  name: z.string().min(2, "Please fill in your name.").max(80),
+  email: z.email("That email address doesn't look right."),
+  subject: z.string().max(120).optional(),
+  message: z.string().min(5, "Write a short message.").max(4000),
+});
+
+export async function sendMessage(_prev: FormState, fd: FormData): Promise<FormState> {
+  const values = Object.fromEntries(
+    ["name", "email", "subject", "message"].map((k) => [k, String(fd.get(k) ?? "").trim()]),
+  );
+  if (String(fd.get("company") ?? "") !== "") return { status: "success" };
+
+  const parsed = schema.safeParse({ ...values, subject: values.subject || undefined });
+  if (!parsed.success) {
+    const fieldErrors: Record<string, string> = {};
+    for (const i of parsed.error.issues) fieldErrors[String(i.path[0])] ??= i.message;
+    return { status: "error", message: "Check the highlighted fields.", fieldErrors, values };
+  }
+  const input = parsed.data;
+  const { notificationEmail } = await getBookingSettings();
+
+  // Needs somewhere to land: the database, or at least email to the studio.
+  const sb = db();
+  if (!sb && !(has.email && notificationEmail) && !demoMode) {
+    return { status: "error", message: "The form isn't connected yet. Message us on WhatsApp or Instagram instead.", values };
+  }
+  if (sb) {
+    const { error } = await sb.from("contact_messages").insert({ ...input, subject: input.subject ?? null });
+    if (error) console.error("[contact] insert failed:", error);
+  }
+
+  after(() =>
+    sendMail({
+      to: notificationEmail,
+      replyTo: input.email,
+      subject: `Website message${input.subject ? `: ${input.subject}` : ""} · ${input.name}`,
+      text: `${input.name} <${input.email}>\n\n${input.message}`,
+    }),
+  );
+  return { status: "success" };
+}

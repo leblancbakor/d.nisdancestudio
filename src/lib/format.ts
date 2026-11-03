@@ -21,3 +21,17 @@ export function formatEventWhen(iso: string) {
   const time = new Intl.DateTimeFormat("en-GB", { hour: "2-digit", minute: "2-digit", hour12: false, timeZone: TZ }).format(d);
   return `${day} · ${time}`;
 }
+
+const dayFmt = new Intl.DateTimeFormat("en-GB", { day: "2-digit", timeZone: TZ });
+const monFmt = new Intl.DateTimeFormat("en-GB", { month: "short", timeZone: TZ });
+const hmFmt = new Intl.DateTimeFormat("en-GB", { hour: "2-digit", minute: "2-digit", hourCycle: "h23", timeZone: TZ });
+const shortDateFmt = new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short", year: "numeric", timeZone: TZ });
+
+/** Big date column: { day: "14", rest: "Nov · 20:00" }. */
+export function eventDateParts(iso: string) {
+  const d = new Date(iso);
+  return { day: dayFmt.format(d), rest: `${monFmt.format(d)} · ${hmFmt.format(d)}` };
+}
+
+/** "14 Nov 2026" */
+export const shortDate = (iso: string) => shortDateFmt.format(new Date(iso));

@@ -143,14 +143,15 @@ export const pricePlan = defineType({
   },
 });
 
-export const eventTypes = EVENT_TYPES.map((t) => ({ ...t }));
+export const eventTypes = EVENT_TYPES.map(({ title, value }) => ({ title, value }));
 
 export const event = defineType({
   name: "event",
   title: "Event",
   type: "document",
   icon: CalendarIcon,
-  description: "Events come from the Google Calendar. Add one here to add a photo, price or ticket link, or for an event that is not in the calendar.",
+  description:
+    "Events come from the studio Google Calendar. Add one here with the same title and date to give it a photo, price or ticket link, or for an event that is not in Google Calendar.",
   fields: [
     defineField({ name: "title", type: "string", validation: (r) => r.required().custom(noEmDash) }),
     defineField({ name: "slug", type: "slug", options: { source: "title" } }),
@@ -159,7 +160,8 @@ export const event = defineType({
       name: "googleEventId",
       title: "Google Calendar event ID",
       type: "string",
-      description: "Optional. Links this entry to a calendar event so the details here are added to it.",
+      description: "Optional. Only needed when the title here differs from the one in Google Calendar.",
+      hidden: ({ value }) => !value,
     }),
     defineField({ name: "start", type: "datetime", options: { timeStep: 15 }, validation: (r) => r.required() }),
     defineField({ name: "end", type: "datetime", options: { timeStep: 15 } }),

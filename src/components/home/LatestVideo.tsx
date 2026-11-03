@@ -3,7 +3,7 @@
 import Image from "next/image";
 import { useState } from "react";
 import type { NavLink } from "@/content/types";
-import type { ResolvedImage } from "@/lib/images";
+import { isExternalImage, type ResolvedImage } from "@/lib/images";
 
 type Props = {
   source: "instagram" | "youtube";
@@ -35,6 +35,7 @@ export function LatestVideo({ source, url, poster, title, meta, blurb, more, pro
           src={poster.src}
           alt=""
           fill
+          unoptimized={isExternalImage(poster.src)}
           sizes="(min-width: 768px) calc(100vw - 128px), calc(100vw - 40px)"
           style={{ objectPosition: poster.position ?? "50% 45%" }}
           className="object-cover transition-transform duration-700 ease-out-expo group-hover:scale-[1.03]"
@@ -62,7 +63,7 @@ export function LatestVideo({ source, url, poster, title, meta, blurb, more, pro
   const stageClass = "group relative block aspect-video w-full overflow-hidden bg-surface";
 
   return (
-    <section aria-labelledby="latest-video-title" className="flex flex-col gap-4 px-gutter pt-[72px] md:gap-7 md:px-gutter-lg md:pt-[120px]">
+    <section data-reveal aria-labelledby="latest-video-title" className="flex flex-col gap-4 px-gutter pt-[72px] md:gap-7 md:px-gutter-lg md:pt-[120px]">
       <h2 id="latest-video-title" className="sr-only">
         Latest video{title ? `: ${title}` : ""}
       </h2>

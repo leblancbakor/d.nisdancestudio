@@ -1,0 +1,112 @@
+"use client";
+
+import { useActionState, useEffect, useState } from "react";
+import { FormMessage, Honeypot, SelectField, TextField } from "@/components/ui/Field";
+import type { TrialClassOption } from "@/lib/booking";
+import { bookTrial } from "@/server/actions/booking";
+import { idle } from "@/server/actions/types";
+import { useNoResetSubmit } from "./useNoResetSubmit";
+
+type Copy = { heading?: string; body?: string; submit?: string; success?: string };
+
+export const TRIAL_SELECT_EVENT = "trial:select";
+
+export function TrialForm({ classes, copy }: { classes: TrialClassOption[]; copy: Copy }) {
+  const [state, action, pending] = useActionState(bookTrial, idle);
+  const onSubmit = useNoResetSubmit(action);
+  const [classSlug, setClassSlug] = useState(state.values?.classSlug || classes[0]?.slug || "");
+  const [date, setDate] = useState(state.values?.date ?? "");
+
+  // Preselect from ?class=… (links from other pages) or from the class rows above.
+  useEffect(() => {
+    const pick = (slug: string | null) => {
+      if (slug && classes.some((c) => c.slug === slug)) {
+        setClassSlug(slug);
+        setDate("");
+      }
+    };
+    // Syncing from the URL after hydration (server render has no query string).
+    pick(new URLSearchParams(window.location.search).get("class"));
+    const onPick = (e: Event) => pick((e as CustomEvent<string>).detail);
+    window.addEventListener(TRIAL_SELECT_EVENT, onPick);
+    return () => window.removeEventListener(TRIAL_SELECT_EVENT, onPick);
+  }, [classes]);
+
+  const current = classes.find((c) => c.slug === classSlug);
+  const dates = current?.dates ?? [];
+  const dateValue = dates.some((d) => d.date === date) ? date : (dates[0]?.date ?? "");
+  const e = state.fieldErrors ?? {};
+
+  if (state.status === "success") {
+    const occ = dates.find((d) => d.date === dateValue);
+    return (
+      <div id="free-trial" className="flex scroll-mt-28 flex-col gap-5 border-t border-sky pt-7" role="status">
+        <h3 className="t-display text-[22px] tracking-[-0.01em] md:text-[28px]">{copy.heading}</h3>
+        <p className="t-display text-xl tracking-[-0.01em] text-sky md:text-2xl">
+          {current?.title}
+          {occ ? ` · ${occ.label} · ${occ.start}` : ""}
+        </p>
+        {copy.success ? <p className="text-[15px] leading-[1.6] text-white/85">{copy.success}</p> : null}
+      </div>
+    );
+  }
+
+  return (
+    <form
+      id="free-trial"
+      action={action}
+      onSubmit={onSubmit}
+      noValidate
+      className="relative flex scroll-mt-28 flex-col gap-5 border-t border-sky pt-7"
+      aria-describedby="trial-intro"
+    >
+      <h3 className="t-display text-[22px] tracking-[-0.01em] md:text-[28px]">{copy.heading}</h3>
+      {copy.body ? (
+        <p id="trial-intro" className="text-sm leading-[1.6] text-white/85">
+          {copy.body}
+        </p>
+      ) : null}
+
+      <TextField label="Name" name="name" autoComplete="name" placeholder="Your name" required defaultValue={state.values?.name} error={e.name} />
+      <TextField label="Email" name="email" type="email" autoComplete="email" placeholder="you@email.com" required defaultValue={state.values?.email} error={e.email} />
+      <TextField
+        label="WhatsApp number (optional)"
+        name="phone"
+        type="tel"
+        autoComplete="tel"
+        placeholder="+31 6 12345678"
+        defaultValue={state.values?.phone}
+        error={e.phone}
+      />
+      <SelectField
+        label="Class"
+        name="classSlug"
+        value={classSlug}
+        onChange={(v) => {
+          setClassSlug(v);
+          setDate("");
+        }}
+        options={classes.map((c) => ({ value: c.slug, label: c.label }))}
+        error={e.classSlug}
+      />
+      {dates.length ? (
+        <SelectField
+          label="Date"
+          name="date"
+          value={dateValue}
+          onChange={setDate}
+          options={dates.map((d) => ({ value: d.date, label: `${d.label} · ${d.start}` }))}
+          error={e.date}
+        />
+      ) : (
+        <p className="text-sm text-white/85">No dates open for this class right now. Message us and we&apos;ll find one.</p>
+      )}
+
+      <Honeypot />
+      <FormMessage status={state.status} message={state.message} />
+      <button type="submit" disabled={pending || !dates.length} className="btn-light mt-2 w-full disabled:opacity-60">
+        {pending ? "Booking…" : copy.submit}
+      </button>
+    </form>
+  );
+}

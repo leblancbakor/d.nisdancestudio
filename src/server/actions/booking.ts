@@ -1,0 +1,223 @@
+"use server";
+
+import { Locale, PaymentMethod, SequenceType } from "@mollie/api-client";
+import { redirect } from "next/navigation";
+import { after } from "next/server";
+import { z } from "zod";
+import { getBookingSettings, getPricePlans, getSiteSettings } from "@/lib/content";
+import { getTrialOptionsNow } from "@/lib/booking";
+import { siteUrl } from "@/lib/site";
+import { demoMode } from "../config";
+import { db } from "../db";
+import { sendMail } from "../email";
+import { euros, mollie, webhookUrl } from "../mollie";
+import type { FormState } from "./types";
+
+const NOT_OPEN = "Online booking isn't open yet. Message us on WhatsApp or email and we'll book you in.";
+
+const text = (fd: FormData, key: string) => String(fd.get(key) ?? "").trim();
+const isBot = (fd: FormData) => text(fd, "company") !== "";
+
+function fieldErrors(error: z.ZodError) {
+  const out: Record<string, string> = {};
+  for (const issue of error.issues) {
+    const key = String(issue.path[0] ?? "form");
+    out[key] ??= issue.message;
+  }
+  return out;
+}
+
+// ---------------------------------------------------------------- trial
+
+const trialSchema = z.object({
+  name: z.string().min(2, "Please fill in your name.").max(80),
+  email: z.email("That email address doesn't look right."),
+  phone: z
+    .string()
+    .max(30)
+    .regex(/^[+0-9 ()-]*$/, "Use digits only, e.g. +31 6 12345678.")
+    .optional(),
+  classSlug: z.string().min(1, "Pick a class."),
+  date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "Pick a date."),
+});
+
+export async function bookTrial(_prev: FormState, fd: FormData): Promise<FormState> {
+  const values = {
+    name: text(fd, "name"),
+    email: text(fd, "email"),
+    phone: text(fd, "phone"),
+    classSlug: text(fd, "classSlug"),
+    date: text(fd, "date"),
+  };
+  if (isBot(fd)) return { status: "success", message: "Thanks!" };
+
+  const parsed = trialSchema.safeParse({ ...values, phone: values.phone || undefined });
+  if (!parsed.success) {
+    return { status: "error", message: "Check the highlighted fields.", fieldErrors: fieldErrors(parsed.error), values };
+  }
+  const input = parsed.data;
+
+  // Re-check the date live: the form's list can be up to 15 minutes old.
+  const { classes } = await getTrialOptionsNow();
+  const cls = classes.find((c) => c.slug === input.classSlug);
+  const occ = cls?.dates.find((d) => d.date === input.date);
+  if (!cls || !occ) {
+    return {
+      status: "error",
+      message: "That date isn't available any more. Pick another one.",
+      fieldErrors: { date: "No longer available." },
+      values,
+    };
+  }
+
+  const sb = db();
+  if (!sb && !demoMode) return { status: "error", message: NOT_OPEN, values };
+
+  if (sb) {
+    const { error } = await sb.from("trial_bookings").insert({
+      name: input.name,
+      email: input.email.toLowerCase(),
+      phone: input.phone ?? null,
+      class_slug: cls.slug,
+      class_title: cls.title,
+      class_date: occ.date,
+      start_time: occ.start,
+    });
+    if (error?.code === "23505") {
+      return { status: "error", message: `You're already booked for ${cls.title} on ${occ.label}.`, values };
+    }
+    if (error) {
+      console.error("[trial] insert failed:", error);
+      return { status: "error", message: "Something went wrong on our side. Try again, or message us on WhatsApp.", values };
+    }
+  } else {
+    console.info("[trial:demo] not saved", input);
+  }
+
+  // Emails go out after the response, so the visitor isn't kept waiting.
+  after(async () => {
+    const [{ notificationEmail }, settings] = await Promise.all([getBookingSettings(), getSiteSettings()]);
+    const a = settings.address;
+    const where = [a.street, `${a.postcode} ${a.city}`.trim()].filter(Boolean).join(", ");
+    await Promise.all([
+      sendMail({
+        to: input.email,
+        replyTo: notificationEmail || undefined,
+        subject: `Your free trial: ${cls.title}, ${occ.label}`,
+        text: `Hi ${input.name},\n\nYou're booked for a free trial class:\n\n${cls.title}\n${occ.label}, ${occ.start} – ${occ.end}\n${where}\n\nCome 10 minutes early, wear comfy clothes and clean indoor shoes, bring water. Can't make it? Just reply to this email.\n\nSee you there!\n${settings.name}\n${siteUrl}`,
+      }),
+      sendMail({
+        to: notificationEmail,
+        replyTo: input.email,
+        subject: `Trial booked: ${input.name} · ${cls.title} · ${occ.label}`,
+        text: `${input.name}\n${input.email}${input.phone ? `\n${input.phone}` : ""}\n\n${cls.title}, ${occ.label} ${occ.start}`,
+      }),
+    ]);
+  });
+
+  return { status: "success", message: undefined };
+}
+
+// ---------------------------------------------------------------- regular sign-up
+
+const checkoutSchema = z.object({
+  name: z.string().min(2, "Please fill in your name.").max(80),
+  email: z.email("That email address doesn't look right."),
+  plan: z.string().min(1, "Pick a plan."),
+});
+
+export async function startCheckout(_prev: FormState, fd: FormData): Promise<FormState> {
+  const values = { name: text(fd, "name"), email: text(fd, "email"), plan: text(fd, "plan") };
+  const picked = fd.getAll("classes").map(String).filter(Boolean);
+  if (isBot(fd)) return { status: "success" };
+
+  const parsed = checkoutSchema.safeParse(values);
+  if (!parsed.success) {
+    return { status: "error", message: "Check the highlighted fields.", fieldErrors: fieldErrors(parsed.error), values };
+  }
+
+  // Price and rules always come from the CMS, never from the form.
+  const [plans, { classes }] = await Promise.all([getPricePlans(), getTrialOptionsNow()]);
+  const plan = plans.find((p) => p.sku === parsed.data.plan);
+  if (!plan) return { status: "error", message: "Pick a plan.", fieldErrors: { plan: "Pick a plan." }, values };
+
+  const known = new Map(classes.map((c) => [c.slug, c.label]));
+  const chosen = picked.filter((s) => known.has(s));
+  const need = classCount(plan.kind, plan.classesPerWeek);
+  if (need !== null && chosen.length !== need) {
+    const msg = need === 1 ? "Pick one class." : `Pick ${need} classes.`;
+    return { status: "error", message: msg, fieldErrors: { classes: msg }, values };
+  }
+  if (plan.kind === "monthly" && fd.get("consent") !== "on") {
+    const msg = "Please confirm the monthly direct debit.";
+    return { status: "error", message: msg, fieldErrors: { consent: msg }, values };
+  }
+
+  const sb = db();
+  const m = mollie();
+  if (!sb || !m) {
+    if (!demoMode) return { status: "error", message: NOT_OPEN, values };
+    console.info("[checkout:demo] no payment created", { ...parsed.data, classes: chosen });
+    redirect(`/checkout/return?demo=1&plan=${encodeURIComponent(plan.sku)}`);
+  }
+
+  const amountCents = Math.round(plan.price * 100);
+  const classLabels = need === null ? [] : chosen.map((s) => known.get(s)!);
+
+  const { data: order, error } = await sb
+    .from("orders")
+    .insert({
+      name: parsed.data.name,
+      email: parsed.data.email.toLowerCase(),
+      plan_sku: plan.sku,
+      plan_title: plan.title,
+      kind: plan.kind,
+      amount_cents: amountCents,
+      classes: classLabels,
+    })
+    .select("id")
+    .single<{ id: string }>();
+  if (error || !order) {
+    console.error("[checkout] order insert failed:", error);
+    return { status: "error", message: "Something went wrong on our side. Try again in a minute.", values };
+  }
+
+  let checkoutUrl: string | null = null;
+  try {
+    const customerId =
+      plan.kind === "monthly"
+        ? (await m.customers.create({ name: parsed.data.name, email: parsed.data.email })).id
+        : undefined;
+
+    const payment = await m.payments.create({
+      amount: euros(amountCents),
+      description: plan.kind === "monthly" ? `${plan.title}, first month` : plan.title,
+      redirectUrl: `${siteUrl}/checkout/return?order=${order.id}`,
+      webhookUrl,
+      method: PaymentMethod.ideal,
+      locale: Locale.en_US,
+      ...(customerId ? { customerId, sequenceType: SequenceType.first } : {}),
+      metadata: { orderId: order.id },
+    });
+
+    await sb
+      .from("orders")
+      .update({ mollie_payment_id: payment.id, mollie_customer_id: customerId ?? null })
+      .eq("id", order.id);
+    checkoutUrl = payment.getCheckoutUrl();
+  } catch (err) {
+    console.error("[checkout] Mollie failed:", err);
+  }
+
+  if (!checkoutUrl) {
+    return { status: "error", message: "We couldn't start the payment. Try again in a minute.", values };
+  }
+  redirect(checkoutUrl);
+}
+
+/** How many classes a plan needs picked (null = no choice needed). */
+function classCount(kind: string, perWeek?: number | null): number | null {
+  if (kind === "monthly") return perWeek ?? null;
+  if (kind === "single") return 1;
+  return null;
+}

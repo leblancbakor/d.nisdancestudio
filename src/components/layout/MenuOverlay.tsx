@@ -14,7 +14,7 @@ type MenuOverlayProps = {
 };
 
 // Full-screen brand-blue menu. Background is the hero footage, blurred.
-// Until the hero video exists it uses the still; swap to a <video> then.
+// Uses the hero video when one is uploaded (only loaded while the menu is open).
 export const MenuOverlay = forwardRef<HTMLDivElement, MenuOverlayProps>(
   function MenuOverlay({ id, open, settings, activePath, onNavigate }, ref) {
     const { nav, overlayCta, address, social, hero, scheduleSummary } = settings;
@@ -41,13 +41,19 @@ export const MenuOverlay = forwardRef<HTMLDivElement, MenuOverlayProps>(
       >
         {/* Blurred hero footage */}
         <div aria-hidden="true" className="pointer-events-none fixed inset-0 overflow-hidden">
-          <Image
-            src={hero.still.src}
-            alt=""
-            fill
-            sizes="100vw"
-            className="scale-125 object-cover opacity-40 blur-2xl"
-          />
+          {hero.video && open ? (
+            <video
+              className="absolute inset-0 h-full w-full scale-125 object-cover opacity-40 blur-2xl"
+              autoPlay
+              muted
+              loop
+              playsInline
+              poster={hero.still.src}
+              src={hero.video.mp4}
+            />
+          ) : (
+            <Image src={hero.still.src} alt="" fill sizes="100vw" className="scale-125 object-cover opacity-40 blur-2xl" />
+          )}
           <div className="absolute inset-0 bg-brand-blue/70" />
         </div>
 

@@ -6,6 +6,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import type { NavLink, SiteSettings } from "@/content/types";
 import { Burger } from "./Burger";
 import { Logo } from "./Logo";
+import { MENU_EVENT } from "@/components/motion/Motion";
 import { MenuOverlay } from "./MenuOverlay";
 
 const MENU_ID = "site-menu";
@@ -68,6 +69,7 @@ export function SiteHeader({ settings }: { settings: SiteSettings }) {
   // focus moves into the menu and back to the burger on close.
   useEffect(() => {
     const behind = document.querySelectorAll<HTMLElement>("[data-menu-inert]");
+    window.dispatchEvent(new CustomEvent(MENU_EVENT, { detail: open }));
     if (!open) return;
 
     const root = document.documentElement;

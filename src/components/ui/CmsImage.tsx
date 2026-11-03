@@ -1,5 +1,5 @@
 import Image from "next/image";
-import type { ResolvedImage } from "@/lib/images";
+import { isExternalImage, type ResolvedImage } from "@/lib/images";
 
 type Props = {
   image: ResolvedImage | null;
@@ -23,6 +23,7 @@ export function CmsImage({ image, sizes, className = "", priority, position, alt
       fill
       sizes={sizes}
       priority={priority}
+      unoptimized={isExternalImage(image.src)}
       placeholder={image.blurDataURL ? "blur" : "empty"}
       blurDataURL={image.blurDataURL}
       style={{ objectPosition: image.position ?? position ?? "50% 50%" }}
