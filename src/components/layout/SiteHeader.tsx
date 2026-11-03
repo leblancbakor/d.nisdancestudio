@@ -46,22 +46,8 @@ export function SiteHeader({ settings }: { settings: SiteSettings }) {
   const pathname = usePathname();
   const isHome = pathname === "/";
   const [open, setOpen] = useState(false);
-  const [scrolled, setScrolled] = useState(false);
   const burgerRef = useRef<HTMLButtonElement>(null);
   const overlayRef = useRef<HTMLDivElement>(null);
-
-  // Blurred dark backdrop once past the hero (home) or after a nudge (inner pages).
-  useEffect(() => {
-    const threshold = () => (isHome ? window.innerHeight * 0.85 : 8);
-    const onScroll = () => setScrolled(window.scrollY > threshold());
-    onScroll();
-    window.addEventListener("scroll", onScroll, { passive: true });
-    window.addEventListener("resize", onScroll);
-    return () => {
-      window.removeEventListener("scroll", onScroll);
-      window.removeEventListener("resize", onScroll);
-    };
-  }, [isHome]);
 
   const close = useCallback(() => setOpen(false), []);
 
@@ -96,7 +82,6 @@ export function SiteHeader({ settings }: { settings: SiteSettings }) {
   }, [open]);
 
   const { nav } = settings;
-  const showBackdrop = scrolled && !open;
 
   return (
     <>
@@ -107,11 +92,9 @@ export function SiteHeader({ settings }: { settings: SiteSettings }) {
         Skip to content
       </a>
 
-      <header
-        className={`fixed inset-x-0 top-0 z-50 transition-[background-color,backdrop-filter] duration-500 ${
-          showBackdrop ? "bg-ground/70 backdrop-blur-md" : "bg-transparent"
-        }`}
-      >
+      {/* Scrolls away with the page. While the menu is open it's fixed so the
+          close button stays reachable (page scroll is locked then). */}
+      <header className={`inset-x-0 top-0 z-50 ${open ? "fixed" : "absolute"}`}>
         <div
           className={`flex items-center justify-between px-gutter md:h-[var(--spacing-nav-lg)] md:px-gutter-lg ${
             isHome ? "h-20" : "h-[var(--spacing-nav)]"
