@@ -9,7 +9,8 @@
     "lint": "eslint",
     "typecheck": "tsc --noEmit",
     "seed:export": "node scripts/export-seed.mts",
-    "seed:import": "npm run seed:export && sanity dataset import seed/dataset.ndjson production --replace"
+    "seed:import": "npm run seed:export && sanity dataset import seed/dataset.ndjson production --replace",
+    "seed:fill": "sanity exec scripts/seed-fill.ts --with-user-token"
   },
   "dependencies": {
     "@mollie/api-client": "^4.6.0",
