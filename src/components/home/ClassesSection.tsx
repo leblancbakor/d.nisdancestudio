@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { CmsImage } from "@/components/ui/CmsImage";
+import { HoverVideo } from "@/components/ui/HoverVideo";
 import { SectionHeader } from "@/components/ui/SectionHeader";
 import type { NavLink } from "@/content/types";
 import type { DanceClass } from "@/lib/content";
@@ -37,6 +38,7 @@ export function ClassesSection({ title, link, classes }: Props) {
                   position="50% 40%"
                   className="transition-transform duration-700 ease-out-expo group-hover:scale-[1.04]"
                 />
+                <HoverVideo src={c.previewUrl} position="50% 40%" />
                 <div
                   aria-hidden="true"
                   className="absolute inset-0 bg-[linear-gradient(180deg,rgba(10,10,10,0)_45%,rgba(10,10,10,0.88)_100%)]"

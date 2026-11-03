@@ -44,6 +44,14 @@ export const danceClass = defineType({
     defineField({ name: "tagline", type: "string", description: 'One short line for cards, e.g. "Choreo to current K-pop"', validation: (r) => r.custom(noEmDash) }),
     defineField({ name: "description", type: "text", rows: 4, validation: (r) => r.custom(noEmDash) }),
     defineField({ name: "image", type: "imageWithAlt" }),
+    defineField({
+      name: "previewVideo",
+      title: "Hover video (MP4)",
+      type: "file",
+      options: { accept: "video/mp4" },
+      description:
+        "Optional. A short silent clip (5–10 seconds, under 8 MB) that plays instead of the photo when someone hovers over the class. On phones it plays when the class scrolls into view.",
+    }),
     orderField,
   ],
   orderings: [{ title: "Sort order", name: "order", by: [{ field: "order", direction: "asc" }] }],

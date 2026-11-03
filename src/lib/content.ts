@@ -119,6 +119,7 @@ export type DanceClass = {
   tagline?: string;
   description?: string;
   image: SanityImage;
+  previewUrl?: string | null;
   slots: Slot[];
 };
 

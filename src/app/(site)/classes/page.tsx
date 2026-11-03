@@ -4,6 +4,7 @@ import { RegularForm } from "@/components/forms/RegularForm";
 import { TrialForm } from "@/components/forms/TrialForm";
 import { TrialLink } from "@/components/forms/TrialLink";
 import { CmsImage } from "@/components/ui/CmsImage";
+import { HoverVideo } from "@/components/ui/HoverVideo";
 import { Intro, PageHeader } from "@/components/ui/PageHeader";
 import { getTrialOptions } from "@/lib/booking";
 import { getClasses, getClassesPage, getPricePlans } from "@/lib/content";
@@ -37,6 +38,7 @@ export default async function ClassesPage() {
           >
             <div data-reveal className={`relative h-[300px] overflow-hidden bg-surface md:h-[clamp(400px,36vw,520px)] ${flip ? "md:order-2" : ""}`}>
               <CmsImage image={resolveImage(c.image)} sizes="(min-width: 768px) 50vw, 100vw" position="50% 40%" priority={i === 0} />
+              <HoverVideo src={c.previewUrl} position="50% 40%" />
             </div>
             <div data-reveal className="flex flex-col gap-4 md:gap-6">
               {slot ? (
