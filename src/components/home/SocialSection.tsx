@@ -1,12 +1,14 @@
 import Image from "next/image";
 import type { SocialLinks } from "@/content/types";
 import { isExternalImage, type ResolvedImage } from "@/lib/images";
+import type { TikTokVideo } from "@/lib/tiktok";
 
-type Props = { heading: string; social: SocialLinks; photos: (ResolvedImage & { href?: string })[] };
+type Props = { heading: string; social: SocialLinks; photos: (ResolvedImage & { href?: string })[]; tiktok?: TikTokVideo[] };
 
 // Newest Instagram posts when the feed is connected, otherwise the CMS photos.
-export function SocialSection({ heading, social, photos }: Props) {
-  if (!heading && !photos.length) return null;
+// TikTok row underneath: videos linked in the CMS, portrait tiles.
+export function SocialSection({ heading, social, photos, tiktok = [] }: Props) {
+  if (!heading && !photos.length && !tiktok.length) return null;
 
   const links = [
     social.instagram && { label: "Instagram", href: social.instagram },
@@ -57,6 +59,44 @@ export function SocialSection({ heading, social, photos }: Props) {
             </li>
           ))}
         </ul>
+      ) : null}
+
+      {tiktok.length ? (
+        <div className="flex flex-col gap-3 pt-4 md:gap-4 md:pt-6">
+          <p className="text-xs font-medium tracking-[0.12em] text-sky md:text-[13px]">TIKTOK</p>
+          <ul data-stagger className="no-scrollbar -mx-gutter flex snap-x snap-mandatory scroll-px-gutter gap-2 overflow-x-auto px-gutter md:mx-0 md:grid md:grid-cols-4 md:gap-3 md:overflow-visible md:px-0">
+            {tiktok.map((v) => (
+              <li key={v.url} className="relative aspect-[9/16] w-[46vw] shrink-0 snap-start overflow-hidden bg-surface md:w-auto">
+                <a
+                  href={v.url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label={v.title ? `${v.title} (TikTok)` : "Watch on TikTok"}
+                  className="group absolute inset-0"
+                >
+                  <Image
+                    src={v.thumb}
+                    alt=""
+                    fill
+                    unoptimized
+                    sizes="(min-width: 768px) 25vw, 46vw"
+                    className="object-cover transition-transform duration-700 ease-out-expo group-hover:scale-[1.04]"
+                  />
+                  <span aria-hidden="true" className="absolute inset-0 bg-[linear-gradient(180deg,rgba(0,0,0,0)_55%,rgba(0,0,0,0.7)_100%)]" />
+                  <span
+                    aria-hidden="true"
+                    className="absolute left-1/2 top-1/2 flex h-12 w-12 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full bg-black/40 backdrop-blur-sm transition-transform duration-300 group-hover:scale-110"
+                  >
+                    <svg viewBox="0 0 24 24" className="ml-0.5 h-5 w-5 fill-white"><path d="M8 5v14l11-7z" /></svg>
+                  </span>
+                  {v.title ? (
+                    <span className="absolute inset-x-3 bottom-3 line-clamp-2 text-xs leading-[1.4] text-white/90 md:inset-x-4 md:bottom-4 md:text-[13px]">{v.title}</span>
+                  ) : null}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </div>
       ) : null}
     </section>
   );

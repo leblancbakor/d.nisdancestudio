@@ -74,5 +74,6 @@ export const HOME_QUERY = defineQuery(`*[_id == "homePage"][0]{
   community { watermark, script, heading, body, primary${linkFields}, secondary${linkFields} },
   founder { teaser, link${linkFields}, "person": person->${person} },
   socialHeading,
-  socialFallback[]${image}
+  socialFallback[]${image},
+  tiktokVideos
 }`);

@@ -230,6 +230,7 @@ type RawHome = {
   founder?: { teaser?: string; link?: NavLink | null; person?: Person | null };
   socialHeading?: string;
   socialFallback?: SanityImage[];
+  tiktokVideos?: string[];
 } | null;
 
 const isLink = (l: NavLink | null | undefined): l is NavLink => !!l?.label && !!l?.href;
@@ -286,6 +287,7 @@ export async function getHomePage() {
     socialPhotos: (h?.socialFallback ?? [])
       .map((img) => resolveImage(img))
       .filter((x): x is ResolvedImage => !!x),
+    tiktokVideos: (h?.tiktokVideos ?? []).filter(Boolean).slice(0, 4),
   };
 }
 

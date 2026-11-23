@@ -16,6 +16,7 @@ import {
   getSiteSettings,
 } from "@/lib/content";
 import { getAgenda } from "@/lib/agenda";
+import { getTikTokVideos } from "@/lib/tiktok";
 import { getInstagramPosts } from "@/lib/instagram";
 
 export default async function Home() {
@@ -28,7 +29,7 @@ export default async function Home() {
     getAgenda(),
   ]);
   const { sections } = home;
-  const posts = await getInstagramPosts();
+  const [posts, tiktok] = await Promise.all([getInstagramPosts(), getTikTokVideos(home.tiktokVideos)]);
 
   const socialPhotos = posts.length >= 4 ? posts.slice(0, 4).map((p) => ({ ...p.image, href: p.url })) : home.socialPhotos;
 
@@ -47,7 +48,7 @@ export default async function Home() {
       <PricesSection title={sections.prices} link={sections.pricesLink} plans={plans} />
       <CommunitySection data={home.community} />
       <FounderSection data={home.founder} />
-      <SocialSection heading={home.socialHeading} social={settings.social} photos={socialPhotos} />
+      <SocialSection heading={home.socialHeading} social={settings.social} photos={socialPhotos} tiktok={tiktok} />
       <AgendaSection
         title={sections.agenda}
         link={sections.agendaLink}

@@ -243,6 +243,16 @@ export const homePage = defineType({
       of: [defineArrayMember({ type: "imageWithAlt" })],
       validation: (r) => r.max(8),
     }),
+    defineField({
+      name: "tiktokVideos",
+      title: "TikTok videos",
+      type: "array",
+      group: "content",
+      description:
+        "Paste up to 4 TikTok video links (open the video on TikTok, Share, Copy link). They show under the Instagram photos; newest first.",
+      of: [defineArrayMember({ type: "url", validation: (r) => r.uri({ scheme: ["https"] }).custom((v) => !v || /tiktok\.com\//.test(v) || "Use a TikTok video link") })],
+      validation: (r) => r.max(4),
+    }),
     ...seoFields,
   ],
   preview: { prepare: () => ({ title: "Home" }) },
