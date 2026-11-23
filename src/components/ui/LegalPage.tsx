@@ -15,7 +15,7 @@ export function LegalPage({ title, script, intro, updated, sections }: Props) {
     <>
       <PageHeader title={title} script={script} />
       <div className="flex max-w-[760px] flex-col gap-10 px-gutter pb-24 md:px-gutter-lg md:pb-[120px]">
-        {intro ? <p className="text-[15px] leading-[1.6] text-muted md:text-base">{intro}</p> : null}
+        {intro ? <p className="text-[15px] leading-[1.6] text-muted md:text-base"><Rich text={intro} /></p> : null}
         {sections.map((s) => (
           <section key={s.key} className="flex flex-col gap-3 border-t border-hairline pt-6">
             <h2 className="t-display text-xl tracking-[-0.01em] md:text-2xl">{s.title}</h2>

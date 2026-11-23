@@ -32,7 +32,7 @@ function bold(line: string): ReactNode {
   if (parts.length === 1) return line;
   return parts.map((part, i) =>
     i % 2 === 1 ? (
-      <strong key={i} className="font-semibold text-white">
+      <strong key={i} className="font-bold text-white">
         {part}
       </strong>
     ) : (

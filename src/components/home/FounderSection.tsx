@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { CmsImage } from "@/components/ui/CmsImage";
 import type { HomePage } from "@/lib/content";
+import { Rich } from "@/components/ui/Rich";
 
 export function FounderSection({ data }: { data: HomePage["founder"] }) {
   if (!data) return null;
@@ -20,7 +21,7 @@ export function FounderSection({ data }: { data: HomePage["founder"] }) {
         <h2 id="founder-title" className="t-display text-[34px] leading-[0.98] tracking-[-0.03em] md:text-[56px]">
           {name}
         </h2>
-        {teaser ? <p className="max-w-[560px] text-[15px] leading-[1.55] text-muted md:text-base">{teaser}</p> : null}
+        {teaser ? <p className="max-w-[560px] text-[15px] leading-[1.55] text-muted md:text-base"><Rich text={teaser} /></p> : null}
         {link ? (
           <Link href={link.href} className="link-underline self-start">
             {link.label}
