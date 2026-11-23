@@ -88,7 +88,7 @@ export const paragraphs = defineType({
   name: "paragraphs",
   title: "Paragraphs",
   type: "array",
-  description: "Tip: put **double stars** around words to make them bold white.",
+  description: "Tip: **double stars** around words make them bold white. Enter starts a new line; an empty line adds extra space.",
   of: [defineArrayMember({ type: "text", rows: 3 })],
   validation: (r) => r.custom(noEmDash),
 });
