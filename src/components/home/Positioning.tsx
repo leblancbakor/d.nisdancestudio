@@ -1,3 +1,4 @@
+import { Rich } from "@/components/ui/Rich";
 type Props = { headingLines: string[]; body: string[] };
 
 export function Positioning({ headingLines, body }: Props) {
@@ -17,7 +18,7 @@ export function Positioning({ headingLines, body }: Props) {
       {body.length ? (
         <div data-reveal className="grid max-w-[1000px] gap-7 text-[15px] leading-[1.55] text-muted md:grid-cols-2 md:gap-16 md:text-base">
           {body.map((p, i) => (
-            <p key={i}>{p}</p>
+            <p key={i}><Rich text={p} /></p>
           ))}
         </div>
       ) : null}

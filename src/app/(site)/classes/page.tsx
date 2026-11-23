@@ -10,6 +10,7 @@ import { getTrialOptions } from "@/lib/booking";
 import { getClasses, getClassesPage, getPricePlans } from "@/lib/content";
 import { timeRange, weekdayName } from "@/lib/format";
 import { resolveImage } from "@/lib/images";
+import { Rich } from "@/components/ui/Rich";
 
 export async function generateMetadata(): Promise<Metadata> {
   return (await getClassesPage()).seo;
@@ -50,7 +51,7 @@ export default async function ClassesPage() {
               <h2 id={`${c.slug}-title`} className="t-display text-[34px] leading-[0.98] md:text-[clamp(44px,4.4vw,64px)] md:leading-[0.95] md:tracking-[-0.03em]">
                 {c.title}
               </h2>
-              {c.description ? <p className="max-w-[560px] text-[15px] leading-[1.55] text-muted md:text-base md:leading-[1.6]">{c.description}</p> : null}
+              {c.description ? <p className="max-w-[560px] text-[15px] leading-[1.55] text-muted md:text-base md:leading-[1.6]"><Rich text={c.description} /></p> : null}
               <div className="flex flex-col gap-4 md:flex-row md:items-center md:gap-10 md:pt-2">
                 {page.trialCta ? (
                   <TrialLink slug={c.slug} className="btn-primary w-full md:w-auto">

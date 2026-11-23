@@ -3,6 +3,7 @@ import { CmsImage } from "@/components/ui/CmsImage";
 import { Closing } from "@/components/ui/Closing";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { getAboutPage } from "@/lib/content";
+import { Rich } from "@/components/ui/Rich";
 
 export async function generateMetadata(): Promise<Metadata> {
   return (await getAboutPage()).seo;
@@ -24,7 +25,7 @@ export default async function AboutPage() {
           ) : null}
           <div data-reveal className="flex max-w-[640px] flex-col gap-5 text-[15px] leading-[1.55] text-muted md:text-base md:leading-[1.6]">
             {page.introBody.map((p, i) => (
-              <p key={i}>{p}</p>
+              <p key={i}><Rich text={p} /></p>
             ))}
           </div>
         </section>
@@ -46,7 +47,7 @@ export default async function AboutPage() {
           {page.pillars.map((f) => (
             <div key={f.key} className="flex flex-col gap-3 border-t border-sky pt-5 md:gap-5 md:pt-7">
               <h2 className="t-display text-2xl tracking-[-0.02em] md:text-[28px] md:tracking-[-0.01em]">{f.title}</h2>
-              <p className="text-[15px] leading-[1.55] text-muted md:leading-[1.6]">{f.body}</p>
+              <p className="text-[15px] leading-[1.55] text-muted md:leading-[1.6]"><Rich text={f.body} /></p>
             </div>
           ))}
         </section>
@@ -67,7 +68,7 @@ export default async function AboutPage() {
             </h2>
             <div className="flex max-w-[560px] flex-col gap-3 text-[15px] leading-[1.55] text-white/85 md:gap-4 md:text-base md:leading-[1.6]">
               {page.founder.bio.map((p, i) => (
-                <p key={i}>{p}</p>
+                <p key={i}><Rich text={p} /></p>
               ))}
             </div>
             {page.founderScript ? <p data-script className="t-script self-start text-[28px] md:text-[32px]">{page.founderScript}</p> : null}

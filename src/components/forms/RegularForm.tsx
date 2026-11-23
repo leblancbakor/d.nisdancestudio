@@ -6,6 +6,7 @@ import { formatPrice } from "@/lib/format";
 import { startCheckout } from "@/server/actions/booking";
 import { idle } from "@/server/actions/types";
 import { useNoResetSubmit } from "./useNoResetSubmit";
+import { Rich } from "@/components/ui/Rich";
 
 export type PlanOption = {
   sku: string;
@@ -58,7 +59,7 @@ export function RegularForm({
   return (
     <form action={action} onSubmit={onSubmit} noValidate className="relative flex flex-col gap-5 border-t border-sky pt-7">
       <h3 className="t-display text-[22px] tracking-[-0.01em] md:text-[28px]">{copy.heading}</h3>
-      {copy.body ? <p className="text-sm leading-[1.6] text-white/85">{copy.body}</p> : null}
+      {copy.body ? <p className="text-sm leading-[1.6] text-white/85"><Rich text={copy.body} /></p> : null}
 
       <SelectField
         label="Plan"

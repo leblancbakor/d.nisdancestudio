@@ -1,3 +1,4 @@
+import { Rich } from "@/components/ui/Rich";
 type Props = {
   title: string;
   script?: string;
@@ -38,7 +39,7 @@ export function Intro({ text }: { text?: string }) {
   return (
     <div className="flex flex-col gap-4 text-[15px] leading-[1.55] text-muted md:leading-[1.6]">
       {text.split(/\n{2,}/).map((p, i) => (
-        <p key={i}>{p}</p>
+        <p key={i}><Rich text={p} /></p>
       ))}
     </div>
   );

@@ -5,6 +5,7 @@ import { CmsImage } from "@/components/ui/CmsImage";
 import { Closing } from "@/components/ui/Closing";
 import { Intro, PageHeader } from "@/components/ui/PageHeader";
 import { getCommunityPage, getSiteSettings } from "@/lib/content";
+import { Rich } from "@/components/ui/Rich";
 
 export async function generateMetadata(): Promise<Metadata> {
   return (await getCommunityPage()).seo;
@@ -66,7 +67,7 @@ export default async function CommunityPage() {
           {page.groupChat.heading}
         </h2>
         <div className="flex max-w-[640px] flex-col gap-5 md:gap-7">
-          <p className="text-[15px] leading-[1.55] text-muted md:text-base md:leading-[1.6]">{page.groupChat.body}</p>
+          <p className="text-[15px] leading-[1.55] text-muted md:text-base md:leading-[1.6]"><Rich text={page.groupChat.body} /></p>
           <div className="flex flex-col gap-5 md:flex-row md:items-center md:gap-10">
             {page.groupChat.cta ? (
               isExternal(chatHref) ? (
@@ -125,7 +126,7 @@ export default async function CommunityPage() {
                   </>
                 ) : null}
                 <h3 className="t-display relative text-[22px] tracking-[-0.02em] md:text-[28px] md:tracking-[-0.01em]">{o.title}</h3>
-                <p className={`relative text-[15px] leading-[1.55] md:leading-[1.6] ${o.image || o.highlight ? "text-white/90" : "text-muted"}`}>{o.body}</p>
+                <p className={`relative text-[15px] leading-[1.55] md:leading-[1.6] ${o.image || o.highlight ? "text-white/90" : "text-muted"}`}><Rich text={o.body} /></p>
               </li>
             ))}
           </ul>

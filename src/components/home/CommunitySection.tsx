@@ -1,5 +1,6 @@
 import Link from "next/link";
 import type { HomePage } from "@/lib/content";
+import { Rich } from "@/components/ui/Rich";
 
 // Full-bleed brand-blue block with the giant watermark.
 export function CommunitySection({ data }: { data: HomePage["community"] }) {
@@ -34,7 +35,7 @@ export function CommunitySection({ data }: { data: HomePage["community"] }) {
       {body.length ? (
         <div className="relative grid max-w-[1000px] gap-5 text-[15px] leading-[1.55] text-white/85 md:grid-cols-2 md:gap-16 md:text-base">
           {body.map((p, i) => (
-            <p key={i}>{p}</p>
+            <p key={i}><Rich text={p} /></p>
           ))}
         </div>
       ) : null}

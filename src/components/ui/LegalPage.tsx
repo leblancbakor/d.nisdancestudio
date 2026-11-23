@@ -1,5 +1,6 @@
 import { PageHeader } from "./PageHeader";
 import { shortDate } from "@/lib/format";
+import { Rich } from "@/components/ui/Rich";
 
 type Props = {
   title: string;
@@ -20,7 +21,7 @@ export function LegalPage({ title, script, intro, updated, sections }: Props) {
             <h2 className="t-display text-xl tracking-[-0.01em] md:text-2xl">{s.title}</h2>
             <div className="flex flex-col gap-3 text-[15px] leading-[1.6] text-muted md:text-base">
               {s.body.split(/\n{2,}/).map((p, i) => (
-                <p key={i}>{p}</p>
+                <p key={i}><Rich text={p} /></p>
               ))}
             </div>
           </section>

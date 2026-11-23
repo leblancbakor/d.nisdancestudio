@@ -4,6 +4,7 @@ import { useState } from "react";
 import { EVENT_TYPES, eventTypeLabel, type EventType } from "@/content/event-types";
 import type { AgendaEvent } from "@/lib/agenda";
 import { eventDateParts, formatPrice } from "@/lib/format";
+import { Rich } from "@/components/ui/Rich";
 
 type Props = { events: AgendaEvent[]; allLabel: string; emptyText: string; ticketsLabel: string; freeLabel: string };
 
@@ -58,7 +59,7 @@ export function AgendaList({ events, allLabel, emptyText, ticketsLabel, freeLabe
                       <h3 className="t-display text-[22px] tracking-[-0.02em] md:text-[32px]">{e.title}</h3>
                       {meta ? <p className="text-[13px] text-white/70 md:text-sm">{meta}</p> : null}
                     </div>
-                    <p className="text-sm leading-[1.55] text-white/70 md:leading-[1.6]">{e.summary}</p>
+                    <p className="text-sm leading-[1.55] text-white/70 md:leading-[1.6]"><Rich text={e.summary} /></p>
                     {e.ticketUrl ? (
                       <a href={e.ticketUrl} target="_blank" rel="noopener noreferrer" className={ctaClass}>
                         {cta}

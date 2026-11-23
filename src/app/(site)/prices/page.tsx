@@ -4,6 +4,7 @@ import { Closing } from "@/components/ui/Closing";
 import { Intro, PageHeader } from "@/components/ui/PageHeader";
 import { getPricePlans, getPricesPage } from "@/lib/content";
 import { formatPrice } from "@/lib/format";
+import { Rich } from "@/components/ui/Rich";
 
 export async function generateMetadata(): Promise<Metadata> {
   return (await getPricesPage()).seo;
@@ -48,7 +49,7 @@ export default async function PricesPage() {
                     ) : null}
                   </p>
                   {p.description ? (
-                    <p className={`grow text-[15px] leading-[1.55] md:leading-[1.6] ${p.highlight ? "text-white/90" : "text-muted"}`}>{p.description}</p>
+                    <p className={`grow text-[15px] leading-[1.55] md:leading-[1.6] ${p.highlight ? "text-white/90" : "text-muted"}`}><Rich text={p.description} /></p>
                   ) : (
                     <span className="grow" />
                   )}
@@ -98,7 +99,7 @@ export default async function PricesPage() {
             {page.faq.map((f) => (
               <div key={f.key} className="flex flex-col gap-2 border-t border-hairline py-5 text-[15px] leading-[1.6] md:grid md:grid-cols-[minmax(0,280px)_1fr] md:gap-8 md:py-6">
                 <dt className="font-semibold">{f.title}</dt>
-                <dd className="text-muted">{f.body}</dd>
+                <dd className="text-muted"><Rich text={f.body} /></dd>
               </div>
             ))}
           </dl>

@@ -6,6 +6,7 @@ import type { TrialClassOption } from "@/lib/booking";
 import { bookTrial } from "@/server/actions/booking";
 import { idle } from "@/server/actions/types";
 import { useNoResetSubmit } from "./useNoResetSubmit";
+import { Rich } from "@/components/ui/Rich";
 
 type Copy = { heading?: string; body?: string; submit?: string; success?: string };
 
@@ -63,7 +64,7 @@ export function TrialForm({ classes, copy }: { classes: TrialClassOption[]; copy
       <h3 className="t-display text-[22px] tracking-[-0.01em] md:text-[28px]">{copy.heading}</h3>
       {copy.body ? (
         <p id="trial-intro" className="text-sm leading-[1.6] text-white/85">
-          {copy.body}
+          <Rich text={copy.body} />
         </p>
       ) : null}
 
