@@ -34,7 +34,7 @@ export async function getInstagramPosts(): Promise<InstagramPost[]> {
   cacheTag("instagram");
   cacheLife({ stale: 300, revalidate: 3600, expire: 86_400 });
 
-  const url = process.env.BEHOLD_FEED_URL;
+  const url = feedUrl(process.env.BEHOLD_FEED_URL);
   if (!url) return [];
   try {
     const res = await fetch(url);
@@ -60,5 +60,22 @@ export async function getInstagramPosts(): Promise<InstagramPost[]> {
   } catch (err) {
     console.error("[instagram] feed failed:", err);
     return [];
+  }
+}
+
+/**
+ * Forgiving read of BEHOLD_FEED_URL: accepts the full URL, the URL without
+ * https://, just the feed ID, or a value pasted with quotes or "KEY=" in front.
+ */
+function feedUrl(raw: string | undefined): string | null {
+  let v = (raw ?? "").trim().replace(/^BEHOLD_FEED_URL\s*=\s*/, "").replace(/^["']|["']$/g, "").trim();
+  if (!v) return null;
+  if (/^[A-Za-z0-9_-]{10,}$/.test(v)) v = `https://feeds.behold.so/${v}`;
+  if (!/^https?:\/\//.test(v)) v = `https://${v}`;
+  try {
+    return new URL(v).toString();
+  } catch {
+    console.error("[instagram] BEHOLD_FEED_URL is not a valid link; expected https://feeds.behold.so/<id>");
+    return null;
   }
 }
