@@ -36,7 +36,7 @@ export function SiteFooter({ settings }: { settings: SiteSettings }) {
     <footer className="border-t border-hairline text-[13px] leading-[1.6] text-muted md:text-sm md:leading-[1.7]">
       {/* Mobile: stacked rows */}
       <div className="flex flex-col gap-3.5 px-gutter py-8 md:hidden">
-        <Logo lines={settings.logoLines} src={settings.logoUrl} size="footer" />
+        <Logo lines={settings.logoLines} lineSpacing={settings.logoLineSpacing} src={settings.logoUrl} size="footer" />
         <p>
           {address.street}, {address.postcode} {address.city}
           <br />
@@ -60,7 +60,7 @@ export function SiteFooter({ settings }: { settings: SiteSettings }) {
 
       {/* Desktop: four columns */}
       <div className="hidden grid-cols-4 items-start gap-8 px-gutter-lg py-12 md:grid">
-        <Logo lines={settings.logoLines} src={settings.logoUrl} tagline={settings.tagline} size="footer" />
+        <Logo lines={settings.logoLines} lineSpacing={settings.logoLineSpacing} src={settings.logoUrl} tagline={settings.tagline} size="footer" />
 
         <div>
           <ColumnLabel>Studio</ColumnLabel>

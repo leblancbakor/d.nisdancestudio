@@ -102,6 +102,7 @@ export function SiteHeader({ settings }: { settings: SiteSettings }) {
         >
           <Logo
             lines={settings.logoLines}
+            lineSpacing={settings.logoLineSpacing}
             src={settings.logoUrl}
             tagline={settings.tagline}
             className={isHome ? "hidden md:flex" : "flex"}

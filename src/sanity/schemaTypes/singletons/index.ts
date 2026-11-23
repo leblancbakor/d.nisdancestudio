@@ -41,6 +41,15 @@ export const siteSettings = defineType({
       options: { accept: "image/svg+xml,image/png" },
     }),
     defineField({ name: "logoLines", type: "array", group: "brand", of: [{ type: "string" }], validation: (r) => r.min(1) }),
+    defineField({
+      name: "logoLineSpacing",
+      title: "Logo line spacing (%)",
+      type: "number",
+      group: "brand",
+      description:
+        "Space between the logo lines, in % of the letter height. 100 = normal, lower = tighter (e.g. 80), higher = looser (e.g. 110). Leave empty for the default. Applies to the typeset logo and the big wordmark on the phone home screen; an uploaded SVG keeps its own spacing.",
+      validation: (r) => r.min(60).max(150),
+    }),
     defineField({ name: "tagline", type: "string", group: "brand", validation: (r) => r.custom(noEmDash) }),
     defineField({ name: "slogan", type: "string", group: "brand", validation: (r) => r.custom(noEmDash) }),
     defineField({

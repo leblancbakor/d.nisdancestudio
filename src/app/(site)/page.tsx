@@ -35,7 +35,7 @@ export default async function Home() {
 
   return (
     <>
-      <Hero hero={settings.hero} logoLines={settings.logoLines} home={home} />
+      <Hero hero={settings.hero} logoLines={settings.logoLines} lineSpacing={settings.logoLineSpacing} home={home} />
       <Ticker items={home.ticker} />
       <Positioning {...home.positioning} />
       <ClassesSection title={sections.classes} link={sections.classesLink} classes={classes} />

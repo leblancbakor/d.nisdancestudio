@@ -4,7 +4,7 @@ const image = `{ ..., "alt": coalesce(alt, ""), "dimensions": asset->metadata.di
 const linkFields = `{ label, shortLabel, href, accent }`;
 
 export const SETTINGS_QUERY = defineQuery(`*[_id == "siteSettings"][0]{
-  name, logoLines, tagline, slogan, scheduleSummary, seoDescription,
+  name, logoLines, logoLineSpacing, tagline, slogan, scheduleSummary, seoDescription,
   "logoUrl": logo.asset->url,
   address, social,
   nav {

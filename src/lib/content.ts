@@ -15,6 +15,7 @@ import {
 type RawSettings = {
   name?: string;
   logoLines?: string[];
+  logoLineSpacing?: number;
   tagline?: string;
   slogan?: string;
   scheduleSummary?: string;
@@ -72,6 +73,7 @@ export async function getSiteSettings(): Promise<SiteSettings> {
   return {
     name: s?.name ?? "D.NIS Dance Studio",
     logoLines: s?.logoLines?.length ? s.logoLines : [s?.name ?? "D.NIS Dance Studio"],
+    logoLineSpacing: typeof s?.logoLineSpacing === "number" ? Math.min(150, Math.max(60, s.logoLineSpacing)) / 100 : null,
     tagline: s?.tagline ?? "",
     slogan: s?.slogan ?? "",
     seoDescription: s?.seoDescription ?? "",

@@ -34,6 +34,8 @@ export type SiteSettings = {
   seoDescription: string;
   /** Logo lines, stacked. Replaced by the SVG logo once it arrives. */
   logoLines: string[];
+  /** Line height for the typeset logo lines (e.g. 0.86), or null for the default. */
+  logoLineSpacing: number | null;
   tagline: string;
   slogan: string;
   address: { street: string; postcode: string; city: string; mapsUrl?: string };

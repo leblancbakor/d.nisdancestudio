@@ -5,6 +5,8 @@ type LogoProps = {
   /** Uploaded logo (SVG/PNG from Site settings). Replaces the typeset lines. */
   src?: string | null;
   tagline?: string;
+  /** Line height override from Site settings (e.g. 0.8). */
+  lineSpacing?: number | null;
   /** "nav" = 18px desktop / 15px mobile; "footer" = 18px / 16px. */
   size?: "nav" | "footer";
   href?: string;
@@ -16,6 +18,7 @@ export function Logo({
   lines,
   src,
   tagline,
+  lineSpacing,
   size = "nav",
   href = "/",
   className = "",
@@ -33,7 +36,7 @@ export function Logo({
         // eslint-disable-next-line @next/next/no-img-element -- SVG of unknown aspect ratio
         <img src={src} alt="" aria-hidden="true" className={size === "nav" ? "h-10 w-auto md:h-12" : "h-11 w-auto md:h-12"} />
       ) : (
-        <span aria-hidden="true" className={`t-loud block leading-[0.86] ${lineSize}`}>
+        <span aria-hidden="true" className={`t-loud block leading-[0.86] ${lineSize}`} style={lineSpacing ? { lineHeight: lineSpacing } : undefined}>
           {lines.map((line) => (
             <span key={line} className="block">
               {line}

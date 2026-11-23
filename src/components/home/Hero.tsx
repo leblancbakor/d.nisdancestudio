@@ -3,11 +3,11 @@ import Link from "next/link";
 import type { SiteSettings } from "@/content/types";
 import type { HomePage } from "@/lib/content";
 
-type Props = { hero: SiteSettings["hero"]; logoLines: string[]; home: HomePage };
+type Props = { hero: SiteSettings["hero"]; logoLines: string[]; lineSpacing?: number | null; home: HomePage };
 
 // Full-bleed footage. Desktop: footage + script mark only. Mobile: stacked
 // wordmark. The CTA block straddles the hero's bottom edge (top right).
-export function Hero({ hero, logoLines, home }: Props) {
+export function Hero({ hero, logoLines, lineSpacing, home }: Props) {
   const { heroCta, heroScript } = home;
   const { still, stillMobile, video, videoMobile, darken } = hero;
 
@@ -62,7 +62,7 @@ export function Hero({ hero, logoLines, home }: Props) {
           />
 
           {/* Mobile wordmark (desktop: visually hidden, still the page h1). */}
-          <h1 className="t-loud absolute inset-x-gutter top-[104px] text-[clamp(60px,21.5vw,84px)] leading-none md:sr-only">
+          <h1 className="t-loud absolute inset-x-gutter top-[104px] text-[clamp(60px,21.5vw,84px)] leading-none md:sr-only" style={lineSpacing ? { lineHeight: lineSpacing } : undefined}>
             {logoLines.map((l) => (
               <span key={l} className="block">
                 {l}
