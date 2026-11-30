@@ -1,0 +1,45 @@
+# Changelog
+
+Every change to the site, newest first. The full detail of each change is in the
+[commit history](https://github.com/leblancbakor/d.nisdancestudio/commits/main).
+
+## 2026-11-30
+
+- **Navigation bar is sticky again, but stays out of the way:** it slides up while scrolling down and comes back as soon as you scroll up, with a dark blurred background once you're off the top of the page.
+- **Back-to-top button:** a round arrow button appears bottom right after scrolling about a screen down, on every page. It scrolls smoothly back up (instantly for visitors who turned off motion).
+- **No accidental text selection:** the page no longer turns blue when you drag or tap while scrolling. Form fields and contact details can still be selected and copied.
+
+## 2026-11-23
+
+- **Logo line spacing:** a new setting in Sanity (Site settings → Brand) for the space between the logo lines.
+- **TikTok row:** in the social section on the homepage, with up to 4 TikTok videos pasted in Sanity (Home page → TikTok videos).
+- **Instagram feed:** the feed link from Behold now also works when pasted with quotes, without `https://`, or as just the feed ID.
+- **Sitemap:** added `sitemap.xml` for Google Search Console, linked from `robots.txt`.
+- **Text formatting in Sanity:** `**double stars**` make words bold white; Enter starts a new line; an empty line adds extra space.
+
+## 2026-11-03
+
+- **Search engines:** kept out until `ALLOW_INDEXING=true` is set on the live domain.
+- **Header:** scrolls away with the page (replaced on 2026-11-30 by the sticky bar that hides while scrolling down).
+- **Hover video per class:** an optional short video that plays when someone hovers over a class.
+- **Hero darkness:** a darkness setting for the hero video, using a black layer instead of a filter so playback stays smooth.
+- **Images:** load straight from Sanity's CDN.
+- **`seed:fill`:** fills in missing content without overwriting edits.
+- **Scroll animations:** fixed errors caused by the scroll animations.
+- **Latest-video section:** removed.
+- **Logo:** uses the uploaded SVG from Site settings when there is one.
+- **Inner pages:** Classes, Prices, Agenda, About, Community, Contact, Privacy, Terms.
+- **Booking and payments:**
+  - Trial-class booking.
+  - Subscriptions and class passes through Mollie (iDEAL).
+  - Contact form.
+- **Agenda:** from Google Calendar plus Sanity, with a calendar subscribe link.
+- **Instagram grid:** through Behold.
+- **Motion:** scroll animations and smooth scrolling.
+
+## 2026-10-20
+
+- **Project setup:** Next.js, Tailwind design tokens, self-hosted fonts, navigation, menu, footer.
+- **Sanity:** content schema, embedded Studio at `/studio`, seed content, revalidate webhook.
+- **Homepage:** every section editable in the CMS.
+- **Copy:** "First class is free."

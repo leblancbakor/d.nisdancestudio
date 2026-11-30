@@ -11,6 +11,8 @@ npm run lint
 
 Node 22 or 24 LTS. Copy `.env.example` to `.env.local`; every integration is optional while developing (see "Demo mode").
 
+What changed and when: see [CHANGELOG.md](CHANGELOG.md). Every change gets a line there in the same commit.
+
 ## Where things live
 
 | Path | What |
