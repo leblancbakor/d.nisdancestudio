@@ -9,6 +9,14 @@ gsap.registerPlugin(ScrollTrigger);
 
 export const MENU_EVENT = "menu:toggle";
 
+/** Scroll to the top, through Lenis when it runs (it owns the scroll position on desktop). */
+export function scrollToTop() {
+  const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const lenis = (window as unknown as { __lenis?: Lenis }).__lenis;
+  if (lenis) lenis.scrollTo(0, { immediate: reduce, duration: 1.2 });
+  else window.scrollTo({ top: 0, behavior: reduce ? "auto" : "smooth" });
+}
+
 // Runs on the server too; layout effects there would warn.
 const useIsoLayoutEffect =
   typeof window === "undefined" ? useEffect : useLayoutEffect;
@@ -47,7 +55,9 @@ export function Motion() {
     const onMenu = (e: Event) =>
       (e as CustomEvent<boolean>).detail ? lenis.stop() : lenis.start();
     window.addEventListener(MENU_EVENT, onMenu);
+    (window as unknown as { __lenis?: Lenis }).__lenis = lenis;
     return () => {
+      delete (window as unknown as { __lenis?: Lenis }).__lenis;
       window.removeEventListener(MENU_EVENT, onMenu);
       gsap.ticker.remove(tick);
       lenis.destroy();

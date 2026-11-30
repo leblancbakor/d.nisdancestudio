@@ -41,6 +41,20 @@
     letter-spacing: 0.03em;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
+    /* No accidental blue selection while scrolling or tapping. */
+    -webkit-user-select: none;
+    user-select: none;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  /* Still selectable: form fields and contact details people may copy. */
+  input,
+  textarea,
+  [contenteditable],
+  address,
+  .selectable {
+    -webkit-user-select: text;
+    user-select: text;
   }
 
   a {

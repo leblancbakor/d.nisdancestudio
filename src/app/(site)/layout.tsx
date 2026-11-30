@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { SiteFooter } from "@/components/layout/SiteFooter";
 import { SiteHeader } from "@/components/layout/SiteHeader";
+import { BackToTop } from "@/components/layout/BackToTop";
 import { Motion } from "@/components/motion/Motion";
 import { getSiteSettings } from "@/lib/content";
 import { fontVariables } from "@/lib/fonts";
@@ -28,10 +29,11 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         <SiteHeader settings={settings} />
         <Motion />
         <div data-menu-inert className="flex min-h-svh flex-col">
-          <main id="main" className="flex-1">
+          <main id="main" tabIndex={-1} className="flex-1 outline-none">
             {children}
           </main>
           <SiteFooter settings={settings} />
+          <BackToTop />
         </div>
       </body>
     </html>

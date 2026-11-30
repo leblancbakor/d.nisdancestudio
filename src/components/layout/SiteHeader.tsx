@@ -51,6 +51,40 @@ export function SiteHeader({ settings }: { settings: SiteSettings }) {
 
   const close = useCallback(() => setOpen(false), []);
 
+  // Sticky, but out of the way: slides up while scrolling down, comes back
+  // as soon as the visitor scrolls up. Dark backdrop once off the top.
+  const [hidden, setHidden] = useState(false);
+  const [solid, setSolid] = useState(false);
+  useEffect(() => {
+    let lastY = window.scrollY;
+    const onScroll = () => {
+      const y = Math.max(0, window.scrollY);
+      const delta = y - lastY;
+      if (Math.abs(delta) < 6) return;
+      setSolid(y > 24);
+      setHidden(delta > 0 && y > 160);
+      lastY = y;
+    };
+    const onTop = () => {
+      const y = window.scrollY;
+      setSolid(y > 24);
+      if (y <= 160) setHidden(false);
+    };
+    onTop();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("scroll", onTop, { passive: true });
+    return () => {
+      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("scroll", onTop);
+    };
+  }, []);
+  // New page: start with the bar visible.
+  const [shownFor, setShownFor] = useState(pathname);
+  if (shownFor !== pathname) {
+    setShownFor(pathname);
+    setHidden(false);
+  }
+
   // While open: lock scroll, make the page behind inert, Escape closes,
   // focus moves into the menu and back to the burger on close.
   useEffect(() => {
@@ -92,9 +126,11 @@ export function SiteHeader({ settings }: { settings: SiteSettings }) {
         Skip to content
       </a>
 
-      {/* Scrolls away with the page. While the menu is open it's fixed so the
-          close button stays reachable (page scroll is locked then). */}
-      <header className={`inset-x-0 top-0 z-50 ${open ? "fixed" : "absolute"}`}>
+      <header
+        className={`fixed inset-x-0 top-0 z-50 transition-[transform,background-color] duration-300 ease-out ${
+          hidden && !open ? "-translate-y-full" : "translate-y-0"
+        } ${solid && !open ? "bg-ground/80 backdrop-blur-md" : "bg-transparent"}`}
+      >
         <div
           className={`flex items-center justify-between px-gutter md:h-[var(--spacing-nav-lg)] md:px-gutter-lg ${
             isHome ? "h-20" : "h-[var(--spacing-nav)]"
