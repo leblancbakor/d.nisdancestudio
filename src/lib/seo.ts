@@ -55,6 +55,7 @@ const postalAddress = (s: SiteSettings) =>
         streetAddress: s.address.street || undefined,
         postalCode: s.address.postcode || undefined,
         addressLocality: s.address.city || undefined,
+        addressRegion: "Friesland",
         addressCountry: "NL",
       }
     : undefined;
@@ -75,6 +76,10 @@ export function studioJsonLd(s: SiteSettings) {
     email: s.social.email || undefined,
     sameAs: sameAs(s),
     priceRange: "€€",
+    areaServed: [
+      { "@type": "City", name: s.address.city || "Leeuwarden" },
+      { "@type": "State", name: "Friesland" },
+    ],
   };
 }
 

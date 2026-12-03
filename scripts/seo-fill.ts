@@ -15,42 +15,42 @@ const force = process.argv.includes("--force");
 const SEO: Record<string, { seoTitle?: string; seoDescription: string }> = {
   siteSettings: {
     seoDescription:
-      "Dance studio in Leeuwarden. K-pop, Urban and Foundations classes every Friday for beginners and experienced dancers. Your first class is free.",
+      "Dance studio in Leeuwarden, Friesland. K-pop, Urban and Foundations classes every Friday for beginners and experienced dancers. Your first class is free.",
   },
   homePage: {
     seoTitle: "D.NIS Dance Studio | Dance Classes in Leeuwarden",
     seoDescription:
-      "Dance studio in Leeuwarden by Dinan Seerden. K-pop, Urban and Foundations classes every Friday. Dansles voor beginners en gevorderden. First class free.",
+      "Dance studio in Leeuwarden, Friesland by Dinan Seerden. K-pop, Urban and Foundations classes every Friday. Dansles voor beginners en gevorderden.",
   },
   classesPage: {
     seoTitle: "Dance Classes Leeuwarden: K-pop & Urban",
     seoDescription:
-      "K-pop, Urban Experienced and Foundations dance classes in Leeuwarden, every Friday. For beginners and experienced dancers. Book your free trial class.",
+      "K-pop, Urban and Foundations dance classes in Leeuwarden, Friesland. Every Friday, for beginners and experienced dancers. Book your free trial class.",
   },
   pricesPage: {
     seoTitle: "Prices & Memberships",
     seoDescription:
-      "Prices for dance classes in Leeuwarden: monthly memberships, class passes and single classes. Pay easily with iDEAL. Your first class is free.",
+      "Prices for dance classes in Leeuwarden, Friesland: monthly memberships, class passes and single classes. Pay with iDEAL. Your first class is free.",
   },
   agendaPage: {
     seoTitle: "Agenda: Workshops & Events",
     seoDescription:
-      "Upcoming dance workshops, events and guest classes at D.NIS Dance Studio in Leeuwarden. Add the agenda to your own calendar and never miss one.",
+      "Upcoming dance workshops, events and guest classes at D.NIS Dance Studio in Leeuwarden, Friesland. Add the agenda to your own calendar.",
   },
   aboutPage: {
     seoTitle: "About Dinan Seerden & the Studio",
     seoDescription:
-      "D.NIS Dance Studio in Leeuwarden was founded in 2026 by dancer Dinan Seerden. A studio that focuses on your growth, confidence and own style.",
+      "D.NIS Dance Studio in Leeuwarden, Friesland was founded in 2026 by dancer Dinan Seerden. A studio that focuses on your growth, confidence and own style.",
   },
   communityPage: {
     seoTitle: "Dance Community in the North of NL",
     seoDescription:
-      "Join our community group chat for dancers across the north of the Netherlands. Share events, auditions and workshops, and meet other dancers.",
+      "Join our community group chat for dancers in Friesland and across the north of the Netherlands. Share events, auditions and workshops, meet dancers.",
   },
   contactPage: {
     seoTitle: "Contact",
     seoDescription:
-      "Questions about dance classes in Leeuwarden? Get in touch with D.NIS Dance Studio by message, email or WhatsApp. We'll get back to you soon.",
+      "Questions about dance classes in Leeuwarden, Friesland? Get in touch with D.NIS Dance Studio by message, email or WhatsApp. We'll get back to you soon.",
   },
   privacyPage: {
     seoTitle: "Privacy Policy",

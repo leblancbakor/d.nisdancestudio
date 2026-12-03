@@ -5,6 +5,7 @@ Every change to the site, newest first. The full detail of each change is in the
 
 ## 2026-12-03
 
+- **Friesland in SEO:** page descriptions mention "Leeuwarden, Friesland", and Google's business details include Friesland as region and service area. Apply to Sanity with `npm run seo:fill -- --force`.
 - **Search and sharing:** every page now has its own canonical address and a proper share preview (title, description and a 1200×630 image) for Google, WhatsApp, Instagram and others. The image is the one set in Site settings → SEO, or the hero photo.
 - **Homepage title in Google:** "D.NIS Dance Studio | Dance classes in Leeuwarden" by default; change it in Home page → SEO title.
 - **`npm run seo:fill`:** fills in the SEO title and description of every page in Sanity (only empty fields; `-- --force` overwrites).
