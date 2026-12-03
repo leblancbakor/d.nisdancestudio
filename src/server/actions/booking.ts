@@ -7,7 +7,7 @@ import { z } from "zod";
 import { getBookingSettings, getPricePlans, getSiteSettings } from "@/lib/content";
 import { getTrialOptionsNow } from "@/lib/booking";
 import { siteUrl } from "@/lib/site";
-import { demoMode, paymentsOnline } from "../config";
+import { demoMode, has, paymentsOnline } from "../config";
 import { handoff } from "../handoff";
 import { db } from "../db";
 import { sendMail } from "../email";
@@ -72,8 +72,24 @@ export async function bookTrial(_prev: FormState, fd: FormData): Promise<FormSta
   }
 
   const sb = db();
-  if (!sb) {
-    // No database yet: the sign-up goes to Dinan by email.
+  // Without Resend the site can't notify Dinan itself, so the visitor sends the
+  // email (also when the booking is saved in the database, so nothing goes unseen).
+  if (!sb || !has.email) {
+    if (sb) {
+      const { error } = await sb.from("trial_bookings").insert({
+        name: input.name,
+        email: input.email.toLowerCase(),
+        phone: input.phone ?? null,
+        class_slug: cls.slug,
+        class_title: cls.title,
+        class_date: occ.date,
+        start_time: occ.start,
+      });
+      if (error?.code === "23505") {
+        return { status: "error", message: `You're already booked for ${cls.title} on ${occ.label}.`, values };
+      }
+      if (error) console.error("[trial] insert failed:", error);
+    }
     const lines = [
       "Free trial class sign-up",
       "",
@@ -95,6 +111,7 @@ export async function bookTrial(_prev: FormState, fd: FormData): Promise<FormSta
       },
     });
     if (done) return { ...done, values };
+    if (sb) return { status: "success" }; // saved; no studio address to email
     if (!demoMode) return { status: "error", message: NOT_OPEN, values };
   }
 
