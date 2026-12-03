@@ -7,6 +7,7 @@ Every change to the site, newest first. The full detail of each change is in the
 
 - **Search and sharing:** every page now has its own canonical address and a proper share preview (title, description and a 1200×630 image) for Google, WhatsApp, Instagram and others. The image is the one set in Site settings → SEO, or the hero photo.
 - **Homepage title in Google:** "D.NIS Dance Studio | Dance classes in Leeuwarden" by default; change it in Home page → SEO title.
+- **`npm run seo:fill`:** fills in the SEO title and description of every page in Sanity (only empty fields; `-- --force` overwrites).
 - **Structured data:** the studio is described to Google as a local business with its address and social profiles, and upcoming agenda items as events, so they can show up as event results.
 
 ## 2026-11-30

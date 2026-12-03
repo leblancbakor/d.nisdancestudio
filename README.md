@@ -38,6 +38,7 @@ Project `jcp0w9dz`, dataset `production`.
 1. In sanity.io/manage → API → CORS origins, add `http://localhost:3000` and the production URL (allow credentials).
 2. `npx sanity login`, then `npm run seed:import` (fills the dataset, uploads the placeholder photos). **This replaces seeded documents**, so only run it on an empty or throwaway dataset.
    On a dataset you've already edited, use `npm run seed:fill`: it creates missing documents and fills only empty fields (incl. the placeholder photos), never overwriting what's there.
+   `npm run seo:fill` fills in the SEO title + description of every page the same way (`npm run seo:fill -- --force` overwrites).
 3. Webhook (API → Webhooks): URL `https://<domain>/api/revalidate`, trigger create/update/delete, projection `{_type, _id}`, secret = `SANITY_REVALIDATE_SECRET`. Without it, published changes show within an hour.
 
 Without a project ID the site runs the same GROQ queries on the seed data (groq-js), so it builds offline.
