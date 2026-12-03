@@ -5,7 +5,7 @@ Every change to the site, newest first. The full detail of each change is in the
 
 ## 2026-12-03
 
-- **Favicon and app icon:** "D." from the logo on brand blue for the browser tab, the full stacked logo for the iPhone home-screen icon. `/favicon.ico` now actually serves (it 404'd from inside the route group).
+- **Favicon and app icon:** the full stacked D.NIS DANCE STUDIO logo on brand blue, for the browser tab and the iPhone home-screen icon. `/favicon.ico` now actually serves (it 404'd from inside the route group).
 - **Plan sign-ups saved in Supabase:** while payments are paused, every plan sign-up is also stored in `orders` (status `open`, no Mollie IDs) with the date and time, so there's a record even if payment never happens or the email gets lost. Dinan can set the status to `paid` or `active` in the Table Editor once paid.
 - **Security update:** Next.js 16.4.2 → 16.5.0, which fixes a published security vulnerability. Tested: build, every page and route, sticky nav and back-to-top, all three forms, Studio.
 - **Ready for Supabase:**
