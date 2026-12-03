@@ -194,6 +194,21 @@ export async function startCheckout(_prev: FormState, fd: FormData): Promise<For
     // Payments paused: the sign-up goes to Dinan by email, who arranges payment.
     const price = `€${plan.price.toFixed(2).replace(".", ",")}${plan.unitShort ? ` ${plan.unitShort}` : ""}`;
     const classLabels = need === null ? [] : chosen.map((s) => known.get(s)!);
+    // Keep a record in the database too (status "open", no Mollie IDs = signed
+    // up by email, not paid yet), so a sign-up is never only in someone's inbox.
+    const sb = db();
+    if (sb) {
+      const { error } = await sb.from("orders").insert({
+        name: parsed.data.name,
+        email: parsed.data.email.toLowerCase(),
+        plan_sku: plan.sku,
+        plan_title: plan.title,
+        kind: plan.kind,
+        amount_cents: Math.round(plan.price * 100),
+        classes: classLabels,
+      });
+      if (error) console.error("[signup] order insert failed:", error);
+    }
     const lines = [
       "New sign-up",
       "",
@@ -216,6 +231,7 @@ export async function startCheckout(_prev: FormState, fd: FormData): Promise<For
       },
     });
     if (done) return { ...done, values };
+    if (sb) return { status: "success" }; // saved; no studio address to email
     if (!demoMode) return { status: "error", message: NOT_OPEN, values };
   }
 

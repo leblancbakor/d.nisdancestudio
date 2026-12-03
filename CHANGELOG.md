@@ -5,6 +5,7 @@ Every change to the site, newest first. The full detail of each change is in the
 
 ## 2026-12-03
 
+- **Plan sign-ups saved in Supabase:** while payments are paused, every plan sign-up is also stored in `orders` (status `open`, no Mollie IDs) with the date and time, so there's a record even if payment never happens or the email gets lost. Dinan can set the status to `paid` or `active` in the Table Editor once paid.
 - **Security update:** Next.js 16.4.2 → 16.5.0, which fixes a published security vulnerability. Tested: build, every page and route, sticky nav and back-to-top, all three forms, Studio.
 - **Ready for Supabase:**
   - **Nothing goes unseen:** trial bookings and contact messages are saved in the database once it's connected. Until Resend is also set up, the visitor still sends the email to Dinan from their own email app, so no sign-up sits unseen in the database.
