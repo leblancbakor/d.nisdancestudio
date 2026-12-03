@@ -1,9 +1,10 @@
 import type { Metadata } from "next";
 import { LegalPage } from "@/components/ui/LegalPage";
 import { getLegalPage } from "@/lib/content";
+import { pageMetadata } from "@/lib/seo";
 
 export async function generateMetadata(): Promise<Metadata> {
-  return (await getLegalPage("privacyPage", "Privacy")).seo;
+  return pageMetadata((await getLegalPage("privacyPage", "Privacy")).seo, "/privacy");
 }
 
 export default async function Page() {

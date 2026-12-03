@@ -18,6 +18,18 @@ import {
 import { getAgenda } from "@/lib/agenda";
 import { getTikTokVideos } from "@/lib/tiktok";
 import { getInstagramPosts } from "@/lib/instagram";
+import { pageMetadata } from "@/lib/seo";
+import type { Metadata } from "next";
+
+export async function generateMetadata(): Promise<Metadata> {
+  const [s, home] = await Promise.all([getSiteSettings(), getHomePage()]);
+  const city = s.address.city || "Leeuwarden";
+  return pageMetadata(
+    { title: home.seoTitle || `${s.name} | Dance classes in ${city}`, description: home.seoDescription || undefined },
+    "/",
+    { absoluteTitle: true },
+  );
+}
 
 export default async function Home() {
   const [settings, home, classes, schedule, plans, agenda] = await Promise.all([

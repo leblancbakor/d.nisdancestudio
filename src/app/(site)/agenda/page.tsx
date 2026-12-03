@@ -6,16 +6,17 @@ import { AgendaList } from "@/components/agenda/AgendaList";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { eventTypeLabel } from "@/content/event-types";
 import { getAgenda } from "@/lib/agenda";
-import { getAgendaPage, getHomePage } from "@/lib/content";
+import { getAgendaPage, getHomePage, getSiteSettings } from "@/lib/content";
 import { shortDate } from "@/lib/format";
 import { siteUrl } from "@/lib/site";
+import { eventsJsonLd, jsonLd, pageMetadata } from "@/lib/seo";
 
 export async function generateMetadata(): Promise<Metadata> {
-  return (await getAgendaPage()).seo;
+  return pageMetadata((await getAgendaPage()).seo, "/agenda");
 }
 
 export default async function AgendaPage() {
-  const [page, agenda, home] = await Promise.all([getAgendaPage(), getAgenda(), getHomePage()]);
+  const [page, agenda, home, settings] = await Promise.all([getAgendaPage(), getAgenda(), getHomePage(), getSiteSettings()]);
   const past = agenda.past.filter((e) => e.image).slice(0, 4);
 
   const links = (
@@ -31,6 +32,9 @@ export default async function AgendaPage() {
 
   return (
     <>
+      {agenda.upcoming.length ? (
+        <script type="application/ld+json" dangerouslySetInnerHTML={jsonLd(eventsJsonLd(settings, agenda.upcoming.slice(0, 20)))} />
+      ) : null}
       <PageHeader title={page.header.title} script={page.header.script} aside={links} />
 
       {page.classesNote ? (

@@ -4,9 +4,10 @@ import { Closing } from "@/components/ui/Closing";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { getAboutPage } from "@/lib/content";
 import { Rich } from "@/components/ui/Rich";
+import { pageMetadata } from "@/lib/seo";
 
 export async function generateMetadata(): Promise<Metadata> {
-  return (await getAboutPage()).seo;
+  return pageMetadata((await getAboutPage()).seo, "/about");
 }
 
 export default async function AboutPage() {

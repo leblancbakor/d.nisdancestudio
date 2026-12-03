@@ -11,9 +11,10 @@ import { getClasses, getClassesPage, getPricePlans } from "@/lib/content";
 import { timeRange, weekdayName } from "@/lib/format";
 import { resolveImage } from "@/lib/images";
 import { Rich } from "@/components/ui/Rich";
+import { pageMetadata } from "@/lib/seo";
 
 export async function generateMetadata(): Promise<Metadata> {
-  return (await getClassesPage()).seo;
+  return pageMetadata((await getClassesPage()).seo, "/classes");
 }
 
 export default async function ClassesPage() {

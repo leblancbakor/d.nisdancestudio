@@ -19,7 +19,7 @@ export const SETTINGS_QUERY = defineQuery(`*[_id == "siteSettings"][0]{
     "videoMobileUrl": videoMobile.asset->url,
     darken
   },
-  ogImage
+  "ogImageUrl": ogImage.asset->url
 }`);
 
 export const CLASSES_QUERY = defineQuery(`*[_type == "danceClass"] | order(order asc){
@@ -75,5 +75,6 @@ export const HOME_QUERY = defineQuery(`*[_id == "homePage"][0]{
   founder { teaser, link${linkFields}, "person": person->${person} },
   socialHeading,
   socialFallback[]${image},
-  tiktokVideos
+  tiktokVideos,
+  seoTitle, seoDescription
 }`);

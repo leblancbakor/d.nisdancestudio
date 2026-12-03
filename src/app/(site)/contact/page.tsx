@@ -2,9 +2,10 @@ import type { Metadata } from "next";
 import { ContactForm } from "@/components/forms/ContactForm";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { getContactPage, getSiteSettings } from "@/lib/content";
+import { pageMetadata } from "@/lib/seo";
 
 export async function generateMetadata(): Promise<Metadata> {
-  return (await getContactPage()).seo;
+  return pageMetadata((await getContactPage()).seo, "/contact");
 }
 
 const handle = (url?: string) =>

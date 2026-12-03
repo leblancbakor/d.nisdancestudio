@@ -5,9 +5,10 @@ import { Intro, PageHeader } from "@/components/ui/PageHeader";
 import { getPricePlans, getPricesPage } from "@/lib/content";
 import { formatPrice } from "@/lib/format";
 import { Rich } from "@/components/ui/Rich";
+import { pageMetadata } from "@/lib/seo";
 
 export async function generateMetadata(): Promise<Metadata> {
-  return (await getPricesPage()).seo;
+  return pageMetadata((await getPricesPage()).seo, "/prices");
 }
 
 const checkout = (sku: string) => `/classes?plan=${encodeURIComponent(sku)}#signup`;

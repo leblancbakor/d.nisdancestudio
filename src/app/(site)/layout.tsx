@@ -5,11 +5,14 @@ import { BackToTop } from "@/components/layout/BackToTop";
 import { Motion } from "@/components/motion/Motion";
 import { getSiteSettings } from "@/lib/content";
 import { fontVariables } from "@/lib/fonts";
+import { jsonLd, studioJsonLd } from "@/lib/seo";
+import { siteUrl } from "@/lib/site";
 import "./globals.css";
 
 export async function generateMetadata(): Promise<Metadata> {
   const s = await getSiteSettings();
   return {
+    metadataBase: new URL(siteUrl),
     title: { default: `${s.name} | ${s.tagline}`, template: `%s | ${s.name}` },
     description: s.seoDescription || s.slogan,
   };
@@ -26,6 +29,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   return (
     <html lang="en" className={fontVariables}>
       <body className="min-h-svh bg-ground">
+        <script type="application/ld+json" dangerouslySetInnerHTML={jsonLd(studioJsonLd(settings))} />
         <SiteHeader settings={settings} />
         <Motion />
         <div data-menu-inert className="flex min-h-svh flex-col">

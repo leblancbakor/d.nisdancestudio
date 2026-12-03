@@ -6,9 +6,10 @@ import { Closing } from "@/components/ui/Closing";
 import { Intro, PageHeader } from "@/components/ui/PageHeader";
 import { getCommunityPage, getSiteSettings } from "@/lib/content";
 import { Rich } from "@/components/ui/Rich";
+import { pageMetadata } from "@/lib/seo";
 
 export async function generateMetadata(): Promise<Metadata> {
-  return (await getCommunityPage()).seo;
+  return pageMetadata((await getCommunityPage()).seo, "/community");
 }
 
 const isExternal = (href: string) => /^https?:/.test(href);

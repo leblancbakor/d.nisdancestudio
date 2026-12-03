@@ -3,6 +3,12 @@
 Every change to the site, newest first. The full detail of each change is in the
 [commit history](https://github.com/leblancbakor/d.nisdancestudio/commits/main).
 
+## 2026-12-03
+
+- **Search and sharing:** every page now has its own canonical address and a proper share preview (title, description and a 1200×630 image) for Google, WhatsApp, Instagram and others. The image is the one set in Site settings → SEO, or the hero photo.
+- **Homepage title in Google:** "D.NIS Dance Studio | Dance classes in Leeuwarden" by default; change it in Home page → SEO title.
+- **Structured data:** the studio is described to Google as a local business with its address and social profiles, and upcoming agenda items as events, so they can show up as event results.
+
 ## 2026-11-30
 
 - **Navigation bar is sticky again, but stays out of the way:** it slides up while scrolling down and comes back as soon as you scroll up, with a dark blurred background once you're off the top of the page.

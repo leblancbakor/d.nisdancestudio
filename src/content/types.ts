@@ -31,6 +31,8 @@ export type SiteSettings = {
   name: string;
   /** Uploaded SVG/PNG logo. Null until the brand-kit logo is in the CMS. */
   logoUrl: string | null;
+  /** Social share image (Site settings → SEO), or null. */
+  ogImageUrl: string | null;
   seoDescription: string;
   /** Logo lines, stacked. Replaced by the SVG logo once it arrives. */
   logoLines: string[];

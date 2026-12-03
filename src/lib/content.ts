@@ -21,6 +21,7 @@ type RawSettings = {
   scheduleSummary?: string;
   seoDescription?: string;
   logoUrl?: string | null;
+  ogImageUrl?: string | null;
   address?: Partial<SiteSettings["address"]> & { mapsUrl?: string };
   social?: SiteSettings["social"] & { whatsappNumber?: string };
   nav?: Partial<Record<keyof SiteSettings["nav"], NavLink[] | null>>;
@@ -78,6 +79,7 @@ export async function getSiteSettings(): Promise<SiteSettings> {
     slogan: s?.slogan ?? "",
     seoDescription: s?.seoDescription ?? "",
     logoUrl: s?.logoUrl ?? null,
+    ogImageUrl: s?.ogImageUrl ?? null,
     address: {
       street: s?.address?.street ?? "",
       postcode: s?.address?.postcode ?? "",
@@ -204,6 +206,8 @@ type Person = {
 };
 
 type RawHome = {
+  seoTitle?: string;
+  seoDescription?: string;
   heroScript?: string;
   heroCta?: { heading?: string; primary?: NavLink | null; secondary?: NavLink | null };
   ticker?: string[];
@@ -244,6 +248,8 @@ export async function getHomePage() {
   const f = h?.founder ?? {};
 
   return {
+    seoTitle: h?.seoTitle ?? "",
+    seoDescription: h?.seoDescription ?? "",
     heroScript: h?.heroScript ?? "",
     heroCta: {
       headingLines: (h?.heroCta?.heading ?? "").split("\n").map((l) => l.trim()).filter(Boolean),
