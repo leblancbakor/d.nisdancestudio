@@ -16,5 +16,8 @@ export const has = {
   email: !!(config.resendKey && config.emailFrom),
 };
 
+/** Online payments need both Mollie and the database. Until then sign-ups go to the studio by email. */
+export const paymentsOnline = has.db && has.mollie;
+
 /** Without a database, forms only "work" locally (nothing is saved). */
 export const demoMode = !has.db && config.isDev;

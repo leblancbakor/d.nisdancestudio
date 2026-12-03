@@ -5,6 +5,7 @@ import { FormMessage, Honeypot, TextArea, TextField } from "@/components/ui/Fiel
 import { sendMessage } from "@/server/actions/contact";
 import { idle } from "@/server/actions/types";
 import { useNoResetSubmit } from "./useNoResetSubmit";
+import { EmailHandoff } from "./EmailHandoff";
 
 type Copy = { heading: string; subjectPlaceholder: string; submitLabel: string; successText: string };
 
@@ -13,6 +14,10 @@ export function ContactForm({ copy }: { copy: Copy }) {
   const onSubmit = useNoResetSubmit(action);
   const e = state.fieldErrors ?? {};
   const v = state.values ?? {};
+
+  if (state.status === "email" && state.email) {
+    return <EmailHandoff heading={copy.heading} email={state.email} />;
+  }
 
   if (state.status === "success") {
     return (

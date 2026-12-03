@@ -52,6 +52,8 @@ Without a project ID the site runs the same GROQ queries on the seed data (groq-
 
 ## Bookings and payments
 
+**Until Mollie and Supabase are both configured, payments are paused:** sign-ups, trial bookings and contact messages are handed to the studio inbox by email (Site settings → Booking → notification email, else `STUDIO_EMAIL`, else the social email). Without Resend the visitor sends it from their own email app (pre-filled mailto); with Resend the site sends it. See `src/server/handoff.ts`.
+
 1. **Supabase**: create a project (EU region), run `supabase/migrations/0001_init.sql` in the SQL editor, set `SUPABASE_URL` and `SUPABASE_SERVICE_ROLE_KEY` (server only).
 2. **Mollie**: `MOLLIE_API_KEY` (`test_…` first). Enable iDEAL and SEPA Direct Debit in the Mollie dashboard (recurring needs SEPA DD).
    - Monthly plans: customer → first iDEAL payment (creates the mandate) → on success a subscription starting one month later.

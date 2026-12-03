@@ -12,6 +12,7 @@ import { timeRange, weekdayName } from "@/lib/format";
 import { resolveImage } from "@/lib/images";
 import { Rich } from "@/components/ui/Rich";
 import { pageMetadata } from "@/lib/seo";
+import { paymentsOnline } from "@/server/config";
 
 export async function generateMetadata(): Promise<Metadata> {
   return pageMetadata((await getClassesPage()).seo, "/classes");
@@ -84,6 +85,7 @@ export default async function ClassesPage() {
         <div className="grid gap-14 md:grid-cols-2 md:gap-16">
           <TrialForm classes={trial.classes} copy={page.trialForm} />
           <RegularForm
+            paymentsOnline={paymentsOnline}
             plans={plans.map(({ sku, title, price, unitShort, kind, classesPerWeek }) => ({ sku, title, price, unitShort, kind, classesPerWeek }))}
             classes={trial.classes.map(({ slug, label }) => ({ slug, label }))}
             copy={page.regularForm}

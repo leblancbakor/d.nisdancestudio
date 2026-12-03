@@ -5,6 +5,7 @@ Every change to the site, newest first. The full detail of each change is in the
 
 ## 2026-12-03
 
+- **Online payments paused: sign-ups go to Dinan by email.** Until Mollie (payments) and Supabase (database) are both set up, the sign-up form on Classes no longer asks for payment. The visitor fills in their details, and their email app opens with a ready-made email to the studio (plan, price, classes, name, email). If no email app opens, the address and text are shown to copy. Dinan replies with the payment details. The free trial form and the contact form work the same way while there's no database. Once Resend (email) is set up, the site sends these emails itself, plus a confirmation to the visitor, and nobody has to press send. When Mollie and Supabase are connected, online payment switches back on automatically.
 - **Friesland in SEO:** page descriptions mention "Leeuwarden, Friesland", and Google's business details include Friesland as region and service area. Apply to Sanity with `npm run seo:fill -- --force`.
 - **Search and sharing:** every page now has its own canonical address and a proper share preview (title, description and a 1200×630 image) for Google, WhatsApp, Instagram and others. The image is the one set in Site settings → SEO, or the hero photo.
 - **Homepage title in Google:** "D.NIS Dance Studio | Dance classes in Leeuwarden" by default; change it in Home page → SEO title.

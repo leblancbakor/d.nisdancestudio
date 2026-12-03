@@ -7,6 +7,7 @@ import { bookTrial } from "@/server/actions/booking";
 import { idle } from "@/server/actions/types";
 import { useNoResetSubmit } from "./useNoResetSubmit";
 import { Rich } from "@/components/ui/Rich";
+import { EmailHandoff } from "./EmailHandoff";
 
 type Copy = { heading?: string; body?: string; submit?: string; success?: string };
 
@@ -37,6 +38,10 @@ export function TrialForm({ classes, copy }: { classes: TrialClassOption[]; copy
   const dates = current?.dates ?? [];
   const dateValue = dates.some((d) => d.date === date) ? date : (dates[0]?.date ?? "");
   const e = state.fieldErrors ?? {};
+
+  if (state.status === "email" && state.email) {
+    return <EmailHandoff id="free-trial" heading={copy.heading} email={state.email} />;
+  }
 
   if (state.status === "success") {
     const occ = dates.find((d) => d.date === dateValue);

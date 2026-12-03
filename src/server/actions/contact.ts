@@ -3,7 +3,9 @@
 import { after } from "next/server";
 import { z } from "zod";
 import { getBookingSettings } from "@/lib/content";
-import { demoMode, has } from "../config";
+import { demoMode } from "../config";
+import { handoff } from "../handoff";
+import { siteUrl } from "@/lib/site";
 import { db } from "../db";
 import { sendMail } from "../email";
 import type { FormState } from "./types";
@@ -30,10 +32,18 @@ export async function sendMessage(_prev: FormState, fd: FormData): Promise<FormS
   const input = parsed.data;
   const { notificationEmail } = await getBookingSettings();
 
-  // Needs somewhere to land: the database, or at least email to the studio.
+  // No database yet: send it to the studio by email (from the site, or from the visitor's email app).
   const sb = db();
-  if (!sb && !(has.email && notificationEmail) && !demoMode) {
-    return { status: "error", message: "The form isn't connected yet. Message us on WhatsApp or Instagram instead.", values };
+  if (!sb) {
+    const done = await handoff({
+      subject: `Website message${input.subject ? `: ${input.subject}` : ""} · ${input.name}`,
+      body: `${input.message}\n\n${input.name}\n${input.email}\n\nSent from ${siteUrl}`,
+      from: { name: input.name, email: input.email },
+    });
+    if (done) return { ...done, values };
+    if (!demoMode) {
+      return { status: "error", message: "The form isn't connected yet. Message us on WhatsApp or Instagram instead.", values };
+    }
   }
   if (sb) {
     const { error } = await sb.from("contact_messages").insert({ ...input, subject: input.subject ?? null });

@@ -7,6 +7,7 @@ import { startCheckout } from "@/server/actions/booking";
 import { idle } from "@/server/actions/types";
 import { useNoResetSubmit } from "./useNoResetSubmit";
 import { Rich } from "@/components/ui/Rich";
+import { EmailHandoff } from "./EmailHandoff";
 
 export type PlanOption = {
   sku: string;
@@ -17,7 +18,7 @@ export type PlanOption = {
   classesPerWeek?: number | null;
 };
 
-type Copy = { heading?: string; body?: string; submit?: string };
+type Copy = { heading?: string; body?: string; submit?: string; success?: string };
 
 const need = (p?: PlanOption) =>
   !p ? null : p.kind === "monthly" ? (p.classesPerWeek ?? null) : p.kind === "single" ? 1 : null;
@@ -26,10 +27,13 @@ export function RegularForm({
   plans,
   classes,
   copy,
+  paymentsOnline = true,
 }: {
   plans: PlanOption[];
   classes: { slug: string; label: string }[];
   copy: Copy;
+  /** False until Mollie is live: sign-ups go to the studio by email and payment is arranged afterwards. */
+  paymentsOnline?: boolean;
 }) {
   const [state, action, pending] = useActionState(startCheckout, idle);
   const onSubmit = useNoResetSubmit(action);
@@ -55,6 +59,22 @@ export function RegularForm({
       const next = [...cur, slug];
       return count !== null && next.length > count ? next.slice(next.length - count) : next;
     });
+
+  if (state.status === "email" && state.email) {
+    return <EmailHandoff heading={copy.heading} email={state.email} />;
+  }
+
+  if (state.status === "success") {
+    return (
+      <div className="flex flex-col gap-5 border-t border-sky pt-7" role="status">
+        <h3 className="t-display text-[22px] tracking-[-0.01em] md:text-[28px]">{copy.heading}</h3>
+        <p className="t-display text-xl tracking-[-0.01em] text-sky md:text-2xl">You&apos;re signed up</p>
+        <p className="text-[15px] leading-[1.6] text-white/85">
+          {copy.success || "Thanks! We'll email you the payment details soon. See you in class."}
+        </p>
+      </div>
+    );
+  }
 
   return (
     <form action={action} onSubmit={onSubmit} noValidate className="relative flex flex-col gap-5 border-t border-sky pt-7">
@@ -105,7 +125,11 @@ export function RegularForm({
       <TextField label="Name" name="name" autoComplete="name" placeholder="Your name" required defaultValue={state.values?.name} error={e.name} />
       <TextField label="Email" name="email" type="email" autoComplete="email" placeholder="you@email.com" required defaultValue={state.values?.email} error={e.email} />
 
-      {plan?.kind === "monthly" ? (
+      {!paymentsOnline ? (
+        <p className="text-sm leading-[1.5] tracking-[0.04em] text-white/70">
+          No payment now: we&apos;ll email you the payment details after you sign up.
+        </p>
+      ) : plan?.kind === "monthly" ? (
         <label className="flex cursor-pointer items-start gap-3 text-sm leading-[1.5] tracking-[0.04em] text-white/85">
           <input type="checkbox" name="consent" className="mt-0.5 h-[18px] w-[18px] shrink-0 accent-sky" aria-invalid={e.consent ? true : undefined} />
           <span>
@@ -118,7 +142,7 @@ export function RegularForm({
       <Honeypot />
       <FormMessage status={state.status} message={state.message} />
       <button type="submit" disabled={pending} className="btn-light mt-2 w-full disabled:opacity-60">
-        {pending ? "Going to iDEAL…" : copy.submit}
+        {pending ? (paymentsOnline ? "Going to iDEAL…" : "Sending…") : paymentsOnline ? copy.submit : "Sign up"}
       </button>
     </form>
   );

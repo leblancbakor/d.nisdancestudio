@@ -123,8 +123,8 @@ export function Honeypot() {
   );
 }
 
-export function FormMessage({ status, message }: { status?: "success" | "error" | "idle"; message?: string }) {
-  if (!message || status === "idle") return null;
+export function FormMessage({ status, message }: { status?: "success" | "error" | "idle" | "email"; message?: string }) {
+  if (!message || status === "idle" || status === "email") return null;
   return (
     <p
       role={status === "error" ? "alert" : "status"}

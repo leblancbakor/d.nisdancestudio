@@ -7,7 +7,8 @@ import { z } from "zod";
 import { getBookingSettings, getPricePlans, getSiteSettings } from "@/lib/content";
 import { getTrialOptionsNow } from "@/lib/booking";
 import { siteUrl } from "@/lib/site";
-import { demoMode } from "../config";
+import { demoMode, paymentsOnline } from "../config";
+import { handoff } from "../handoff";
 import { db } from "../db";
 import { sendMail } from "../email";
 import { euros, mollie, webhookUrl } from "../mollie";
@@ -71,7 +72,31 @@ export async function bookTrial(_prev: FormState, fd: FormData): Promise<FormSta
   }
 
   const sb = db();
-  if (!sb && !demoMode) return { status: "error", message: NOT_OPEN, values };
+  if (!sb) {
+    // No database yet: the sign-up goes to Dinan by email.
+    const lines = [
+      "Free trial class sign-up",
+      "",
+      `Name: ${input.name}`,
+      `Email: ${input.email}`,
+      input.phone ? `WhatsApp: ${input.phone}` : null,
+      `Class: ${cls.title}`,
+      `Date: ${occ.label}, ${occ.start} – ${occ.end}`,
+      "",
+      `Sent from ${siteUrl}`,
+    ].filter((l) => l !== null);
+    const done = await handoff({
+      subject: `Free trial: ${input.name} · ${cls.title} · ${occ.label}`,
+      body: lines.join("\n"),
+      from: { name: input.name, email: input.email },
+      confirmation: {
+        subject: `Your free trial: ${cls.title}, ${occ.label}`,
+        text: `Hi ${input.name},\n\nThanks for signing up for a free trial class:\n\n${cls.title}\n${occ.label}, ${occ.start} – ${occ.end}\n\nWe'll confirm by email or WhatsApp. See you there!\n${siteUrl}`,
+      },
+    });
+    if (done) return { ...done, values };
+    if (!demoMode) return { status: "error", message: NOT_OPEN, values };
+  }
 
   if (sb) {
     const { error } = await sb.from("trial_bookings").insert({
@@ -148,6 +173,35 @@ export async function startCheckout(_prev: FormState, fd: FormData): Promise<For
     const msg = need === 1 ? "Pick one class." : `Pick ${need} classes.`;
     return { status: "error", message: msg, fieldErrors: { classes: msg }, values };
   }
+  if (!paymentsOnline) {
+    // Payments paused: the sign-up goes to Dinan by email, who arranges payment.
+    const price = `€${plan.price.toFixed(2).replace(".", ",")}${plan.unitShort ? ` ${plan.unitShort}` : ""}`;
+    const classLabels = need === null ? [] : chosen.map((s) => known.get(s)!);
+    const lines = [
+      "New sign-up",
+      "",
+      `Name: ${parsed.data.name}`,
+      `Email: ${parsed.data.email}`,
+      `Plan: ${plan.title} (${price})`,
+      classLabels.length ? `Classes: ${classLabels.join(", ")}` : null,
+      "",
+      "Payment: not paid yet. Please send me the payment details.",
+      "",
+      `Sent from ${siteUrl}`,
+    ].filter((l) => l !== null);
+    const done = await handoff({
+      subject: `Sign-up: ${parsed.data.name} · ${plan.title}`,
+      body: lines.join("\n"),
+      from: { name: parsed.data.name, email: parsed.data.email },
+      confirmation: {
+        subject: `Your sign-up: ${plan.title}`,
+        text: `Hi ${parsed.data.name},\n\nThanks for signing up for ${plan.title} (${price})${classLabels.length ? `\nClasses: ${classLabels.join(", ")}` : ""}.\n\nWe'll email you the payment details soon. See you in class!\n${siteUrl}`,
+      },
+    });
+    if (done) return { ...done, values };
+    if (!demoMode) return { status: "error", message: NOT_OPEN, values };
+  }
+
   if (plan.kind === "monthly" && fd.get("consent") !== "on") {
     const msg = "Please confirm the monthly direct debit.";
     return { status: "error", message: msg, fieldErrors: { consent: msg }, values };
