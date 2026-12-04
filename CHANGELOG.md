@@ -5,6 +5,7 @@ Every change to the site, newest first. The full detail of each change is in the
 
 ## 2026-12-04
 
+- **Newsletter tick box:** now says "DDS newsletter" instead of "D.NIS newsletter".
 - **Phone number required, newsletter opt-in:** the free trial and sign-up forms now both require email and phone (WhatsApp). Both have an unticked "Keep me posted" box for the newsletter.
   - **In `/admin`:** sign-ups show the phone number, people who ticked the box get a Newsletter tag, and a new **Newsletter** tab lists everyone who opted in (one row per email) with a "Copy all emails" button.
   - **Database:** needs `supabase/migrations/0003_phone_newsletter.sql`. Until it's run, sign-ups are still saved, just without the new fields.
