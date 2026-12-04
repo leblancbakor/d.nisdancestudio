@@ -47,6 +47,15 @@
     -webkit-tap-highlight-color: transparent;
   }
 
+  /* No visible page scrollbar (scrolling itself still works: wheel, trackpad,
+     touch, keyboard). Inner scroll areas keep theirs unless they opt out. */
+  html {
+    scrollbar-width: none;
+  }
+  html::-webkit-scrollbar {
+    display: none;
+  }
+
   /* Still selectable: form fields and contact details people may copy. */
   input,
   textarea,

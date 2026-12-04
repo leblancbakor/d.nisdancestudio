@@ -5,6 +5,7 @@ Every change to the site, newest first. The full detail of each change is in the
 
 ## 2026-12-04
 
+- **No page scrollbar:** the browser's scrollbar is hidden on every page; scrolling works as before.
 - **Favicon for Google:** the site icon is now 192×192 instead of 512×512. Google only shows favicons whose size is a multiple of 48 px.
 - **Brand searches:** Google is told the site's name and its other names (DDS, DDS Leeuwarden, D.NIS, DNIS Dance Studio, dnisdancestudio), so searches for those match the site and the result shows "D.NIS Dance Studio" as its name.
 - **Sign-ups page for Dinan at `/admin`:** password protected (`ADMIN_PASSWORD` in Vercel), works on a phone, hidden from search engines. Three tabs:
