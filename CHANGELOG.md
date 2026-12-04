@@ -5,6 +5,7 @@ Every change to the site, newest first. The full detail of each change is in the
 
 ## 2026-12-04
 
+- **Link labels in the visitor stats:** links with `?utm_source=` (or `?ref=`) count under that source in `/admin` → Visitors. This works even from apps that don't say where a visitor came from. Known labels are grouped: `instagram`/`ig`, `tiktok`/`tt`, `whatsapp`/`wa`, `qr`/`flyer`, `gbp`/`maps` (Google Business), `newsletter`/`email`.
 - **Privacy page:** `npm run privacy:add` adds a "Newsletter" and a "Visitor statistics" section to the live Privacy page in Sanity (before "Cookies"), without touching the rest. The starter text now also mentions the phone number and newsletter choice.
 - **Visitor stats:**
   - **Vercel Web Analytics** is switched on (view it in Vercel → Analytics).

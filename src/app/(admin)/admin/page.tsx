@@ -605,11 +605,15 @@ type View = {
 };
 
 const SOURCES: [RegExp, string][] = [
-  [/(^|\.)google\./, "Google"],
-  [/instagram\.com$/, "Instagram"],
-  [/tiktok\.com$/, "TikTok"],
-  [/(facebook\.com|fb\.me)$/, "Facebook"],
-  [/(youtube\.com|youtu\.be)$/, "YouTube"],
+  [/(^|\.)google(\.|$)/, "Google"],
+  [/^(instagram|ig)([._-].*)?$|instagram\.com$/, "Instagram"],
+  [/^(tiktok|tt)([._-].*)?$|tiktok\.com$/, "TikTok"],
+  [/^(facebook|fb)([._-].*)?$|facebook\.com$|fb\.me$/, "Facebook"],
+  [/^(youtube|yt)([._-].*)?$|youtube\.com$|youtu\.be$/, "YouTube"],
+  [/^(whatsapp|wa)([._-].*)?$|whatsapp\.com$/, "WhatsApp"],
+  [/^(qr|qrcode|flyer|poster)([._-].*)?$/, "QR code / flyer"],
+  [/^(google-business|gbp|gmb|maps)([._-].*)?$/, "Google Business / Maps"],
+  [/^(newsletter|email|mail)([._-].*)?$/, "Newsletter / email"],
   [/bing\.com$/, "Bing"],
   [/duckduckgo\.com$/, "DuckDuckGo"],
   [/linktr\.ee$/, "Linktree"],

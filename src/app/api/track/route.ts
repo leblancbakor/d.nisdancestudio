@@ -23,12 +23,18 @@ function source(ref: string | undefined, self: string) {
   }
 }
 
+/** "Instagram", "ig_bio " → "instagram", "ig_bio": lowercase, safe characters only. */
+function label(raw: string | undefined) {
+  const v = (raw ?? "").trim().toLowerCase().replace(/[^a-z0-9._-]+/g, "-").slice(0, 40);
+  return v || null;
+}
+
 export async function POST(req: Request) {
   const sb = db();
   const ua = req.headers.get("user-agent") ?? "";
   if (!sb || BOT.test(ua)) return new Response(null, { status: 204 });
 
-  let body: { path?: string; referrer?: string } = {};
+  let body: { path?: string; referrer?: string; source?: string } = {};
   try {
     body = JSON.parse(await req.text());
   } catch {
@@ -43,7 +49,8 @@ export async function POST(req: Request) {
 
   const { error } = await sb.from("page_views").insert({
     path,
-    referrer: source(body.referrer, new URL(req.url).hostname),
+    // A link label (?utm_source=instagram) wins over the browser's referrer.
+    referrer: label(body.source) ?? source(body.referrer, new URL(req.url).hostname),
     device: device(ua),
     country: req.headers.get("x-vercel-ip-country") ?? null,
     visitor,
