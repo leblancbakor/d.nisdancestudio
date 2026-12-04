@@ -5,6 +5,7 @@ Every change to the site, newest first. The full detail of each change is in the
 
 ## 2026-12-04
 
+- **Book us:** removed the budget question from the request form and the YouTube link from the contact block.
 - **Announcement bar:** a light-blue bar at the top of every page for news like a holiday break, switched on in Sanity (Site settings → Announcement) with optional link and show-from / show-until dates, after which it disappears by itself. Page content moves down to make room.
 - **New page: Book us (`/book-us`).** For festivals, organisers, schools and companies. Everything on it is editable in Sanity (Pages → Book us).
   - **What we do:** performances and showcases, workshops (at the studio or on location), schools and youth, company events and team building, choreography, judging and guest classes.

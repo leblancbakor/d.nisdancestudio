@@ -10,8 +10,6 @@ import { useNoResetSubmit } from "./useNoResetSubmit";
 
 type Copy = { heading: string; body: string; submit: string; success: string };
 
-const BUDGETS = ["Not sure yet", "Under €250", "€250 to €500", "€500 to €1,000", "Over €1,000"];
-
 export function BookingForm({ copy, services }: { copy: Copy; services: string[] }) {
   const [state, action, pending] = useActionState(requestBooking, idle);
   const onSubmit = useNoResetSubmit(action);
@@ -78,10 +76,7 @@ export function BookingForm({ copy, services }: { copy: Copy; services: string[]
         <TextField label="Location" name="location" placeholder="Venue and city" required defaultValue={v.location} error={e.location} />
       ) : null}
 
-      <div className="grid gap-5 md:grid-cols-2">
-        <TextField label="Group size / audience" name="audience" placeholder="e.g. 20 dancers, 500 visitors" defaultValue={v.audience} error={e.audience} />
-        <SelectField label="Budget" name="budget" options={BUDGETS.map((b) => ({ value: b, label: b }))} defaultValue={v.budget || BUDGETS[0]} error={e.budget} />
-      </div>
+      <TextField label="Group size / audience" name="audience" placeholder="e.g. 20 dancers, 500 visitors" defaultValue={v.audience} error={e.audience} />
 
       <TextArea
         label="Tell us about it"

@@ -13,7 +13,7 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 const handle = (url?: string) =>
-  url?.match(/(?:instagram\.com|tiktok\.com|youtube\.com)\/(@?[\w.]+)/)?.[1]?.replace(/^@?/, "@") ?? "";
+  url?.match(/(?:instagram\.com|tiktok\.com)\/(@?[\w.]+)/)?.[1]?.replace(/^@?/, "@") ?? "";
 
 function Row({ label, value, href }: { label: string; value: string; href?: string }) {
   const inner = (
@@ -51,7 +51,6 @@ export default async function BookUsPage() {
     s.whatsapp ? { label: "WhatsApp", value: phone || "Open chat", href: s.whatsapp } : phone ? { label: "Phone", value: phone, href: `tel:${phone.replace(/\s/g, "")}` } : null,
     s.instagram ? { label: "Instagram", value: handle(s.instagram), href: s.instagram } : null,
     s.tiktok ? { label: "TikTok", value: handle(s.tiktok), href: s.tiktok } : null,
-    s.youtube ? { label: "YouTube", value: handle(s.youtube), href: s.youtube } : null,
     a.street ? { label: "Studio", value: `${a.street}, ${a.city}`, href: a.mapsUrl || undefined } : null,
   ].filter((x): x is { label: string; value: string; href: string | undefined } => !!x);
 

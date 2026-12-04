@@ -8,7 +8,7 @@ import { db } from "../db";
 import { handoff } from "../handoff";
 import type { FormState } from "./types";
 
-const FIELDS = ["name", "organisation", "email", "phone", "type", "date", "where", "location", "audience", "budget", "message"] as const;
+const FIELDS = ["name", "organisation", "email", "phone", "type", "date", "where", "location", "audience", "message"] as const;
 
 const schema = z
   .object({
@@ -21,7 +21,6 @@ const schema = z
     where: z.enum(["studio", "yours"], { message: "Pick where it takes place." }),
     location: z.string().max(160).optional(),
     audience: z.string().max(80).optional(),
-    budget: z.string().max(40).optional(),
     message: z.string().min(10, "Tell us a bit about the event.").max(4000),
   })
   .refine((v) => v.where !== "yours" || (v.location ?? "").length >= 2, {
@@ -53,7 +52,6 @@ export async function requestBooking(_prev: FormState, fd: FormData): Promise<Fo
     `When: ${v.date || "flexible / not decided"}`,
     `Where: ${v.where === "studio" ? "at the D.NIS studio" : v.location}`,
     v.audience ? `Group / audience: ${v.audience}` : null,
-    v.budget ? `Budget: ${v.budget}` : null,
     "",
     v.message,
     "",
