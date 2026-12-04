@@ -4,17 +4,22 @@ import { Locale, PaymentMethod, SequenceType } from "@mollie/api-client";
 import { redirect } from "next/navigation";
 import { after } from "next/server";
 import { z } from "zod";
-import { getBookingSettings, getPricePlans, getSiteSettings } from "@/lib/content";
+import {
+  getBookingSettings,
+  getPricePlans,
+  getSiteSettings,
+} from "@/lib/content";
 import { getTrialOptionsNow } from "@/lib/booking";
 import { siteUrl } from "@/lib/site";
 import { demoMode, has, paymentsOnline } from "../config";
 import { handoff } from "../handoff";
-import { db } from "../db";
+import { db, insertCompat } from "../db";
 import { sendMail } from "../email";
 import { euros, mollie, webhookUrl } from "../mollie";
 import type { FormState } from "./types";
 
-const NOT_OPEN = "Online booking isn't open yet. Message us on WhatsApp or email and we'll book you in.";
+const NOT_OPEN =
+  "Online booking isn't open yet. Message us on WhatsApp or email and we'll book you in.";
 
 const text = (fd: FormData, key: string) => String(fd.get(key) ?? "").trim();
 const isBot = (fd: FormData) => text(fd, "company") !== "";
@@ -28,21 +33,29 @@ function fieldErrors(error: z.ZodError) {
   return out;
 }
 
+// ---------------------------------------------------------------- shared
+
+const phoneRule = z
+  .string()
+  .min(1, "Fill in your phone number.")
+  .regex(/^[+0-9 ()-]{8,30}$/, "Use a valid number, e.g. +31 6 12345678.");
+
+const wantsNewsletter = (fd: FormData) => fd.get("newsletter") === "on";
+
 // ---------------------------------------------------------------- trial
 
 const trialSchema = z.object({
   name: z.string().min(2, "Please fill in your name.").max(80),
   email: z.email("That email address doesn't look right."),
-  phone: z
-    .string()
-    .max(30)
-    .regex(/^[+0-9 ()-]*$/, "Use digits only, e.g. +31 6 12345678.")
-    .optional(),
+  phone: phoneRule,
   classSlug: z.string().min(1, "Pick a class."),
   date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "Pick a date."),
 });
 
-export async function bookTrial(_prev: FormState, fd: FormData): Promise<FormState> {
+export async function bookTrial(
+  _prev: FormState,
+  fd: FormData,
+): Promise<FormState> {
   const values = {
     name: text(fd, "name"),
     email: text(fd, "email"),
@@ -52,9 +65,15 @@ export async function bookTrial(_prev: FormState, fd: FormData): Promise<FormSta
   };
   if (isBot(fd)) return { status: "success", message: "Thanks!" };
 
-  const parsed = trialSchema.safeParse({ ...values, phone: values.phone || undefined });
+  const parsed = trialSchema.safeParse(values);
+  const newsletter = wantsNewsletter(fd);
   if (!parsed.success) {
-    return { status: "error", message: "Check the highlighted fields.", fieldErrors: fieldErrors(parsed.error), values };
+    return {
+      status: "error",
+      message: "Check the highlighted fields.",
+      fieldErrors: fieldErrors(parsed.error),
+      values,
+    };
   }
   const input = parsed.data;
 
@@ -76,17 +95,26 @@ export async function bookTrial(_prev: FormState, fd: FormData): Promise<FormSta
   // email (also when the booking is saved in the database, so nothing goes unseen).
   if (!sb || !has.email) {
     if (sb) {
-      const { error } = await sb.from("trial_bookings").insert({
-        name: input.name,
-        email: input.email.toLowerCase(),
-        phone: input.phone ?? null,
-        class_slug: cls.slug,
-        class_title: cls.title,
-        class_date: occ.date,
-        start_time: occ.start,
-      });
+      const { error } = await insertCompat(
+        {
+          name: input.name,
+          email: input.email.toLowerCase(),
+          phone: input.phone ?? null,
+          class_slug: cls.slug,
+          class_title: cls.title,
+          class_date: occ.date,
+          start_time: occ.start,
+          newsletter,
+        },
+        ["newsletter"],
+        (row) => sb.from("trial_bookings").insert(row),
+      );
       if (error?.code === "23505") {
-        return { status: "error", message: `You're already booked for ${cls.title} on ${occ.label}.`, values };
+        return {
+          status: "error",
+          message: `You're already booked for ${cls.title} on ${occ.label}.`,
+          values,
+        };
       }
       if (error) console.error("[trial] insert failed:", error);
     }
@@ -95,7 +123,8 @@ export async function bookTrial(_prev: FormState, fd: FormData): Promise<FormSta
       "",
       `Name: ${input.name}`,
       `Email: ${input.email}`,
-      input.phone ? `WhatsApp: ${input.phone}` : null,
+      `Phone: ${input.phone}`,
+      `Newsletter: ${newsletter ? "yes" : "no"}`,
       `Class: ${cls.title}`,
       `Date: ${occ.label}, ${occ.start} – ${occ.end}`,
       "",
@@ -116,21 +145,35 @@ export async function bookTrial(_prev: FormState, fd: FormData): Promise<FormSta
   }
 
   if (sb) {
-    const { error } = await sb.from("trial_bookings").insert({
-      name: input.name,
-      email: input.email.toLowerCase(),
-      phone: input.phone ?? null,
-      class_slug: cls.slug,
-      class_title: cls.title,
-      class_date: occ.date,
-      start_time: occ.start,
-    });
+    const { error } = await insertCompat(
+      {
+        name: input.name,
+        email: input.email.toLowerCase(),
+        phone: input.phone ?? null,
+        class_slug: cls.slug,
+        class_title: cls.title,
+        class_date: occ.date,
+        start_time: occ.start,
+        newsletter,
+      },
+      ["newsletter"],
+      (row) => sb.from("trial_bookings").insert(row),
+    );
     if (error?.code === "23505") {
-      return { status: "error", message: `You're already booked for ${cls.title} on ${occ.label}.`, values };
+      return {
+        status: "error",
+        message: `You're already booked for ${cls.title} on ${occ.label}.`,
+        values,
+      };
     }
     if (error) {
       console.error("[trial] insert failed:", error);
-      return { status: "error", message: "Something went wrong on our side. Try again, or message us on WhatsApp.", values };
+      return {
+        status: "error",
+        message:
+          "Something went wrong on our side. Try again, or message us on WhatsApp.",
+        values,
+      };
     }
   } else {
     console.info("[trial:demo] not saved", input);
@@ -138,9 +181,14 @@ export async function bookTrial(_prev: FormState, fd: FormData): Promise<FormSta
 
   // Emails go out after the response, so the visitor isn't kept waiting.
   after(async () => {
-    const [{ notificationEmail }, settings] = await Promise.all([getBookingSettings(), getSiteSettings()]);
+    const [{ notificationEmail }, settings] = await Promise.all([
+      getBookingSettings(),
+      getSiteSettings(),
+    ]);
     const a = settings.address;
-    const where = [a.street, `${a.postcode} ${a.city}`.trim()].filter(Boolean).join(", ");
+    const where = [a.street, `${a.postcode} ${a.city}`.trim()]
+      .filter(Boolean)
+      .join(", ");
     await Promise.all([
       sendMail({
         to: input.email,
@@ -165,30 +213,59 @@ export async function bookTrial(_prev: FormState, fd: FormData): Promise<FormSta
 const checkoutSchema = z.object({
   name: z.string().min(2, "Please fill in your name.").max(80),
   email: z.email("That email address doesn't look right."),
+  phone: phoneRule,
   plan: z.string().min(1, "Pick a plan."),
 });
 
-export async function startCheckout(_prev: FormState, fd: FormData): Promise<FormState> {
-  const values = { name: text(fd, "name"), email: text(fd, "email"), plan: text(fd, "plan") };
+export async function startCheckout(
+  _prev: FormState,
+  fd: FormData,
+): Promise<FormState> {
+  const values = {
+    name: text(fd, "name"),
+    email: text(fd, "email"),
+    phone: text(fd, "phone"),
+    plan: text(fd, "plan"),
+  };
+  const newsletter = wantsNewsletter(fd);
   const picked = fd.getAll("classes").map(String).filter(Boolean);
   if (isBot(fd)) return { status: "success" };
 
   const parsed = checkoutSchema.safeParse(values);
   if (!parsed.success) {
-    return { status: "error", message: "Check the highlighted fields.", fieldErrors: fieldErrors(parsed.error), values };
+    return {
+      status: "error",
+      message: "Check the highlighted fields.",
+      fieldErrors: fieldErrors(parsed.error),
+      values,
+    };
   }
 
   // Price and rules always come from the CMS, never from the form.
-  const [plans, { classes }] = await Promise.all([getPricePlans(), getTrialOptionsNow()]);
+  const [plans, { classes }] = await Promise.all([
+    getPricePlans(),
+    getTrialOptionsNow(),
+  ]);
   const plan = plans.find((p) => p.sku === parsed.data.plan);
-  if (!plan) return { status: "error", message: "Pick a plan.", fieldErrors: { plan: "Pick a plan." }, values };
+  if (!plan)
+    return {
+      status: "error",
+      message: "Pick a plan.",
+      fieldErrors: { plan: "Pick a plan." },
+      values,
+    };
 
   const known = new Map(classes.map((c) => [c.slug, c.label]));
   const chosen = picked.filter((s) => known.has(s));
   const need = classCount(plan.kind, plan.classesPerWeek);
   if (need !== null && chosen.length !== need) {
     const msg = need === 1 ? "Pick one class." : `Pick ${need} classes.`;
-    return { status: "error", message: msg, fieldErrors: { classes: msg }, values };
+    return {
+      status: "error",
+      message: msg,
+      fieldErrors: { classes: msg },
+      values,
+    };
   }
   if (!paymentsOnline) {
     // Payments paused: the sign-up goes to Dinan by email, who arranges payment.
@@ -198,15 +275,21 @@ export async function startCheckout(_prev: FormState, fd: FormData): Promise<For
     // up by email, not paid yet), so a sign-up is never only in someone's inbox.
     const sb = db();
     if (sb) {
-      const { error } = await sb.from("orders").insert({
-        name: parsed.data.name,
-        email: parsed.data.email.toLowerCase(),
-        plan_sku: plan.sku,
-        plan_title: plan.title,
-        kind: plan.kind,
-        amount_cents: Math.round(plan.price * 100),
-        classes: classLabels,
-      });
+      const { error } = await insertCompat(
+        {
+          name: parsed.data.name,
+          email: parsed.data.email.toLowerCase(),
+          phone: parsed.data.phone,
+          newsletter,
+          plan_sku: plan.sku,
+          plan_title: plan.title,
+          kind: plan.kind,
+          amount_cents: Math.round(plan.price * 100),
+          classes: classLabels,
+        },
+        ["phone", "newsletter"],
+        (row) => sb.from("orders").insert(row),
+      );
       if (error) console.error("[signup] order insert failed:", error);
     }
     const lines = [
@@ -214,8 +297,10 @@ export async function startCheckout(_prev: FormState, fd: FormData): Promise<For
       "",
       `Name: ${parsed.data.name}`,
       `Email: ${parsed.data.email}`,
+      `Phone: ${parsed.data.phone}`,
       `Plan: ${plan.title} (${price})`,
       classLabels.length ? `Classes: ${classLabels.join(", ")}` : null,
+      `Newsletter: ${newsletter ? "yes" : "no"}`,
       "",
       "Payment: not paid yet. Please send me the payment details.",
       "",
@@ -237,48 +322,69 @@ export async function startCheckout(_prev: FormState, fd: FormData): Promise<For
 
   if (plan.kind === "monthly" && fd.get("consent") !== "on") {
     const msg = "Please confirm the monthly direct debit.";
-    return { status: "error", message: msg, fieldErrors: { consent: msg }, values };
+    return {
+      status: "error",
+      message: msg,
+      fieldErrors: { consent: msg },
+      values,
+    };
   }
 
   const sb = db();
   const m = mollie();
   if (!sb || !m) {
     if (!demoMode) return { status: "error", message: NOT_OPEN, values };
-    console.info("[checkout:demo] no payment created", { ...parsed.data, classes: chosen });
+    console.info("[checkout:demo] no payment created", {
+      ...parsed.data,
+      classes: chosen,
+    });
     redirect(`/checkout/return?demo=1&plan=${encodeURIComponent(plan.sku)}`);
   }
 
   const amountCents = Math.round(plan.price * 100);
   const classLabels = need === null ? [] : chosen.map((s) => known.get(s)!);
 
-  const { data: order, error } = await sb
-    .from("orders")
-    .insert({
+  const { data: order, error } = await insertCompat(
+    {
       name: parsed.data.name,
       email: parsed.data.email.toLowerCase(),
+      phone: parsed.data.phone,
+      newsletter,
       plan_sku: plan.sku,
       plan_title: plan.title,
       kind: plan.kind,
       amount_cents: amountCents,
       classes: classLabels,
-    })
-    .select("id")
-    .single<{ id: string }>();
+    },
+    ["phone", "newsletter"],
+    (row) =>
+      sb.from("orders").insert(row).select("id").single<{ id: string }>(),
+  );
   if (error || !order) {
     console.error("[checkout] order insert failed:", error);
-    return { status: "error", message: "Something went wrong on our side. Try again in a minute.", values };
+    return {
+      status: "error",
+      message: "Something went wrong on our side. Try again in a minute.",
+      values,
+    };
   }
 
   let checkoutUrl: string | null = null;
   try {
     const customerId =
       plan.kind === "monthly"
-        ? (await m.customers.create({ name: parsed.data.name, email: parsed.data.email })).id
+        ? (
+            await m.customers.create({
+              name: parsed.data.name,
+              email: parsed.data.email,
+            })
+          ).id
         : undefined;
 
     const payment = await m.payments.create({
       amount: euros(amountCents),
-      description: plan.kind === "monthly" ? `${plan.title}, first month` : plan.title,
+      description:
+        plan.kind === "monthly" ? `${plan.title}, first month` : plan.title,
       redirectUrl: `${siteUrl}/checkout/return?order=${order.id}`,
       webhookUrl,
       method: PaymentMethod.ideal,
@@ -289,7 +395,10 @@ export async function startCheckout(_prev: FormState, fd: FormData): Promise<For
 
     await sb
       .from("orders")
-      .update({ mollie_payment_id: payment.id, mollie_customer_id: customerId ?? null })
+      .update({
+        mollie_payment_id: payment.id,
+        mollie_customer_id: customerId ?? null,
+      })
       .eq("id", order.id);
     checkoutUrl = payment.getCheckoutUrl();
   } catch (err) {
@@ -297,7 +406,11 @@ export async function startCheckout(_prev: FormState, fd: FormData): Promise<For
   }
 
   if (!checkoutUrl) {
-    return { status: "error", message: "We couldn't start the payment. Try again in a minute.", values };
+    return {
+      status: "error",
+      message: "We couldn't start the payment. Try again in a minute.",
+      values,
+    };
   }
   redirect(checkoutUrl);
 }

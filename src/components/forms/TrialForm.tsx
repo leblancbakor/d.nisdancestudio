@@ -1,7 +1,7 @@
 "use client";
 
 import { useActionState, useEffect, useState } from "react";
-import { FormMessage, Honeypot, SelectField, TextField } from "@/components/ui/Field";
+import { FormMessage, Honeypot, NewsletterOptIn, SelectField, TextField } from "@/components/ui/Field";
 import type { TrialClassOption } from "@/lib/booking";
 import { bookTrial } from "@/server/actions/booking";
 import { idle } from "@/server/actions/types";
@@ -76,11 +76,12 @@ export function TrialForm({ classes, copy }: { classes: TrialClassOption[]; copy
       <TextField label="Name" name="name" autoComplete="name" placeholder="Your name" required defaultValue={state.values?.name} error={e.name} />
       <TextField label="Email" name="email" type="email" autoComplete="email" placeholder="you@email.com" required defaultValue={state.values?.email} error={e.email} />
       <TextField
-        label="WhatsApp number (optional)"
+        label="Phone (WhatsApp)"
         name="phone"
         type="tel"
         autoComplete="tel"
         placeholder="+31 6 12345678"
+        required
         defaultValue={state.values?.phone}
         error={e.phone}
       />
@@ -108,6 +109,7 @@ export function TrialForm({ classes, copy }: { classes: TrialClassOption[]; copy
         <p className="text-sm text-white/85">No dates open for this class right now. Message us and we&apos;ll find one.</p>
       )}
 
+      <NewsletterOptIn />
       <Honeypot />
       <FormMessage status={state.status} message={state.message} />
       <button type="submit" disabled={pending || !dates.length} className="btn-light mt-2 w-full disabled:opacity-60">

@@ -1,7 +1,7 @@
 "use client";
 
 import { useActionState, useEffect, useId, useState } from "react";
-import { FormMessage, Honeypot, SelectField, TextField } from "@/components/ui/Field";
+import { FormMessage, Honeypot, NewsletterOptIn, SelectField, TextField } from "@/components/ui/Field";
 import { formatPrice } from "@/lib/format";
 import { startCheckout } from "@/server/actions/booking";
 import { idle } from "@/server/actions/types";
@@ -124,6 +124,7 @@ export function RegularForm({
 
       <TextField label="Name" name="name" autoComplete="name" placeholder="Your name" required defaultValue={state.values?.name} error={e.name} />
       <TextField label="Email" name="email" type="email" autoComplete="email" placeholder="you@email.com" required defaultValue={state.values?.email} error={e.email} />
+      <TextField label="Phone (WhatsApp)" name="phone" type="tel" autoComplete="tel" placeholder="+31 6 12345678" required defaultValue={state.values?.phone} error={e.phone} />
 
       {!paymentsOnline ? (
         <p className="text-sm leading-[1.5] tracking-[0.04em] text-white/70">
@@ -138,6 +139,8 @@ export function RegularForm({
           </span>
         </label>
       ) : null}
+
+      <NewsletterOptIn />
 
       <Honeypot />
       <FormMessage status={state.status} message={state.message} />

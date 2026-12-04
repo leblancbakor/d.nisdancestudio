@@ -12,3 +12,23 @@ export function db() {
   });
   return client;
 }
+
+/**
+ * Insert that survives a not-yet-run migration: if the database doesn't have
+ * one of the newer optional columns yet, retry without them, so a sign-up is
+ * never lost over a missing column.
+ */
+export async function insertCompat<T extends { error: { code?: string; message: string } | null }>(
+  row: Record<string, unknown>,
+  optional: string[],
+  run: (row: Record<string, unknown>) => PromiseLike<T>,
+): Promise<T> {
+  const first = await run(row);
+  if (first.error && (first.error.code === "PGRST204" || first.error.code === "42703")) {
+    console.warn("[db] column missing, run the latest supabase/migrations file:", first.error.message);
+    const slim = { ...row };
+    for (const k of optional) delete slim[k];
+    return run(slim);
+  }
+  return first;
+}

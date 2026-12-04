@@ -2,6 +2,7 @@ import Link from "next/link";
 import { Suspense } from "react";
 import { adminConfigured, isAdmin } from "@/server/admin-auth";
 import { db } from "@/server/db";
+import { CopyEmails } from "./CopyEmails";
 import { LoginForm } from "./LoginForm";
 import { logout, setArchived, setOrderStatus, setTrialStatus } from "./actions";
 
@@ -11,6 +12,7 @@ const TABS = [
   { id: "trials", label: "Trial classes" },
   { id: "signups", label: "Sign-ups" },
   { id: "messages", label: "Messages" },
+  { id: "newsletter", label: "Newsletter" },
 ] as const;
 type Tab = (typeof TABS)[number]["id"];
 
@@ -117,6 +119,8 @@ async function Gate({ searchParams }: { searchParams: Search }) {
         <Trials showPast={past === "1"} />
       ) : tab === "signups" ? (
         <Signups archived={archived === "1"} />
+      ) : tab === "newsletter" ? (
+        <Newsletter />
       ) : (
         <Messages archived={archived === "1"} />
       )}
@@ -136,6 +140,7 @@ type Trial = {
   class_date: string;
   start_time: string;
   status: "booked" | "attended" | "no_show" | "cancelled";
+  newsletter?: boolean;
 };
 
 async function Trials({ showPast }: { showPast: boolean }) {
@@ -198,14 +203,12 @@ async function Trials({ showPast }: { showPast: boolean }) {
                     {r.phone ? (
                       <>
                         {" · "}
-                        <a
-                          href={`https://wa.me/${r.phone.replace(/[^\d]/g, "").replace(/^0/, "31")}`}
-                          className="hover:text-sky"
-                        >
+                        <a href={waLink(r.phone)} className="hover:text-sky">
                           {r.phone}
                         </a>
                       </>
                     ) : null}
+                    {r.newsletter ? <NewsTag /> : null}
                   </p>
                   <p className="text-xs text-faint">
                     Booked {when(r.created_at)}
@@ -331,6 +334,8 @@ type Order = {
   classes: string[] | null;
   status: string;
   mollie_payment_id: string | null;
+  phone?: string | null;
+  newsletter?: boolean;
 };
 
 const ORDER_LABEL: Record<string, string> = {
@@ -384,6 +389,15 @@ async function Signups({ archived }: { archived: boolean }) {
                 <a href={`mailto:${r.email}`} className="hover:text-sky">
                   {r.email}
                 </a>
+                {r.phone ? (
+                  <>
+                    {" · "}
+                    <a href={waLink(r.phone)} className="hover:text-sky">
+                      {r.phone}
+                    </a>
+                  </>
+                ) : null}
+                {r.newsletter ? <NewsTag /> : null}
               </p>
               {r.classes?.length ? (
                 <p className="text-sm text-muted">{r.classes.join(", ")}</p>
@@ -494,7 +508,95 @@ async function Messages({ archived }: { archived: boolean }) {
   );
 }
 
+/* ---------- Newsletter: everyone who opted in ---------- */
+
+async function Newsletter() {
+  const sb = db()!;
+  const [t, o] = await Promise.all([
+    sb
+      .from("trial_bookings")
+      .select("name, email, created_at")
+      .eq("newsletter", true)
+      .order("created_at", { ascending: false })
+      .limit(1000),
+    sb
+      .from("orders")
+      .select("name, email, created_at")
+      .eq("newsletter", true)
+      .order("created_at", { ascending: false })
+      .limit(1000),
+  ]);
+  const missing = [t.error, o.error].find(
+    (e) => e && (e.code === "42703" || /newsletter/.test(e.message)),
+  );
+  if (missing) {
+    return (
+      <Notice
+        title="One step left"
+        body="Run supabase/migrations/0003_phone_newsletter.sql once in Supabase to collect newsletter sign-ups."
+      />
+    );
+  }
+  const err = t.error || o.error;
+  if (err) return <Notice title="Couldn't load" body={err.message} />;
+
+  // One row per email address, newest first.
+  const seen = new Map<
+    string,
+    { name: string; email: string; created_at: string }
+  >();
+  for (const r of [...(t.data ?? []), ...(o.data ?? [])].sort((a, b) =>
+    b.created_at.localeCompare(a.created_at),
+  )) {
+    const key = r.email.toLowerCase();
+    if (!seen.has(key)) seen.set(key, r);
+  }
+  const rows = [...seen.values()];
+
+  return (
+    <section className="flex flex-col gap-6">
+      <div className="flex flex-wrap items-center justify-between gap-4">
+        <p className="text-sm text-muted">
+          {rows.length} people want the newsletter
+        </p>
+        {rows.length ? <CopyEmails emails={rows.map((r) => r.email)} /> : null}
+      </div>
+      {!rows.length ? (
+        <Empty text="Nobody yet. The tick box is on the trial and sign-up forms." />
+      ) : null}
+      <ul className="flex flex-col">
+        {rows.map((r) => (
+          <li
+            key={r.email}
+            className="flex flex-col gap-1 border-t border-hairline py-3 md:flex-row md:items-center md:justify-between"
+          >
+            <p className="text-base text-white">{r.name}</p>
+            <p className="text-sm normal-case text-muted">
+              {r.email}{" "}
+              <span className="text-faint">· {when(r.created_at)}</span>
+            </p>
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}
+
 /* ---------- Bits ---------- */
+
+const waLink = (phone: string) =>
+  `https://wa.me/${phone
+    .replace(/[^\d+]/g, "")
+    .replace(/^\+/, "")
+    .replace(/^0/, "31")}`;
+
+function NewsTag() {
+  return (
+    <span className="ml-2 rounded-full border border-sky/60 px-2 py-0.5 text-[10px] tracking-[0.1em] text-sky">
+      Newsletter
+    </span>
+  );
+}
 
 function StatusButtons({
   action,

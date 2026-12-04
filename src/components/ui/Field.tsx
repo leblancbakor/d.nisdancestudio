@@ -136,3 +136,13 @@ export function FormMessage({ status, message }: { status?: "success" | "error" 
     </p>
   );
 }
+
+/** Newsletter opt-in. Unticked by default: consent must be an active choice (AVG/GDPR). */
+export function NewsletterOptIn({ defaultChecked }: { defaultChecked?: boolean }) {
+  return (
+    <label className="flex cursor-pointer items-start gap-3 text-sm leading-[1.5] tracking-[0.04em] text-white/85">
+      <input type="checkbox" name="newsletter" defaultChecked={defaultChecked} className="mt-0.5 h-[18px] w-[18px] shrink-0 accent-sky" />
+      <span>Keep me posted: send me the D.NIS newsletter with new classes, workshops and events. Unsubscribe anytime.</span>
+    </label>
+  );
+}

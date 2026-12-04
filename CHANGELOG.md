@@ -5,6 +5,9 @@ Every change to the site, newest first. The full detail of each change is in the
 
 ## 2026-12-04
 
+- **Phone number required, newsletter opt-in:** the free trial and sign-up forms now both require email and phone (WhatsApp). Both have an unticked "Keep me posted" box for the newsletter.
+  - **In `/admin`:** sign-ups show the phone number, people who ticked the box get a Newsletter tag, and a new **Newsletter** tab lists everyone who opted in (one row per email) with a "Copy all emails" button.
+  - **Database:** needs `supabase/migrations/0003_phone_newsletter.sql`. Until it's run, sign-ups are still saved, just without the new fields.
 - **Archive in `/admin`:** handled sign-ups and messages (including Book us requests) can be archived, so they leave the list without being deleted, and "Show archived" brings them back with a Restore button. Needs `supabase/migrations/0002_archive.sql` run once in Supabase; until then `/admin` works as before and shows a reminder.
 - **Book us:** removed the budget question from the request form and the YouTube link from the contact block.
 - **Announcement bar:** a light-blue bar at the top of every page for news like a holiday break, switched on in Sanity (Site settings → Announcement) with optional link and show-from / show-until dates, after which it disappears by itself. Page content moves down to make room.
