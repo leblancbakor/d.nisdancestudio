@@ -186,11 +186,21 @@
 
   /* Offset for the fixed header on pages without a full-bleed hero. */
   .pt-header {
-    padding-top: var(--spacing-nav);
+    padding-top: calc(var(--spacing-nav) + var(--announce-h, 0px));
   }
   @media (min-width: 768px) {
     .pt-header {
-      padding-top: var(--spacing-nav-lg);
+      padding-top: calc(var(--spacing-nav-lg) + var(--announce-h, 0px));
+    }
+  }
+
+  /* Announcement bar (Site settings): its height, so content clears it. */
+  .has-announcement {
+    --announce-h: 52px;
+  }
+  @media (min-width: 768px) {
+    .has-announcement {
+      --announce-h: 40px;
     }
   }
 }

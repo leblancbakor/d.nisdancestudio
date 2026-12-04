@@ -131,6 +131,21 @@ export function SiteHeader({ settings }: { settings: SiteSettings }) {
           hidden && !open ? "-translate-y-full" : "translate-y-0"
         } ${solid && !open ? "bg-ground/80 backdrop-blur-md" : "bg-transparent"}`}
       >
+        {settings.announcement && !open ? (
+          <div role="region" aria-label="Announcement" className="flex h-[var(--announce-h)] items-center justify-center bg-sky px-gutter text-ground">
+            <p className="line-clamp-2 text-center text-xs leading-[1.35] tracking-[0.06em] md:text-[13px]">
+              {settings.announcement.text}
+              {settings.announcement.link ? (
+                <>
+                  {" "}
+                  <Link href={settings.announcement.link.href} className="font-semibold underline underline-offset-2">
+                    {settings.announcement.link.label}
+                  </Link>
+                </>
+              ) : null}
+            </p>
+          </div>
+        ) : null}
         <div
           className={`flex items-center justify-between px-gutter md:h-[var(--spacing-nav-lg)] md:px-gutter-lg ${
             isHome ? "h-20" : "h-[var(--spacing-nav)]"

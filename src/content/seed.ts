@@ -43,6 +43,11 @@ export const seedDocuments: Doc[] = [
     _id: "siteSettings",
     _type: "siteSettings",
     name: "D.NIS Dance Studio",
+    announcement: {
+      enabled: false,
+      text: "Christmas break: no classes from 19 December to 8 January. See you on Friday 9 January!",
+      link: link("See the agenda", "/agenda"),
+    },
     logoLines: ["D.NIS", "Dance", "Studio"],
     tagline: "Create. Move. Evolve.",
     slogan: "There is room for all of us.",

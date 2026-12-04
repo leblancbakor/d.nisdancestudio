@@ -12,6 +12,7 @@ export const SETTINGS_QUERY = defineQuery(`*[_id == "siteSettings"][0]{
     overlay[]${linkFields}, footerPages[]${linkFields}, legal[]${linkFields}
   },
   overlayCta${linkFields},
+  announcement { enabled, text, link${linkFields}, from, until },
   "booking": booking { trialWeeksAhead, cutoffHours, "closedDates": closedDates[].date, notificationEmail },
   hero {
     still${image}, stillMobile${image},

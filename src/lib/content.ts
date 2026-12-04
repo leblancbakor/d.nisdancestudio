@@ -26,6 +26,7 @@ type RawSettings = {
   social?: SiteSettings["social"] & { whatsappNumber?: string };
   nav?: Partial<Record<keyof SiteSettings["nav"], NavLink[] | null>>;
   overlayCta?: NavLink | null;
+  announcement?: { enabled?: boolean; text?: string; link?: NavLink | null; from?: string; until?: string } | null;
   booking?: {
     trialWeeksAhead?: number;
     cutoffHours?: number;
@@ -68,6 +69,16 @@ export async function getBookingSettings() {
   };
 }
 
+/** The announcement, if switched on and today (Amsterdam) is within its dates. */
+function activeAnnouncement(a: NonNullable<RawSettings>["announcement"]): SiteSettings["announcement"] {
+  const text = a?.text?.trim();
+  if (!a?.enabled || !text) return null;
+  const today = new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Amsterdam" }).format(new Date());
+  if (a.from && today < a.from) return null;
+  if (a.until && today > a.until) return null;
+  return { text, link: a.link?.href ? a.link : null };
+}
+
 export async function getSiteSettings(): Promise<SiteSettings> {
   const s = await getRawSettings();
 
@@ -97,6 +108,7 @@ export async function getSiteSettings(): Promise<SiteSettings> {
       legal: list(s?.nav?.legal),
     },
     overlayCta: s?.overlayCta ?? null,
+    announcement: activeAnnouncement(s?.announcement),
     hero: {
       still: toMedia(s?.hero?.still) ?? DEFAULT_HERO,
       stillMobile: toMedia(s?.hero?.stillMobile, 1400),

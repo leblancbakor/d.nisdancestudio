@@ -25,6 +25,7 @@ export const siteSettings = defineType({
   icon: CogIcon,
   groups: [
     { name: "brand", title: "Brand", default: true },
+    { name: "announcement", title: "Announcement" },
     { name: "contact", title: "Contact & social" },
     { name: "navigation", title: "Navigation" },
     { name: "hero", title: "Hero media" },
@@ -33,6 +34,26 @@ export const siteSettings = defineType({
   ],
   fields: [
     defineField({ name: "name", type: "string", group: "brand", validation: (r) => r.required() }),
+    defineField({
+      name: "announcement",
+      title: "Announcement bar",
+      type: "object",
+      group: "announcement",
+      description:
+        "A bar at the top of every page, e.g. for a Christmas break. Tip: also add the dates under Booking → No class on these dates, so nobody can book a trial class then.",
+      fields: [
+        defineField({ name: "enabled", title: "Show the bar", type: "boolean", initialValue: false }),
+        defineField({
+          name: "text",
+          type: "string",
+          description: 'One short sentence, e.g. "Christmas break: no classes from 19 December to 8 January. See you on 9 January!"',
+          validation: (r) => r.max(140).custom(noEmDash),
+        }),
+        defineField({ name: "link", title: "Link (optional)", type: "link" }),
+        defineField({ name: "from", title: "Show from", type: "date", description: "Optional. Leave empty to show it right away." }),
+        defineField({ name: "until", title: "Show until (including)", type: "date", description: "Optional. The bar disappears by itself after this date." }),
+      ],
+    }),
     defineField({
       name: "logo",
       type: "image",

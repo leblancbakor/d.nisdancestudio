@@ -59,6 +59,8 @@ export type SiteSettings = {
     legal: NavLink[];
   };
   overlayCta: NavLink | null;
+  /** Site-wide bar at the top (e.g. holiday closure), or null when off / outside its dates. */
+  announcement: { text: string; link: NavLink | null } | null;
   /** Hero master, reused blurred behind the overlay menu. */
   hero: {
     still: Media;

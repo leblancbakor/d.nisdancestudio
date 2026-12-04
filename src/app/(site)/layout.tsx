@@ -28,7 +28,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
 
   return (
     <html lang="en" className={fontVariables}>
-      <body className="min-h-svh bg-ground">
+      <body className={`min-h-svh bg-ground ${settings.announcement ? "has-announcement" : ""}`}>
         <script type="application/ld+json" dangerouslySetInnerHTML={jsonLd([studioJsonLd(settings), websiteJsonLd(settings)])} />
         <SiteHeader settings={settings} />
         <Motion />
