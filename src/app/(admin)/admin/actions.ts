@@ -49,3 +49,16 @@ export async function setOrderStatus(fd: FormData) {
   if (error) console.error("[admin] order status:", error);
   revalidatePath("/admin");
 }
+
+const TABLES = { orders: "orders", messages: "contact_messages" } as const;
+
+export async function setArchived(fd: FormData) {
+  if (!(await isAdmin())) return;
+  const id = String(fd.get("id"));
+  const table = TABLES[String(fd.get("table")) as keyof typeof TABLES];
+  const archived = fd.get("archived") === "true";
+  if (!UUID.test(id) || !table) return;
+  const { error } = await db()!.from(table).update({ archived }).eq("id", id);
+  if (error) console.error("[admin] archive:", error);
+  revalidatePath("/admin");
+}
