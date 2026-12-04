@@ -11,7 +11,8 @@
     "seed:export": "node scripts/export-seed.mts",
     "seed:import": "npm run seed:export && sanity dataset import seed/dataset.ndjson production --replace",
     "seed:fill": "sanity exec scripts/seed-fill.ts --with-user-token",
-    "seo:fill": "sanity exec scripts/seo-fill.ts --with-user-token"
+    "seo:fill": "sanity exec scripts/seo-fill.ts --with-user-token",
+    "privacy:add": "sanity exec scripts/privacy-add.ts --with-user-token"
   },
   "dependencies": {
     "@mollie/api-client": "^4.6.0",

@@ -5,6 +5,7 @@ Every change to the site, newest first. The full detail of each change is in the
 
 ## 2026-12-04
 
+- **Privacy page:** `npm run privacy:add` adds a "Newsletter" and a "Visitor statistics" section to the live Privacy page in Sanity (before "Cookies"), without touching the rest. The starter text now also mentions the phone number and newsletter choice.
 - **Visitor stats:**
   - **Vercel Web Analytics** is switched on (view it in Vercel → Analytics).
   - **Own visitor stats in `/admin` → Visitors:** visitors per day, page views, top pages, where visitors came from (Google, Instagram, TikTok…), device and country, over 7, 30 or 90 days. Cookieless and without storing IP addresses (a daily-changing anonymous hash), so no cookie banner is needed. Needs `supabase/migrations/0004_page_views.sql`.

@@ -474,7 +474,7 @@ export const seedDocuments: Doc[] = [
     sections: [
       feature(
         "What we collect",
-        "When you book a trial class: your name, email and (if you give it) your WhatsApp number, the class and the date.\n\nWhen you sign up for a plan: your name, email, the plan and classes you chose, and the status of your payments. Your bank details are handled by our payment provider Mollie; we never see them.\n\nWhen you send a message: your name, email and what you wrote.",
+        "When you book a trial class: your name, email, phone number, the class and the date, and whether you want the newsletter.\n\nWhen you sign up for a plan: your name, email, phone number, the plan and classes you chose, whether you want the newsletter, and the status of your payments. Your bank details are handled by our payment provider Mollie; we never see them.\n\nWhen you send a message: your name, email and what you wrote.",
       ),
       feature("Why", "To book and confirm your classes, collect payments for your plan, and reply to you. We don't use your details for anything else and never sell them."),
       feature(
@@ -488,6 +488,14 @@ export const seedDocuments: Doc[] = [
       feature(
         "Your rights",
         "You can ask to see, correct or delete your details at any time: email [studio email]. If you think we handle your data wrongly, you can complain to the Autoriteit Persoonsgegevens.",
+      ),
+      feature(
+        "Newsletter",
+        "If you tick the newsletter box when you book a trial class or sign up, we use your name and email address to send you the DDS newsletter with new classes, workshops and events. You can unsubscribe at any time by replying to a newsletter or emailing us, and we'll remove you from the list.",
+      ),
+      feature(
+        "Visitor statistics",
+        "We count visits to this website anonymously, to see which pages are read and how people find us: the page, the website you came from, your device type (phone, tablet or computer) and your country. We do this without cookies and without storing your IP address; visitors can't be identified or followed from day to day. We also use Vercel Web Analytics, which works the same way, without cookies.",
       ),
       feature("Cookies", "This site uses no tracking or advertising cookies. Payment pages from Mollie may use cookies that are needed for the payment to work."),
     ],
