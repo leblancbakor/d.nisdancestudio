@@ -3,6 +3,13 @@
 Every change to the site, newest first. The full detail of each change is in the
 [commit history](https://github.com/leblancbakor/d.nisdancestudio/commits/main).
 
+## 2026-12-04
+
+- **Sign-ups page for Dinan at `/admin`:** password protected (`ADMIN_PASSWORD` in Vercel), works on a phone, hidden from search engines. Three tabs:
+  - **Trial classes:** upcoming bookings grouped by date, with buttons for Came, No-show and Cancelled.
+  - **Sign-ups:** plan, price, classes and sign-up time, with buttons to mark as paid, active, stopped or cancelled.
+  - **Messages:** contact messages, with a reply link.
+
 ## 2026-12-03
 
 - **Favicon and app icon:** the full stacked D.NIS DANCE STUDIO logo on brand blue, for the browser tab and the iPhone home-screen icon. `/favicon.ico` now actually serves (it 404'd from inside the route group).

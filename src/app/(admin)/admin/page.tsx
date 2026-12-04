@@ -1,0 +1,326 @@
+import Link from "next/link";
+import { Suspense } from "react";
+import { adminConfigured, isAdmin } from "@/server/admin-auth";
+import { db } from "@/server/db";
+import { LoginForm } from "./LoginForm";
+import { logout, setOrderStatus, setTrialStatus } from "./actions";
+
+type Search = Promise<{ tab?: string; past?: string }>;
+
+const TABS = [
+  { id: "trials", label: "Trial classes" },
+  { id: "signups", label: "Sign-ups" },
+  { id: "messages", label: "Messages" },
+] as const;
+type Tab = (typeof TABS)[number]["id"];
+
+const TZ = "Europe/Amsterdam";
+const when = (iso: string) =>
+  new Intl.DateTimeFormat("en-GB", { timeZone: TZ, day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit" }).format(new Date(iso));
+const day = (date: string) =>
+  new Intl.DateTimeFormat("en-GB", { timeZone: "UTC", weekday: "long", day: "numeric", month: "long" }).format(new Date(`${date}T00:00:00Z`));
+const today = () => new Intl.DateTimeFormat("en-CA", { timeZone: TZ }).format(new Date()); // YYYY-MM-DD
+const euro = (cents: number) => `€${(cents / 100).toFixed(2).replace(".", ",")}`;
+
+export default function AdminPage({ searchParams }: { searchParams: Search }) {
+  return (
+    <main className="selectable mx-auto flex min-h-svh w-full max-w-[1100px] flex-col gap-8 px-gutter py-10 md:px-gutter-lg md:py-14">
+      <Suspense fallback={<p className="t-label text-faint">Loading…</p>}>
+        <Gate searchParams={searchParams} />
+      </Suspense>
+    </main>
+  );
+}
+
+async function Gate({ searchParams }: { searchParams: Search }) {
+  if (!adminConfigured()) {
+    return <Notice title="Not set up yet" body="Add ADMIN_PASSWORD (at least 8 characters) to the environment variables in Vercel and redeploy." />;
+  }
+  if (!(await isAdmin())) {
+    return (
+      <div className="flex flex-1 flex-col items-start justify-center gap-8">
+        <h1 className="t-display text-3xl md:text-5xl">Sign-ups</h1>
+        <LoginForm />
+      </div>
+    );
+  }
+  const sb = db();
+  if (!sb) return <Notice title="No database" body="Supabase isn't connected (SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY)." />;
+
+  const { tab: rawTab, past } = await searchParams;
+  const tab: Tab = TABS.some((t) => t.id === rawTab) ? (rawTab as Tab) : "trials";
+
+  return (
+    <>
+      <header className="flex flex-wrap items-end justify-between gap-4 border-b border-hairline pb-6">
+        <h1 className="t-display text-3xl md:text-5xl">Sign-ups</h1>
+        <div className="flex items-center gap-6 text-sm">
+          <Link href="/" className="link-underline">
+            Website
+          </Link>
+          <form action={logout}>
+            <button type="submit" className="link-underline">
+              Log out
+            </button>
+          </form>
+        </div>
+      </header>
+
+      <nav aria-label="Sections" className="no-scrollbar -mx-gutter flex gap-2 overflow-x-auto px-gutter md:mx-0 md:px-0">
+        {TABS.map((t) => (
+          <Link
+            key={t.id}
+            href={`/admin?tab=${t.id}`}
+            aria-current={t.id === tab ? "page" : undefined}
+            className={`shrink-0 rounded-full border px-4 py-2 text-sm tracking-[0.08em] ${
+              t.id === tab ? "border-sky bg-sky text-ground" : "border-hairline text-white hover:border-sky"
+            }`}
+          >
+            {t.label}
+          </Link>
+        ))}
+      </nav>
+
+      {tab === "trials" ? <Trials showPast={past === "1"} /> : tab === "signups" ? <Signups /> : <Messages />}
+    </>
+  );
+}
+
+/* ---------- Trial classes: upcoming, grouped by date ---------- */
+
+type Trial = {
+  id: string;
+  created_at: string;
+  name: string;
+  email: string;
+  phone: string | null;
+  class_title: string;
+  class_date: string;
+  start_time: string;
+  status: "booked" | "attended" | "no_show" | "cancelled";
+};
+
+async function Trials({ showPast }: { showPast: boolean }) {
+  const t = today();
+  let q = db()!.from("trial_bookings").select("*").limit(300);
+  q = showPast ? q.lt("class_date", t).order("class_date", { ascending: false }) : q.gte("class_date", t).order("class_date");
+  const { data, error } = await q.order("start_time");
+  if (error) return <Notice title="Couldn't load" body={error.message} />;
+  const rows = (data ?? []) as Trial[];
+
+  const byDate = new Map<string, Trial[]>();
+  for (const r of rows) byDate.set(r.class_date, [...(byDate.get(r.class_date) ?? []), r]);
+
+  return (
+    <section className="flex flex-col gap-10">
+      <div className="flex flex-wrap items-center justify-between gap-4">
+        <p className="text-sm text-muted">
+          {showPast ? "Past trial classes" : "Upcoming trial classes"}: {rows.filter((r) => r.status !== "cancelled").length}
+        </p>
+        <Link href={showPast ? "/admin?tab=trials" : "/admin?tab=trials&past=1"} className="link-underline text-sm">
+          {showPast ? "Show upcoming" : "Show past"}
+        </Link>
+      </div>
+      {!rows.length ? <Empty text={showPast ? "No past trial classes." : "No upcoming trial classes yet."} /> : null}
+      {[...byDate].map(([date, list]) => (
+        <div key={date} className="flex flex-col gap-3">
+          <h2 className="t-display text-lg text-sky md:text-xl">{day(date)}</h2>
+          <ul className="flex flex-col">
+            {list.map((r) => (
+              <li key={r.id} className={`flex flex-col gap-3 border-t border-hairline py-4 md:flex-row md:items-center md:justify-between ${r.status === "cancelled" ? "opacity-50" : ""}`}>
+                <div className="flex flex-col gap-1">
+                  <p className="text-base text-white">
+                    {r.name} <span className="text-faint">· {r.start_time} {r.class_title}</span>
+                  </p>
+                  <p className="text-sm normal-case text-muted">
+                    <a href={`mailto:${r.email}`} className="hover:text-sky">{r.email}</a>
+                    {r.phone ? (
+                      <>
+                        {" · "}
+                        <a href={`https://wa.me/${r.phone.replace(/[^\d]/g, "").replace(/^0/, "31")}`} className="hover:text-sky">
+                          {r.phone}
+                        </a>
+                      </>
+                    ) : null}
+                  </p>
+                  <p className="text-xs text-faint">Booked {when(r.created_at)}</p>
+                </div>
+                <StatusButtons
+                  action={setTrialStatus}
+                  id={r.id}
+                  current={r.status}
+                  options={[
+                    ["booked", "Booked"],
+                    ["attended", "Came"],
+                    ["no_show", "No-show"],
+                    ["cancelled", "Cancelled"],
+                  ]}
+                />
+              </li>
+            ))}
+          </ul>
+        </div>
+      ))}
+    </section>
+  );
+}
+
+/* ---------- Sign-ups (orders) ---------- */
+
+type Order = {
+  id: string;
+  created_at: string;
+  name: string;
+  email: string;
+  plan_title: string;
+  kind: "monthly" | "pass" | "single";
+  amount_cents: number;
+  classes: string[] | null;
+  status: string;
+  mollie_payment_id: string | null;
+};
+
+const ORDER_LABEL: Record<string, string> = {
+  open: "Not paid yet",
+  paid: "Paid",
+  active: "Active (monthly)",
+  failed: "Payment failed",
+  canceled: "Cancelled",
+  expired: "Payment expired",
+  ended: "Ended",
+};
+
+async function Signups() {
+  const { data, error } = await db()!.from("orders").select("*").order("created_at", { ascending: false }).limit(300);
+  if (error) return <Notice title="Couldn't load" body={error.message} />;
+  const rows = (data ?? []) as Order[];
+  const unpaid = rows.filter((r) => r.status === "open").length;
+
+  return (
+    <section className="flex flex-col gap-6">
+      <p className="text-sm text-muted">
+        {rows.length} sign-ups{unpaid ? ` · ${unpaid} not paid yet` : ""}
+      </p>
+      {!rows.length ? <Empty text="No sign-ups yet." /> : null}
+      <ul className="flex flex-col">
+        {rows.map((r) => (
+          <li key={r.id} className="flex flex-col gap-3 border-t border-hairline py-4 md:flex-row md:items-center md:justify-between">
+            <div className="flex flex-col gap-1">
+              <p className="text-base text-white">
+                {r.name} <span className="text-faint">· {r.plan_title} · {euro(r.amount_cents)}</span>
+              </p>
+              <p className="text-sm normal-case text-muted">
+                <a href={`mailto:${r.email}`} className="hover:text-sky">{r.email}</a>
+              </p>
+              {r.classes?.length ? <p className="text-sm text-muted">{r.classes.join(", ")}</p> : null}
+              <p className="text-xs text-faint">
+                Signed up {when(r.created_at)} · {r.mollie_payment_id ? "online payment" : "by email"} ·{" "}
+                <span className={r.status === "open" || r.status === "failed" || r.status === "expired" ? "text-sky" : ""}>
+                  {ORDER_LABEL[r.status] ?? r.status}
+                </span>
+              </p>
+            </div>
+            <StatusButtons
+              action={setOrderStatus}
+              id={r.id}
+              current={r.status}
+              options={
+                r.kind === "monthly"
+                  ? [
+                      ["open", "Not paid"],
+                      ["active", "Paid / active"],
+                      ["ended", "Stopped"],
+                      ["canceled", "Cancelled"],
+                    ]
+                  : [
+                      ["open", "Not paid"],
+                      ["paid", "Paid"],
+                      ["canceled", "Cancelled"],
+                    ]
+              }
+            />
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}
+
+/* ---------- Contact messages ---------- */
+
+type Message = { id: string; created_at: string; name: string; email: string; subject: string | null; message: string };
+
+async function Messages() {
+  const { data, error } = await db()!.from("contact_messages").select("*").order("created_at", { ascending: false }).limit(200);
+  if (error) return <Notice title="Couldn't load" body={error.message} />;
+  const rows = (data ?? []) as Message[];
+  return (
+    <section className="flex flex-col gap-6">
+      {!rows.length ? <Empty text="No messages yet." /> : null}
+      <ul className="flex flex-col">
+        {rows.map((r) => (
+          <li key={r.id} className="flex flex-col gap-2 border-t border-hairline py-5">
+            <p className="text-base text-white">
+              {r.name} <span className="text-faint">· {when(r.created_at)}</span>
+            </p>
+            {r.subject ? <p className="text-sm text-sky">{r.subject}</p> : null}
+            <p className="whitespace-pre-wrap text-[15px] normal-case leading-[1.6] text-muted">{r.message}</p>
+            <a
+              href={`mailto:${r.email}?subject=${encodeURIComponent(`Re: ${r.subject || "your message"}`)}`}
+              className="link-underline self-start text-sm normal-case"
+            >
+              Reply to {r.email}
+            </a>
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}
+
+/* ---------- Bits ---------- */
+
+function StatusButtons({
+  action,
+  id,
+  current,
+  options,
+}: {
+  action: (fd: FormData) => Promise<void>;
+  id: string;
+  current: string;
+  options: [string, string][];
+}) {
+  return (
+    <form action={action} className="flex flex-wrap gap-2">
+      <input type="hidden" name="id" value={id} />
+      {options.map(([value, label]) => (
+        <button
+          key={value}
+          type="submit"
+          name="status"
+          value={value}
+          aria-pressed={current === value}
+          className={`rounded-full border px-3 py-1.5 text-xs tracking-[0.08em] transition-colors ${
+            current === value ? "border-sky bg-sky text-ground" : "border-hairline text-white/80 hover:border-sky hover:text-white"
+          }`}
+        >
+          {label}
+        </button>
+      ))}
+    </form>
+  );
+}
+
+function Notice({ title, body }: { title: string; body: string }) {
+  return (
+    <div className="flex flex-col gap-3 py-10">
+      <h1 className="t-display text-2xl md:text-4xl">{title}</h1>
+      <p className="text-base normal-case text-muted">{body}</p>
+    </div>
+  );
+}
+
+function Empty({ text }: { text: string }) {
+  return <p className="border-t border-hairline py-8 text-sm text-faint">{text}</p>;
+}
