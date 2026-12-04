@@ -10,6 +10,7 @@ import {
   SCHEDULE_QUERY,
   SETTINGS_QUERY,
 } from "@/sanity/queries";
+import { studioToday } from "./today";
 
 // Raw shapes as the queries return them.
 type RawSettings = {
@@ -77,8 +78,8 @@ export type Closure = { note: string; from: string; to: string; dates: string[] 
  * dates in a row with the same note become one "from – to" line.
  */
 export async function getClosures(): Promise<Closure[]> {
-  const raw = (await getRawSettings())?.booking?.closures ?? [];
-  const today = new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Amsterdam" }).format(new Date());
+  const [settings, today] = await Promise.all([getRawSettings(), studioToday()]);
+  const raw = settings?.booking?.closures ?? [];
   const items = raw
     .filter((c): c is { date: string; note?: string } => !!c?.date && c.date >= today)
     .map((c) => ({ date: c.date, note: (c.note ?? "").trim() }))
@@ -100,10 +101,10 @@ export async function getClosures(): Promise<Closure[]> {
 }
 
 /** The announcement, if switched on and today (Amsterdam) is within its dates. */
-function activeAnnouncement(a: NonNullable<RawSettings>["announcement"]): SiteSettings["announcement"] {
+async function activeAnnouncement(a: NonNullable<RawSettings>["announcement"]): Promise<SiteSettings["announcement"]> {
   const text = a?.text?.trim();
   if (!a?.enabled || !text) return null;
-  const today = new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Amsterdam" }).format(new Date());
+  const today = await studioToday();
   if (a.from && today < a.from) return null;
   if (a.until && today > a.until) return null;
   return { text, link: a.link?.href ? a.link : null };
@@ -138,7 +139,7 @@ export async function getSiteSettings(): Promise<SiteSettings> {
       legal: list(s?.nav?.legal),
     },
     overlayCta: s?.overlayCta ?? null,
-    announcement: activeAnnouncement(s?.announcement),
+    announcement: await activeAnnouncement(s?.announcement),
     hero: {
       still: toMedia(s?.hero?.still) ?? DEFAULT_HERO,
       stillMobile: toMedia(s?.hero?.stillMobile, 1400),
