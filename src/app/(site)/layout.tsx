@@ -5,7 +5,7 @@ import { BackToTop } from "@/components/layout/BackToTop";
 import { Motion } from "@/components/motion/Motion";
 import { getSiteSettings } from "@/lib/content";
 import { fontVariables } from "@/lib/fonts";
-import { jsonLd, studioJsonLd } from "@/lib/seo";
+import { jsonLd, studioJsonLd, websiteJsonLd } from "@/lib/seo";
 import { siteUrl } from "@/lib/site";
 import "./globals.css";
 
@@ -29,7 +29,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   return (
     <html lang="en" className={fontVariables}>
       <body className="min-h-svh bg-ground">
-        <script type="application/ld+json" dangerouslySetInnerHTML={jsonLd(studioJsonLd(settings))} />
+        <script type="application/ld+json" dangerouslySetInnerHTML={jsonLd([studioJsonLd(settings), websiteJsonLd(settings)])} />
         <SiteHeader settings={settings} />
         <Motion />
         <div data-menu-inert className="flex min-h-svh flex-col">

@@ -60,6 +60,23 @@ const postalAddress = (s: SiteSettings) =>
       }
     : undefined;
 
+/** Other names people search for; Google uses them to match brand searches. */
+const ALT_NAMES = ["DDS", "DDS Leeuwarden", "D.NIS", "DNIS Dance Studio", "dnisdancestudio", "D.NIS Dance Studio Leeuwarden"];
+
+/** The site itself: tells Google which name to show above the result ("site name"). */
+export function websiteJsonLd(s: SiteSettings) {
+  return {
+    "@context": "https://schema.org",
+    "@type": "WebSite",
+    "@id": `${siteUrl}/#website`,
+    name: s.name,
+    alternateName: ALT_NAMES,
+    url: `${siteUrl}/`,
+    publisher: { "@id": `${siteUrl}/#studio` },
+    inLanguage: "en",
+  };
+}
+
 /** The studio as a local business, for Google's knowledge panel and Maps. */
 export function studioJsonLd(s: SiteSettings) {
   return {
@@ -67,6 +84,7 @@ export function studioJsonLd(s: SiteSettings) {
     "@type": ["LocalBusiness", "EducationalOrganization"],
     "@id": `${siteUrl}/#studio`,
     name: s.name,
+    alternateName: ALT_NAMES,
     url: siteUrl,
     description: s.seoDescription || s.slogan || undefined,
     logo: s.logoUrl || undefined,
