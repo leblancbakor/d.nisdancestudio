@@ -136,7 +136,7 @@ export async function bookTrial(
       from: { name: input.name, email: input.email },
       confirmation: {
         subject: `Your free trial: ${cls.title}, ${occ.label}`,
-        text: `Hi ${input.name},\n\nThanks for signing up for a free trial class:\n\n${cls.title}\n${occ.label}, ${occ.start} – ${occ.end}\n\nWe'll confirm by email or WhatsApp. See you there!\n${siteUrl}`,
+        text: `Hi ${input.name},\n\nThanks for signing up for a free trial class:\n\n${cls.title}\n${occ.label}, ${occ.start} – ${occ.end}\n\nSee you there!\n${siteUrl}`,
       },
     });
     if (done) return { ...done, values };

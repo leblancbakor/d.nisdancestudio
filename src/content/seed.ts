@@ -330,9 +330,9 @@ export const seedDocuments: Doc[] = [
     signupScript: "first time? your first class is free",
     trialForm: {
       heading: "Trial class",
-      body: "Your first class is free. One class to see if it fits; we confirm by email and WhatsApp.",
+      body: "Your first class is free. One class to see if it fits.",
       submit: "Book my free trial",
-      success: "You're booked. Check your email for the details; we'll also confirm on WhatsApp.",
+      success: "You're booked. See you in class!",
     },
     regularForm: {
       heading: "Regular classes",

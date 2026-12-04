@@ -31,6 +31,7 @@ type RawSettings = {
     trialWeeksAhead?: number;
     cutoffHours?: number;
     closedDates?: (string | null)[] | null;
+    closures?: ({ date?: string; note?: string } | null)[] | null;
     notificationEmail?: string;
   } | null;
   hero?: {
@@ -67,6 +68,35 @@ export async function getBookingSettings() {
     },
     notificationEmail: b?.notificationEmail || process.env.STUDIO_EMAIL || "",
   };
+}
+
+export type Closure = { note: string; from: string; to: string; dates: string[] };
+
+/**
+ * Upcoming no-class dates (Site settings → Booking), merged into periods:
+ * dates in a row with the same note become one "from – to" line.
+ */
+export async function getClosures(): Promise<Closure[]> {
+  const raw = (await getRawSettings())?.booking?.closures ?? [];
+  const today = new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Amsterdam" }).format(new Date());
+  const items = raw
+    .filter((c): c is { date: string; note?: string } => !!c?.date && c.date >= today)
+    .map((c) => ({ date: c.date, note: (c.note ?? "").trim() }))
+    .sort((a, b) => a.date.localeCompare(b.date));
+
+  const out: Closure[] = [];
+  for (const c of items) {
+    const last = out.at(-1);
+    // Same note and at most two weeks after the previous date: same period.
+    const gapDays = last ? (Date.parse(c.date) - Date.parse(last.to)) / 86_400_000 : Infinity;
+    if (last && last.note === c.note && gapDays <= 14) {
+      last.to = c.date;
+      last.dates.push(c.date);
+    } else {
+      out.push({ note: c.note, from: c.date, to: c.date, dates: [c.date] });
+    }
+  }
+  return out;
 }
 
 /** The announcement, if switched on and today (Amsterdam) is within its dates. */

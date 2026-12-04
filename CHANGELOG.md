@@ -5,6 +5,8 @@ Every change to the site, newest first. The full detail of each change is in the
 
 ## 2026-12-04
 
+- **No-class days on the agenda:** the dates under Site settings → Booking → No class on these dates now show on the Agenda page in a "No classes" box. Dates in a row with the same note are merged into one period, e.g. "Christmas break: Fri 18 December to Fri 1 January". Past dates drop off by themselves.
+- **No more WhatsApp confirmation promise:** removed "we'll confirm by WhatsApp" from the trial confirmation email and from the starter text. The live text is in Sanity: Classes page → Trial form.
 - **Newsletter tick box:** now says "DDS newsletter" instead of "D.NIS newsletter".
 - **Phone number required, newsletter opt-in:** the free trial and sign-up forms now both require email and phone (WhatsApp). Both have an unticked "Keep me posted" box for the newsletter.
   - **In `/admin`:** sign-ups show the phone number, people who ticked the box get a Newsletter tag, and a new **Newsletter** tab lists everyone who opted in (one row per email) with a "Copy all emails" button.

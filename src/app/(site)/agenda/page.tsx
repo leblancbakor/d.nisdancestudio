@@ -6,7 +6,7 @@ import { AgendaList } from "@/components/agenda/AgendaList";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { eventTypeLabel } from "@/content/event-types";
 import { getAgenda } from "@/lib/agenda";
-import { getAgendaPage, getHomePage, getSiteSettings } from "@/lib/content";
+import { getAgendaPage, getClosures, getHomePage, getSiteSettings } from "@/lib/content";
 import { shortDate } from "@/lib/format";
 import { siteUrl } from "@/lib/site";
 import { eventsJsonLd, jsonLd, pageMetadata } from "@/lib/seo";
@@ -15,8 +15,12 @@ export async function generateMetadata(): Promise<Metadata> {
   return pageMetadata((await getAgendaPage()).seo, "/agenda");
 }
 
+const closedDay = (d: string) =>
+  new Intl.DateTimeFormat("en-GB", { timeZone: "UTC", weekday: "short", day: "numeric", month: "long" }).format(new Date(`${d}T00:00:00Z`));
+
 export default async function AgendaPage() {
   const [page, agenda, home, settings] = await Promise.all([getAgendaPage(), getAgenda(), getHomePage(), getSiteSettings()]);
+  const closures = await getClosures();
   const past = agenda.past.filter((e) => e.image).slice(0, 4);
 
   const links = (
@@ -44,6 +48,24 @@ export default async function AgendaPage() {
             Classes
           </Link>
         </p>
+      ) : null}
+
+      {closures.length ? (
+        <section aria-labelledby="closed-title" className="px-gutter pb-8 md:px-gutter-lg md:pb-10">
+          <div className="flex flex-col gap-2 border border-sky/60 px-5 py-4 md:flex-row md:items-baseline md:gap-8 md:px-7 md:py-5">
+            <h2 id="closed-title" className="shrink-0 text-xs tracking-[0.12em] text-sky md:text-[13px]">
+              No classes
+            </h2>
+            <ul className="flex flex-col gap-1.5 text-[15px] leading-[1.5]">
+              {closures.map((c) => (
+                <li key={c.from}>
+                  {c.note ? <span className="font-semibold">{c.note}: </span> : null}
+                  {c.from === c.to ? closedDay(c.from) : `${closedDay(c.from)} to ${closedDay(c.to)}`}
+                </li>
+              ))}
+            </ul>
+          </div>
+        </section>
       ) : null}
 
       <AgendaList
