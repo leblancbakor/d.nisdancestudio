@@ -1,8 +1,39 @@
 import "server-only";
 import { cacheLife, cacheTag } from "next/cache";
+import { db } from "@/server/db";
 import { getBookingSettings, getClasses } from "./content";
 import { upcomingOccurrences, type BookingRules, type Occurrence } from "./schedule";
 import { weekdayName } from "./format";
+import { studioDate } from "./time";
+
+/** Cache tag for trial counts; the booking action expires it after each booking. */
+export const TRIAL_COUNTS_TAG = "trial-counts";
+
+/** Booked (not cancelled) trials per "slug|date", from today on. Empty without a database. */
+export async function countTrials(now: Date): Promise<Record<string, number>> {
+  const sb = db();
+  if (!sb) return {};
+  const { data, error } = await sb
+    .from("trial_bookings")
+    .select("class_slug, class_date")
+    .gte("class_date", studioDate(now))
+    .neq("status", "cancelled")
+    .limit(5000);
+  if (error) {
+    console.error("[trial] count failed:", error);
+    return {};
+  }
+  const out: Record<string, number> = {};
+  for (const r of data ?? []) out[`${r.class_slug}|${r.class_date}`] = (out[`${r.class_slug}|${r.class_date}`] ?? 0) + 1;
+  return out;
+}
+
+async function countTrialsCached(now: Date) {
+  "use cache";
+  cacheTag(TRIAL_COUNTS_TAG);
+  cacheLife({ stale: 60, revalidate: 300, expire: 3600 });
+  return countTrials(now);
+}
 
 export type TrialClassOption = {
   slug: string;
@@ -12,8 +43,12 @@ export type TrialClassOption = {
   dates: Occurrence[];
 };
 
-async function buildOptions(now: Date): Promise<{ classes: TrialClassOption[]; rules: BookingRules }> {
-  const [classes, { rules }] = await Promise.all([getClasses(), getBookingSettings()]);
+async function buildOptions(
+  now: Date,
+  counts: Record<string, number>,
+): Promise<{ classes: TrialClassOption[]; rules: BookingRules }> {
+  const [classes, { rules, trialSpots }] = await Promise.all([getClasses(), getBookingSettings()]);
+  const full = (slug: string, date: string) => trialSpots !== null && (counts[`${slug}|${date}`] ?? 0) >= trialSpots;
   return {
     rules,
     classes: classes
@@ -24,7 +59,8 @@ async function buildOptions(now: Date): Promise<{ classes: TrialClassOption[]; r
           slug: c.slug,
           title: c.title,
           label: `${c.title} · ${weekdayName(first.weekday, true)} ${first.start}`,
-          dates: upcomingOccurrences(c.slots, rules, now),
+          // Full dates are left out, so they can't be picked.
+          dates: upcomingOccurrences(c.slots, rules, now).filter((d) => !full(c.slug, d.date)),
         };
       }),
   };
@@ -38,10 +74,12 @@ export async function getTrialOptions() {
   "use cache";
   cacheTag("sanity", "danceClass", "scheduleSlot", "siteSettings");
   cacheLife({ stale: 300, revalidate: 900, expire: 3600 });
-  return buildOptions(new Date());
+  const now = new Date();
+  return buildOptions(now, await countTrialsCached(now));
 }
 
 /** Live check used when a booking comes in. */
 export async function getTrialOptionsNow() {
-  return buildOptions(new Date());
+  const now = new Date();
+  return buildOptions(now, await countTrials(now));
 }

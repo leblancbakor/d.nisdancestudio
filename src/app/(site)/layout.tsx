@@ -2,6 +2,8 @@ import type { Metadata, Viewport } from "next";
 import { SiteFooter } from "@/components/layout/SiteFooter";
 import { SiteHeader } from "@/components/layout/SiteHeader";
 import { BackToTop } from "@/components/layout/BackToTop";
+import { PageViews } from "@/components/layout/PageViews";
+import { Analytics } from "@vercel/analytics/next";
 import { Motion } from "@/components/motion/Motion";
 import { getSiteSettings } from "@/lib/content";
 import { fontVariables } from "@/lib/fonts";
@@ -38,6 +40,8 @@ export default async function RootLayout({ children }: { children: React.ReactNo
           </main>
           <SiteFooter settings={settings} />
           <BackToTop />
+          <PageViews />
+          <Analytics />
         </div>
       </body>
     </html>

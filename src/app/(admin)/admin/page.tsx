@@ -6,13 +6,19 @@ import { CopyEmails } from "./CopyEmails";
 import { LoginForm } from "./LoginForm";
 import { logout, setArchived, setOrderStatus, setTrialStatus } from "./actions";
 
-type Search = Promise<{ tab?: string; past?: string; archived?: string }>;
+type Search = Promise<{
+  tab?: string;
+  past?: string;
+  archived?: string;
+  range?: string;
+}>;
 
 const TABS = [
   { id: "trials", label: "Trial classes" },
   { id: "signups", label: "Sign-ups" },
   { id: "messages", label: "Messages" },
   { id: "newsletter", label: "Newsletter" },
+  { id: "stats", label: "Visitors" },
 ] as const;
 type Tab = (typeof TABS)[number]["id"];
 
@@ -74,7 +80,7 @@ async function Gate({ searchParams }: { searchParams: Search }) {
       />
     );
 
-  const { tab: rawTab, past, archived } = await searchParams;
+  const { tab: rawTab, past, archived, range } = await searchParams;
   const tab: Tab = TABS.some((t) => t.id === rawTab)
     ? (rawTab as Tab)
     : "trials";
@@ -121,6 +127,8 @@ async function Gate({ searchParams }: { searchParams: Search }) {
         <Signups archived={archived === "1"} />
       ) : tab === "newsletter" ? (
         <Newsletter />
+      ) : tab === "stats" ? (
+        <Stats days={range === "30" ? 30 : range === "90" ? 90 : 7} />
       ) : (
         <Messages archived={archived === "1"} />
       )}
@@ -579,6 +587,235 @@ async function Newsletter() {
         ))}
       </ul>
     </section>
+  );
+}
+
+/* ---------- Visitors (own cookieless stats, see /api/track) ---------- */
+
+/** Request time. This page is dynamic (behind the login), so reading the clock is fine. */
+const clock = () => Date.now();
+
+type View = {
+  created_at: string;
+  path: string;
+  referrer: string | null;
+  device: string | null;
+  country: string | null;
+  visitor: string | null;
+};
+
+const SOURCES: [RegExp, string][] = [
+  [/(^|\.)google\./, "Google"],
+  [/instagram\.com$/, "Instagram"],
+  [/tiktok\.com$/, "TikTok"],
+  [/(facebook\.com|fb\.me)$/, "Facebook"],
+  [/(youtube\.com|youtu\.be)$/, "YouTube"],
+  [/bing\.com$/, "Bing"],
+  [/duckduckgo\.com$/, "DuckDuckGo"],
+  [/linktr\.ee$/, "Linktree"],
+];
+const sourceName = (host: string | null) =>
+  host
+    ? (SOURCES.find(([re]) => re.test(host))?.[1] ?? host)
+    : "Direct / unknown";
+const countryName = (code: string | null) => {
+  if (!code) return "Unknown";
+  try {
+    return new Intl.DisplayNames(["en"], { type: "region" }).of(code) ?? code;
+  } catch {
+    return code;
+  }
+};
+
+function tally(rows: View[], key: (r: View) => string) {
+  const m = new Map<string, { views: number; visitors: Set<string> }>();
+  for (const r of rows) {
+    const k = key(r);
+    const e = m.get(k) ?? { views: 0, visitors: new Set<string>() };
+    e.views++;
+    e.visitors.add(`${r.visitor}|${r.created_at.slice(0, 10)}`);
+    m.set(k, e);
+  }
+  return [...m]
+    .map(([label, e]) => ({ label, views: e.views, visitors: e.visitors.size }))
+    .sort((a, b) => b.visitors - a.visitors || b.views - a.views);
+}
+
+async function Stats({ days }: { days: number }) {
+  const now = clock();
+  const since = new Date(now - days * 86_400_000).toISOString();
+  const { data, error } = await db()!
+    .from("page_views")
+    .select("created_at, path, referrer, device, country, visitor")
+    .gte("created_at", since)
+    .order("created_at", { ascending: true })
+    .limit(50_000);
+  if (error) {
+    if (error.code === "42P01" || /page_views/.test(error.message)) {
+      return (
+        <Notice
+          title="One step left"
+          body="Run supabase/migrations/0004_page_views.sql once in Supabase to start counting visitors."
+        />
+      );
+    }
+    return <Notice title="Couldn't load" body={error.message} />;
+  }
+  const rows = (data ?? []) as View[];
+  const dayKey = (iso: string) =>
+    new Intl.DateTimeFormat("en-CA", { timeZone: TZ }).format(new Date(iso));
+  const visitors = new Set(
+    rows.map((r) => `${r.visitor}|${dayKey(r.created_at)}`),
+  ).size;
+
+  // One bar per day, oldest first.
+  const perDay = new Map<string, { views: number; visitors: Set<string> }>();
+  for (let i = days - 1; i >= 0; i--)
+    perDay.set(dayKey(new Date(now - i * 86_400_000).toISOString()), {
+      views: 0,
+      visitors: new Set(),
+    });
+  for (const r of rows) {
+    const d = perDay.get(dayKey(r.created_at));
+    if (d) {
+      d.views++;
+      d.visitors.add(r.visitor ?? "");
+    }
+  }
+  const series = [...perDay].map(([date, d]) => ({
+    date,
+    views: d.views,
+    visitors: d.visitors.size,
+  }));
+  const max = Math.max(1, ...series.map((d) => d.visitors));
+
+  const pages = tally(rows, (r) => r.path).slice(0, 10);
+  const sources = tally(rows, (r) => sourceName(r.referrer)).slice(0, 8);
+  const devices = tally(rows, (r) => r.device ?? "unknown");
+  const countries = tally(rows, (r) => countryName(r.country)).slice(0, 6);
+
+  return (
+    <section className="flex flex-col gap-10">
+      <div className="flex flex-wrap items-center justify-between gap-4">
+        <div className="flex gap-2">
+          {[7, 30, 90].map((d) => (
+            <Link
+              key={d}
+              href={`/admin?tab=stats&range=${d}`}
+              aria-current={d === days ? "page" : undefined}
+              className={`rounded-full border px-3 py-1.5 text-xs tracking-[0.08em] ${d === days ? "border-sky bg-sky text-ground" : "border-hairline text-white/80 hover:border-sky"}`}
+            >
+              {d} days
+            </Link>
+          ))}
+        </div>
+        <p className="text-xs normal-case text-faint">
+          Cookieless: no IP addresses stored. Visitors are counted per day.
+        </p>
+      </div>
+
+      <div className="grid grid-cols-2 gap-4 md:grid-cols-4">
+        <Kpi label="Visitors" value={visitors} />
+        <Kpi label="Page views" value={rows.length} />
+        <Kpi
+          label="Pages per visit"
+          value={visitors ? (rows.length / visitors).toFixed(1) : "0"}
+        />
+        <Kpi label="Top source" value={sources[0]?.label ?? "None yet"} small />
+      </div>
+
+      <div className="flex flex-col gap-3">
+        <h2 className="text-xs tracking-[0.12em] text-sky">Visitors per day</h2>
+        <div
+          className="flex h-40 items-end gap-[3px] border-b border-hairline"
+          role="img"
+          aria-label={`Visitors per day over the last ${days} days`}
+        >
+          {series.map((d) => (
+            <div
+              key={d.date}
+              className="group relative flex h-full flex-1 items-end"
+            >
+              <div
+                className="w-full bg-sky/80 group-hover:bg-sky"
+                style={{
+                  height: `${(d.visitors / max) * 100}%`,
+                  minHeight: d.visitors ? 2 : 0,
+                }}
+              />
+              <span className="pointer-events-none absolute bottom-full left-1/2 z-10 mb-1 hidden -translate-x-1/2 whitespace-nowrap bg-white px-2 py-1 text-[11px] normal-case text-ground group-hover:block">
+                {day(d.date)}: {d.visitors} visitors, {d.views} views
+              </span>
+            </div>
+          ))}
+        </div>
+        <div className="flex justify-between text-[11px] text-faint">
+          <span>{day(series[0].date)}</span>
+          <span>{day(series.at(-1)!.date)}</span>
+        </div>
+      </div>
+
+      <div className="grid gap-10 md:grid-cols-2">
+        <Table title="Pages" rows={pages} />
+        <Table title="Where they came from" rows={sources} />
+        <Table title="Device" rows={devices} />
+        <Table title="Country" rows={countries} />
+      </div>
+    </section>
+  );
+}
+
+function Kpi({
+  label,
+  value,
+  small,
+}: {
+  label: string;
+  value: number | string;
+  small?: boolean;
+}) {
+  return (
+    <div className="flex flex-col gap-2 border border-hairline p-4">
+      <p className="text-[11px] tracking-[0.12em] text-sky">{label}</p>
+      <p className={`t-display ${small ? "text-lg" : "text-3xl md:text-4xl"}`}>
+        {value}
+      </p>
+    </div>
+  );
+}
+
+function Table({
+  title,
+  rows,
+}: {
+  title: string;
+  rows: { label: string; views: number; visitors: number }[];
+}) {
+  return (
+    <div className="flex flex-col gap-2">
+      <div className="flex justify-between text-xs tracking-[0.12em] text-sky">
+        <h2>{title}</h2>
+        <span>Visitors · Views</span>
+      </div>
+      {!rows.length ? (
+        <p className="border-t border-hairline py-3 text-sm text-faint">
+          No data yet.
+        </p>
+      ) : null}
+      <ul>
+        {rows.map((r) => (
+          <li
+            key={r.label}
+            className="flex justify-between gap-4 border-t border-hairline py-2.5 text-sm"
+          >
+            <span className="truncate normal-case">{r.label}</span>
+            <span className="shrink-0 text-muted">
+              {r.visitors} · {r.views}
+            </span>
+          </li>
+        ))}
+      </ul>
+    </div>
   );
 }
 

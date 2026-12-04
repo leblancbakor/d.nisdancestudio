@@ -154,6 +154,13 @@ export const siteSettings = defineType({
           validation: (r) => r.required().min(0).max(72),
         }),
         defineField({
+          name: "trialSpotsPerClass",
+          title: "Max trial bookings per class",
+          type: "number",
+          description: "How many people can book a free trial for the same class on the same day. When it's full, that date disappears from the trial form. Leave empty for no limit.",
+          validation: (r) => r.min(1).max(50).integer(),
+        }),
+        defineField({
           name: "closedDates",
           title: "No class on these dates",
           description: "Holidays, cancellations. These dates disappear from the trial form and the calendar feed.",

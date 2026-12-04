@@ -33,7 +33,8 @@ export const MenuOverlay = forwardRef<HTMLDivElement, MenuOverlayProps>(
         aria-modal="true"
         aria-label="Site menu"
         inert={!open}
-        className={`fixed inset-0 z-40 overflow-y-auto bg-brand-blue transition-[clip-path,visibility] duration-700 ease-out-expo ${
+        data-lenis-prevent
+        className={`fixed inset-0 z-40 overflow-y-auto overscroll-contain bg-brand-blue transition-[clip-path,visibility] duration-700 ease-out-expo ${
           open
             ? "visible [clip-path:inset(0_0_0_0)]"
             : "invisible [clip-path:inset(0_0_100%_0)] delay-100"
@@ -57,7 +58,7 @@ export const MenuOverlay = forwardRef<HTMLDivElement, MenuOverlayProps>(
           <div className="absolute inset-0 bg-brand-blue/70" />
         </div>
 
-        <div className="relative flex min-h-full flex-col justify-between px-gutter pb-8 pt-28 md:px-gutter-lg md:pb-12 md:pt-36">
+        <div className="relative flex min-h-full flex-col justify-between px-gutter pb-8 pt-28 md:px-gutter-lg md:pb-10 md:pt-32">
           <nav aria-label="Main">
             <ul className="flex flex-col">
               {nav.overlay.map((link, i) => {
@@ -70,7 +71,7 @@ export const MenuOverlay = forwardRef<HTMLDivElement, MenuOverlayProps>(
                       onClick={onNavigate}
                       aria-current={current ? "page" : undefined}
                       style={{ transitionDelay: open ? `${120 + i * 45}ms` : "0ms" }}
-                      className={`t-display block py-1 text-[clamp(2.5rem,min(9vw,9svh),7.5rem)] leading-[0.95] tracking-[-0.03em] transition-[translate,color] duration-700 ease-out-expo hover:text-sky md:hover:translate-x-2 ${
+                      className={`t-display block py-1 text-[clamp(2.25rem,min(9vw,6.6svh),7.5rem)] leading-[0.95] tracking-[-0.03em] transition-[translate,color] duration-700 ease-out-expo hover:text-sky md:hover:translate-x-2 ${
                         open ? "translate-y-0" : "translate-y-full"
                       } ${current ? "text-sky" : "text-white"}`}
                     >

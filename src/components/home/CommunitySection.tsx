@@ -48,7 +48,7 @@ export function CommunitySection({ data }: { data: HomePage["community"] }) {
             </Link>
           ) : null}
           {secondary ? (
-            <Link href={secondary.href} className="link-underline self-start md:text-[15px]">
+            <Link href={secondary.href} className="link-underline self-start md:self-auto md:text-[15px]">
               {secondary.label}
             </Link>
           ) : null}

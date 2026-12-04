@@ -5,6 +5,12 @@ Every change to the site, newest first. The full detail of each change is in the
 
 ## 2026-12-04
 
+- **Visitor stats:**
+  - **Vercel Web Analytics** is switched on (view it in Vercel → Analytics).
+  - **Own visitor stats in `/admin` → Visitors:** visitors per day, page views, top pages, where visitors came from (Google, Instagram, TikTok…), device and country, over 7, 30 or 90 days. Cookieless and without storing IP addresses (a daily-changing anonymous hash), so no cookie banner is needed. Needs `supabase/migrations/0004_page_views.sql`.
+- **Trial class limit:** new setting under Site settings → Booking → "Max trial bookings per class". When a class is full on a date, that date disappears from the free trial form (and a late booking for it is refused). Leave empty for no limit.
+- **Menu fits every screen:** the full-screen menu links now scale with the screen height, so all links and the bottom bar fit on laptop screens, and the menu can be scrolled if a screen is very short (scrolling inside the menu was blocked before).
+- **Fix:** "What we stand for" next to "Join the community" on the homepage now lines up with the button.
 - **Fix: deploy failed on the Agenda page.** The "No classes" box and the announcement bar read today's date while the page was being prebuilt, which this version of Next.js doesn't allow. Today's date now comes from a small cached helper (`src/lib/today.ts`, refreshed every 10 minutes). Tested with a full production build with both features switched on.
 - **No-class days on the agenda:** the dates under Site settings → Booking → No class on these dates now show on the Agenda page in a "No classes" box. Dates in a row with the same note are merged into one period, e.g. "Christmas break: Fri 18 December to Fri 1 January". Past dates drop off by themselves.
 - **No more WhatsApp confirmation promise:** removed "we'll confirm by WhatsApp" from the trial confirmation email and from the starter text. The live text is in Sanity: Classes page → Trial form.

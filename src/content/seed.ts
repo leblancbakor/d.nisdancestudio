@@ -75,6 +75,7 @@ export const seedDocuments: Doc[] = [
         link("Community", "/community"),
         link("About", "/about"),
         link("Contact", "/contact"),
+        link("Book us", "/book-us"),
       ],
       footerPages: [
         link("About us", "/about", { shortLabel: "About" }),

@@ -1,6 +1,7 @@
 "use server";
 
 import { Locale, PaymentMethod, SequenceType } from "@mollie/api-client";
+import { revalidateTag } from "next/cache";
 import { redirect } from "next/navigation";
 import { after } from "next/server";
 import { z } from "zod";
@@ -9,7 +10,7 @@ import {
   getPricePlans,
   getSiteSettings,
 } from "@/lib/content";
-import { getTrialOptionsNow } from "@/lib/booking";
+import { getTrialOptionsNow, TRIAL_COUNTS_TAG } from "@/lib/booking";
 import { siteUrl } from "@/lib/site";
 import { demoMode, has, paymentsOnline } from "../config";
 import { handoff } from "../handoff";
@@ -84,8 +85,8 @@ export async function bookTrial(
   if (!cls || !occ) {
     return {
       status: "error",
-      message: "That date isn't available any more. Pick another one.",
-      fieldErrors: { date: "No longer available." },
+      message: "That date is full or no longer available. Pick another one.",
+      fieldErrors: { date: "Full or no longer available." },
       values,
     };
   }
@@ -117,6 +118,7 @@ export async function bookTrial(
         };
       }
       if (error) console.error("[trial] insert failed:", error);
+      if (!error) revalidateTag(TRIAL_COUNTS_TAG, { expire: 0 });
     }
     const lines = [
       "Free trial class sign-up",
@@ -175,6 +177,7 @@ export async function bookTrial(
         values,
       };
     }
+    revalidateTag(TRIAL_COUNTS_TAG, { expire: 0 });
   } else {
     console.info("[trial:demo] not saved", input);
   }

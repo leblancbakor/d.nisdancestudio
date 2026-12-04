@@ -19,6 +19,7 @@
     "@sanity/image-url": "^2.1.1",
     "@sanity/vision": "^6.20.0",
     "@supabase/supabase-js": "^2.118.0",
+    "@vercel/analytics": "^2.0.1",
     "groq-js": "^2.0.0",
     "gsap": "^3.15.0",
     "ical.js": "^2.2.1",

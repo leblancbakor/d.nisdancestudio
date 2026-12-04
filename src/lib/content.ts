@@ -32,6 +32,7 @@ type RawSettings = {
     trialWeeksAhead?: number;
     cutoffHours?: number;
     closedDates?: (string | null)[] | null;
+    trialSpotsPerClass?: number | null;
     closures?: ({ date?: string; note?: string } | null)[] | null;
     notificationEmail?: string;
   } | null;
@@ -67,6 +68,8 @@ export async function getBookingSettings() {
       cutoffHours: b?.cutoffHours ?? 2,
       closedDates: (b?.closedDates ?? []).filter((d): d is string => !!d),
     },
+    /** Max trial bookings per class per day; null = no limit. */
+    trialSpots: typeof b?.trialSpotsPerClass === "number" && b.trialSpotsPerClass > 0 ? b.trialSpotsPerClass : null,
     notificationEmail: b?.notificationEmail || process.env.STUDIO_EMAIL || "",
   };
 }
