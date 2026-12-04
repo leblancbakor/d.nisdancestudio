@@ -24,7 +24,11 @@ export default async function AboutPage() {
               {page.introHeading}
             </h2>
           ) : null}
-          <div data-reveal className="flex max-w-[640px] flex-col gap-5 text-[15px] leading-[1.55] text-muted md:text-base md:leading-[1.6]">
+          {/* Two text columns on desktop; one column on phones and tablets. */}
+          <div
+            data-reveal
+            className="flex max-w-[640px] flex-col gap-5 text-[15px] leading-[1.55] text-muted md:text-base md:leading-[1.6] lg:block lg:max-w-none lg:columns-2 lg:gap-x-12 lg:[&>p]:mb-5"
+          >
             {page.introBody.map((p, i) => (
               <p key={i}><Rich text={p} /></p>
             ))}
@@ -67,7 +71,7 @@ export default async function AboutPage() {
             <h2 id="founder-title" className="t-display text-[38px] leading-[0.98] md:text-[clamp(48px,4.4vw,64px)] md:leading-[0.95] md:tracking-[-0.03em]">
               {page.founder.name}
             </h2>
-            <div className="flex max-w-[560px] flex-col gap-3 text-[15px] leading-[1.55] text-white/85 md:gap-4 md:text-base md:leading-[1.6]">
+            <div className="flex max-w-[560px] flex-col gap-3 text-[15px] leading-[1.55] text-white/85 md:gap-4 md:text-base md:leading-[1.6] lg:block lg:max-w-none lg:columns-2 lg:gap-x-10 lg:[&>p]:mb-4">
               {page.founder.bio.map((p, i) => (
                 <p key={i}><Rich text={p} /></p>
               ))}
