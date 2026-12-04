@@ -25,6 +25,7 @@ export const structure: StructureResolver = (S) =>
               singleton(S, "agendaPage", "Agenda"),
               singleton(S, "communityPage", "Community"),
               singleton(S, "contactPage", "Contact"),
+              singleton(S, "bookUsPage", "Book us"),
               S.divider(),
               singleton(S, "privacyPage", "Privacy"),
               singleton(S, "termsPage", "Terms"),

@@ -415,6 +415,49 @@ export const seedDocuments: Doc[] = [
     mapWatermark: "058",
   },
   {
+    _id: "bookUsPage",
+    _type: "bookUsPage",
+    header: {
+      title: "Book DDS",
+      script: "on stage, in the studio, at your event",
+      intro:
+        "Festivals, showcases, school and company workshops, choreography for your music video. Dinan Seerden and the D.NIS crew bring energy, skill and a show people remember.\n\nWorkshops happen at our studio in Leeuwarden or wherever you need us, across Friesland and the rest of the Netherlands.",
+    },
+    servicesHeading: "What we do",
+    servicesScript: "you name it, we move it",
+    services: [
+      { ...feature("Performances & showcases", "A live show for your festival, event, opening or party. From a short opening act to a full showcase with the crew."), highlight: true },
+      feature("Workshops", "K-pop, urban or foundations workshops for any level. At our studio in Leeuwarden or at your location, from one hour to a full day."),
+      feature("Schools & youth", "Dance workshops for schools, youth centres and holiday programmes. Active, fun and open to complete beginners."),
+      feature("Company events & team building", "Get your team moving. A workshop that ends in a short routine everyone can do, as a team outing or part of your event."),
+      feature("Choreography", "Original choreography for music videos, shows, weddings or your own crew. Including rehearsals if you want them."),
+      feature("Judging & guest classes", "A judge for your battle or competition, or a guest class at your studio or dance school."),
+    ],
+    stepsHeading: "How it works",
+    steps: [
+      feature("Send your request", "Fill in the form or message us. Tell us what, when and where. A rough idea is fine."),
+      feature("Get a proposal", "Within two working days you get our ideas, the options and a quote that fits your plans."),
+      feature("We bring the show", "We confirm the details, plan the music and timing with you, and show up ready."),
+    ],
+    formHeading: "Request a booking",
+    formBody: "The more you tell us, the better we can plan. Not sure yet? Send what you have and we'll figure it out together.",
+    submitLabel: "Send request",
+    successText: "Thanks! We'll get back to you within two working days with ideas and a quote.",
+    faqHeading: "Good to know",
+    faq: [
+      feature("Where do you perform?", "Anywhere in Friesland and the north of the Netherlands. Further away is possible too; travel costs are part of the quote."),
+      feature("How far ahead should I book?", "Preferably 4 weeks or more. Something sooner? Ask anyway and we'll see what's possible."),
+      feature("What does it cost?", "Every booking is different, so we make a quote based on what you need: length, number of dancers, location and preparation."),
+      feature("What do you need from us?", "For a performance: a stage or open floor and a sound system. For a workshop: enough space to move. We bring the music."),
+      feature("Can you adapt to our audience?", "Yes. From kids and complete beginners to experienced dancers, we shape the show or workshop around who's there."),
+    ],
+    closing: {
+      _type: "closing",
+      heading: "Let's make\nit move.",
+      primary: link("Request a booking", "#request", { accent: true }),
+    },
+  },
+  {
     _id: "privacyPage",
     _type: "privacyPage",
     header: {

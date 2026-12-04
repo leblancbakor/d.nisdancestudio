@@ -59,7 +59,10 @@ export const PAGE_QUERY = defineQuery(`*[_id == $id][0]{
     "person": person->${person}
   },
   "founderPerson": select(defined(founder._ref) => founder->${person}, defined(founder.person) => founder.person->${person}),
-  groupChat { ..., "qrUrl": qr.asset->url }
+  groupChat { ..., "qrUrl": qr.asset->url },
+  "pressKitUrl": pressKit.asset->url,
+  "services": services[]{ ..., image${image} },
+  "steps": steps[]{ ..., image${image} }
 }`);
 
 export const HOME_QUERY = defineQuery(`*[_id == "homePage"][0]{

@@ -52,6 +52,11 @@ const SEO: Record<string, { seoTitle?: string; seoDescription: string }> = {
     seoDescription:
       "Questions about dance classes in Leeuwarden, Friesland? Get in touch with D.NIS Dance Studio by message, email or WhatsApp. We'll get back to you soon.",
   },
+  bookUsPage: {
+    seoTitle: "Book Us: Dance Shows & Workshops",
+    seoDescription:
+      "Book D.NIS Dance Studio (DDS) from Leeuwarden, Friesland for festivals, showcases, school and company workshops, choreography and judging.",
+  },
   privacyPage: {
     seoTitle: "Privacy Policy",
     seoDescription: "How D.NIS Dance Studio handles your personal data when you book a class, buy a membership or contact us.",

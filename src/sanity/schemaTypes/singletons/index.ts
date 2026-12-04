@@ -372,6 +372,35 @@ export const contactPage = page("contactPage", "Contact", [
   defineField({ name: "mapWatermark", type: "string", initialValue: "058" }),
 ]);
 
+export const bookUsPage = page("bookUsPage", "Book us", [
+  defineField({ name: "servicesHeading", type: "string", initialValue: "What we do" }),
+  defineField({ name: "servicesScript", type: "string" }),
+  defineField({
+    name: "services",
+    title: "What you can book us for",
+    type: "array",
+    of: [defineArrayMember({ type: "feature" })],
+    description: "Each one also becomes an option in the form's \"What for?\" list.",
+  }),
+  defineField({ name: "stepsHeading", type: "string", initialValue: "How it works" }),
+  defineField({ name: "steps", type: "array", of: [defineArrayMember({ type: "feature" })] }),
+  defineField({ name: "formHeading", type: "string", initialValue: "Request a booking" }),
+  defineField({ name: "formBody", title: "Text above the form", type: "text", rows: 2 }),
+  defineField({ name: "submitLabel", title: "Button", type: "string", initialValue: "Send request" }),
+  defineField({ name: "successText", title: "Message after sending", type: "text", rows: 2 }),
+  defineField({
+    name: "bookingEmail",
+    type: "string",
+    description: "Shown on the page for bookers, and where requests go. Leave empty to use Site settings.",
+    validation: (r) => r.email(),
+  }),
+  defineField({ name: "bookingPhone", title: "Booking phone / WhatsApp number", type: "string" }),
+  defineField({ name: "pressKit", title: "Press kit (PDF)", type: "file", options: { accept: "application/pdf" }, description: "Optional: bio, photos, logo, past work. Shown as a download." }),
+  defineField({ name: "faqHeading", type: "string", initialValue: "Good to know" }),
+  defineField({ name: "faq", title: "Good to know", type: "array", of: [defineArrayMember({ type: "feature" })] }),
+  defineField({ name: "closing", type: "closing" }),
+]);
+
 const legal = (name: string, title: string) =>
   page(name, title, [
     defineField({ name: "updated", title: "Last updated", type: "date" }),
@@ -389,6 +418,7 @@ export const singletonTypes = [
   agendaPage,
   communityPage,
   contactPage,
+  bookUsPage,
   privacyPage,
   termsPage,
 ];

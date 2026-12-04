@@ -186,6 +186,7 @@ export type PageId =
   | "agendaPage"
   | "communityPage"
   | "contactPage"
+  | "bookUsPage"
   | "privacyPage"
   | "termsPage";
 
@@ -439,6 +440,29 @@ export async function getCommunityPage() {
     opportunitiesHeading: (p.opportunitiesHeading as string) ?? "",
     opportunitiesScript: (p.opportunitiesScript as string) ?? "",
     opportunities: features(p.opportunities as RawFeature[]),
+    closing: closing(p.closing),
+  };
+}
+
+export async function getBookUsPage() {
+  const p = await page("bookUsPage");
+  return {
+    seo: seo(p, header(p.header, "Book us").title),
+    header: header(p.header, "Book us"),
+    servicesHeading: (p.servicesHeading as string) ?? "",
+    servicesScript: (p.servicesScript as string) ?? "",
+    services: features(p.services as RawFeature[]),
+    stepsHeading: (p.stepsHeading as string) ?? "",
+    steps: features(p.steps as RawFeature[]),
+    formHeading: (p.formHeading as string) || "Request a booking",
+    formBody: (p.formBody as string) ?? "",
+    submitLabel: (p.submitLabel as string) || "Send request",
+    successText: (p.successText as string) || "Thanks! We'll get back to you within two working days with ideas and a quote.",
+    bookingEmail: (p.bookingEmail as string) ?? "",
+    bookingPhone: (p.bookingPhone as string) ?? "",
+    pressKitUrl: (p.pressKitUrl as string) ?? null,
+    faqHeading: (p.faqHeading as string) ?? "",
+    faq: features(p.faq as RawFeature[]),
     closing: closing(p.closing),
   };
 }

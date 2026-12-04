@@ -5,6 +5,13 @@ Every change to the site, newest first. The full detail of each change is in the
 
 ## 2026-12-04
 
+- **New page: Book us (`/book-us`).** For festivals, organisers, schools and companies. Everything on it is editable in Sanity (Pages → Book us).
+  - **What we do:** performances and showcases, workshops (at the studio or on location), schools and youth, company events and team building, choreography, judging and guest classes.
+  - **How it works:** three steps, from request to show.
+  - **Request form:** what for, when, where (our studio or their location), group size, budget and a message. Requests go to the booking email (or the studio inbox) and are saved in Supabase, showing under Messages in `/admin`.
+  - **Contact block:** booking email, WhatsApp, socials and the studio address, plus an optional press kit PDF download.
+  - **Good to know:** FAQ on travel, lead time, costs, what we need, and audiences.
+  - **For Google:** in the sitemap, with SEO text from `npm run seo:fill`, and each service described to Google as a service offered by the studio.
 - **No page scrollbar:** the browser's scrollbar is hidden on every page; scrolling works as before.
 - **Favicon for Google:** the site icon is now 192×192 instead of 512×512. Google only shows favicons whose size is a multiple of 48 px.
 - **Brand searches:** Google is told the site's name and its other names (DDS, DDS Leeuwarden, D.NIS, DNIS Dance Studio, dnisdancestudio), so searches for those match the site and the result shows "D.NIS Dance Studio" as its name.

@@ -21,13 +21,16 @@ export async function handoff({
   body,
   from,
   confirmation,
+  to: override,
 }: {
+  /** Send here instead of the studio inbox (e.g. a separate booking address). */
+  to?: string;
   subject: string;
   body: string;
   from: { name: string; email: string };
   confirmation?: { subject: string; text: string };
 }): Promise<FormState | null> {
-  const to = await studioInbox();
+  const to = override || (await studioInbox());
   if (!to) return null;
 
   if (has.email) {
