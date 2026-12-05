@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Ticker } from "@/components/home/Ticker";
 import { RegularForm } from "@/components/forms/RegularForm";
 import { TrialForm } from "@/components/forms/TrialForm";
+import { SignupSwitcher } from "@/components/forms/SignupSwitcher";
 import { TrialLink } from "@/components/forms/TrialLink";
 import { CmsImage } from "@/components/ui/CmsImage";
 import { HoverVideo } from "@/components/ui/HoverVideo";
@@ -82,15 +83,18 @@ export default async function ClassesPage() {
           </h2>
           {page.signupScript ? <p data-script className="t-script self-start text-[26px] md:self-auto md:pb-2 md:text-[34px]">{page.signupScript}</p> : null}
         </div>
-        <div className="grid gap-14 md:grid-cols-2 md:gap-16">
-          <TrialForm classes={trial.classes} copy={page.trialForm} />
-          <RegularForm
-            paymentsOnline={paymentsOnline}
-            plans={plans.map(({ sku, title, price, unitShort, kind, classesPerWeek }) => ({ sku, title, price, unitShort, kind, classesPerWeek }))}
-            classes={trial.classes.map(({ slug, label }) => ({ slug, label }))}
-            copy={page.regularForm}
-          />
-        </div>
+        <SignupSwitcher
+          minPrice={`€${Math.min(...plans.map((p) => p.price))}`}
+          trial={<TrialForm classes={trial.classes} copy={page.trialForm} />}
+          regular={
+            <RegularForm
+              paymentsOnline={paymentsOnline}
+              plans={plans.map(({ sku, title, price, unitShort, kind, classesPerWeek }) => ({ sku, title, price, unitShort, kind, classesPerWeek }))}
+              classes={trial.classes.map(({ slug, label }) => ({ slug, label }))}
+              copy={page.regularForm}
+            />
+          }
+        />
       </section>
     </>
   );
