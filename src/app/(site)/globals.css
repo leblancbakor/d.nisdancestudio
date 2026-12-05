@@ -292,3 +292,32 @@
     scroll-behavior: auto !important;
   }
 }
+
+/* CONCEPTS: hero bottom blend (pick with ?hero=a|b|c|d) */
+.hero-blend { display: none; }
+html[data-hero-blend] .hero-blend { display: block; }
+/* A: long fade into the page background */
+html[data-hero-blend="a"] .hero-blend {
+  height: 50%;
+  background: linear-gradient(180deg, rgba(10,10,10,0) 0%, rgba(10,10,10,0.55) 45%, rgba(10,10,10,0.9) 78%, #0a0a0a 100%);
+}
+/* B: fade + soft blur, like the footage goes out of focus */
+html[data-hero-blend="b"] .hero-blend {
+  height: 45%;
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  mask-image: linear-gradient(180deg, transparent 0%, #000 70%);
+  -webkit-mask-image: linear-gradient(180deg, transparent 0%, #000 70%);
+  background: linear-gradient(180deg, rgba(10,10,10,0) 0%, rgba(10,10,10,0.7) 60%, #0a0a0a 100%);
+}
+/* C: brand-blue haze, then black */
+html[data-hero-blend="c"] .hero-blend {
+  height: 55%;
+  background: linear-gradient(180deg, rgba(20,95,142,0) 0%, rgba(20,95,142,0.38) 45%, rgba(10,10,10,0.92) 82%, #0a0a0a 100%);
+}
+/* D: slanted edge, the footage is cut on a diagonal */
+html[data-hero-blend="d"] [data-hero-sticky] > section { clip-path: polygon(0 0, 100% 0, 100% 86%, 0 100%); }
+html[data-hero-blend="d"] .hero-blend {
+  height: 35%;
+  background: linear-gradient(180deg, rgba(10,10,10,0) 0%, rgba(10,10,10,0.6) 100%);
+}
