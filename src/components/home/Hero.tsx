@@ -61,6 +61,10 @@ export function Hero({ hero, logoLines, lineSpacing, home }: Props) {
             className="absolute inset-0 bg-[linear-gradient(180deg,rgba(0,0,0,0.45)_0%,rgba(0,0,0,0.25)_45%,rgba(0,0,0,0.8)_100%)] md:bg-[linear-gradient(180deg,rgba(0,0,0,0.5)_0%,rgba(0,0,0,0.3)_50%,rgba(0,0,0,0.7)_100%)]"
           />
 
+          {/* Bottom edge: the footage fades and goes out of focus into the page,
+              so there's no hard line where the hero ends. */}
+          <div aria-hidden="true" className="hero-blend pointer-events-none absolute inset-x-0 bottom-0" />
+
           {/* Mobile wordmark (desktop: visually hidden, still the page h1). */}
           <h1 className="t-loud absolute inset-x-gutter top-[calc(104px+var(--announce-h,0px))] text-[clamp(60px,21.5vw,84px)] leading-none md:sr-only" style={lineSpacing ? { lineHeight: lineSpacing } : undefined}>
             {logoLines.map((l) => (

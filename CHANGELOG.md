@@ -5,6 +5,7 @@ Every change to the site, newest first. The full detail of each change is in the
 
 ## 2026-12-05
 
+- **Hero blends into the page:** the bottom of the homepage video/photo now fades into the page background and goes softly out of focus (concept B), so there's no hard line where the hero ends. The blur is lighter on phones.
 - **One sign-up area on the Classes page:** instead of two forms side by side, visitors pick one of two choice cards, **Trial class · Free** or **Regular classes · From €12**, and see only that form. The card text comes from the form text in Sanity (Classes page → Trial form / Regular form). On desktop, the class times are listed next to the form. Links still land on the right form: "Free trial" links open the trial form, and plan buttons on the Prices page open the regular form with that plan selected.
 
 ## 2026-12-04
