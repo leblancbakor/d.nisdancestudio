@@ -28,12 +28,15 @@ export function RegularForm({
   classes,
   copy,
   paymentsOnline = true,
+  hideHeading = false,
 }: {
   plans: PlanOption[];
   classes: { slug: string; label: string }[];
   copy: Copy;
   /** False until Mollie is live: sign-ups go to the studio by email and payment is arranged afterwards. */
   paymentsOnline?: boolean;
+  /** The heading is shown on the choice card above instead (kept for screen readers). */
+  hideHeading?: boolean;
 }) {
   const [state, action, pending] = useActionState(startCheckout, idle);
   const onSubmit = useNoResetSubmit(action);
@@ -67,7 +70,7 @@ export function RegularForm({
   if (state.status === "success") {
     return (
       <div className="flex flex-col gap-5 border-t border-sky pt-7" role="status">
-        <h3 className="t-display text-[22px] tracking-[-0.01em] md:text-[28px]">{copy.heading}</h3>
+        <h3 className={hideHeading ? "sr-only" : "t-display text-[22px] tracking-[-0.01em] md:text-[28px]"}>{copy.heading}</h3>
         <p className="t-display text-xl tracking-[-0.01em] text-sky md:text-2xl">You&apos;re signed up</p>
         <p className="text-[15px] leading-[1.6] text-white/85">
           {copy.success || "Thanks! We'll email you the payment details soon. See you in class."}
@@ -78,8 +81,8 @@ export function RegularForm({
 
   return (
     <form action={action} onSubmit={onSubmit} noValidate className="relative flex flex-col gap-5 border-t border-sky pt-7">
-      <h3 className="t-display text-[22px] tracking-[-0.01em] md:text-[28px]">{copy.heading}</h3>
-      {copy.body ? <p className="text-sm leading-[1.6] text-white/85"><Rich text={copy.body} /></p> : null}
+      <h3 className={hideHeading ? "sr-only" : "t-display text-[22px] tracking-[-0.01em] md:text-[28px]"}>{copy.heading}</h3>
+      {copy.body && !hideHeading ? <p className="text-sm leading-[1.6] text-white/85"><Rich text={copy.body} /></p> : null}
 
       <SelectField
         label="Plan"

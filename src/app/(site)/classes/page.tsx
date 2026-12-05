@@ -2,13 +2,15 @@ import type { Metadata } from "next";
 import { Ticker } from "@/components/home/Ticker";
 import { RegularForm } from "@/components/forms/RegularForm";
 import { TrialForm } from "@/components/forms/TrialForm";
+import { SignupSwitcher } from "@/components/forms/SignupSwitcher";
 import { TrialLink } from "@/components/forms/TrialLink";
 import { CmsImage } from "@/components/ui/CmsImage";
 import { HoverVideo } from "@/components/ui/HoverVideo";
 import { Intro, PageHeader } from "@/components/ui/PageHeader";
 import { getTrialOptions } from "@/lib/booking";
 import { getClasses, getClassesPage, getPricePlans } from "@/lib/content";
-import { timeRange, weekdayName } from "@/lib/format";
+import { formatPrice, timeRange, weekdayName } from "@/lib/format";
+import Link from "next/link";
 import { resolveImage } from "@/lib/images";
 import { Rich } from "@/components/ui/Rich";
 import { pageMetadata } from "@/lib/seo";
@@ -82,15 +84,48 @@ export default async function ClassesPage() {
           </h2>
           {page.signupScript ? <p data-script className="t-script self-start text-[26px] md:self-auto md:pb-2 md:text-[34px]">{page.signupScript}</p> : null}
         </div>
-        <div className="grid gap-14 md:grid-cols-2 md:gap-16">
-          <TrialForm classes={trial.classes} copy={page.trialForm} />
-          <RegularForm
-            paymentsOnline={paymentsOnline}
-            plans={plans.map(({ sku, title, price, unitShort, kind, classesPerWeek }) => ({ sku, title, price, unitShort, kind, classesPerWeek }))}
-            classes={trial.classes.map(({ slug, label }) => ({ slug, label }))}
-            copy={page.regularForm}
-          />
-        </div>
+        <SignupSwitcher
+          options={[
+            { id: "trial", title: page.trialForm.heading || "Free trial class", sub: page.trialForm.body ?? "", tag: "Free" },
+            {
+              id: "regular",
+              title: page.regularForm.heading || "Regular classes",
+              sub: page.regularForm.body ?? "",
+              tag: plans.length ? `From ${formatPrice(Math.min(...plans.map((p) => p.price)))}` : "",
+            },
+          ]}
+          trial={<TrialForm hideHeading classes={trial.classes} copy={page.trialForm} />}
+          regular={
+            <RegularForm
+              hideHeading
+              paymentsOnline={paymentsOnline}
+              plans={plans.map(({ sku, title, price, unitShort, kind, classesPerWeek }) => ({ sku, title, price, unitShort, kind, classesPerWeek }))}
+              classes={trial.classes.map(({ slug, label }) => ({ slug, label }))}
+              copy={page.regularForm}
+            />
+          }
+          aside={
+            <div className="flex flex-col gap-4 border-t border-white/60 pt-7">
+              <h3 className="text-xs tracking-[0.12em] text-white md:text-[13px]">Class times</h3>
+              <ul className="flex flex-col">
+                {classes.flatMap((c) =>
+                  c.slots.map((s) => (
+                    <li key={`${c._id}-${s.weekday}-${s.start}`} className="flex flex-col gap-0.5 border-b border-white/25 py-3 text-[15px]">
+                      <span className="text-white">{c.title}</span>
+                      <span className="text-white/75">
+                        {weekdayName(s.weekday)} · {timeRange(s.start, s.end)}
+                        {c.levelLabel ? ` · ${c.levelLabel}` : ""}
+                      </span>
+                    </li>
+                  )),
+                )}
+              </ul>
+              <Link href="/prices" className="link-underline self-start text-sm">
+                All prices
+              </Link>
+            </div>
+          }
+        />
       </section>
     </>
   );

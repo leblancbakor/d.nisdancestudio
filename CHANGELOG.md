@@ -3,6 +3,10 @@
 Every change to the site, newest first. The full detail of each change is in the
 [commit history](https://github.com/leblancbakor/d.nisdancestudio/commits/main).
 
+## 2026-12-05
+
+- **One sign-up area on the Classes page:** instead of two forms side by side, visitors pick one of two choice cards, **Trial class · Free** or **Regular classes · From €12**, and see only that form. The card text comes from the form text in Sanity (Classes page → Trial form / Regular form). On desktop, the class times are listed next to the form. Links still land on the right form: "Free trial" links open the trial form, and plan buttons on the Prices page open the regular form with that plan selected.
+
 ## 2026-12-04
 
 - **Link labels in the visitor stats:** links with `?utm_source=` (or `?ref=`) count under that source in `/admin` → Visitors. This works even from apps that don't say where a visitor came from. Known labels are grouped: `instagram`/`ig`, `tiktok`/`tt`, `whatsapp`/`wa`, `qr`/`flyer`, `gbp`/`maps` (Google Business), `newsletter`/`email`.

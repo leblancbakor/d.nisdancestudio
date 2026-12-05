@@ -13,7 +13,7 @@ type Copy = { heading?: string; body?: string; submit?: string; success?: string
 
 export const TRIAL_SELECT_EVENT = "trial:select";
 
-export function TrialForm({ classes, copy }: { classes: TrialClassOption[]; copy: Copy }) {
+export function TrialForm({ classes, copy, hideHeading = false }: { classes: TrialClassOption[]; copy: Copy; hideHeading?: boolean }) {
   const [state, action, pending] = useActionState(bookTrial, idle);
   const onSubmit = useNoResetSubmit(action);
   const [classSlug, setClassSlug] = useState(state.values?.classSlug || classes[0]?.slug || "");
@@ -47,7 +47,7 @@ export function TrialForm({ classes, copy }: { classes: TrialClassOption[]; copy
     const occ = dates.find((d) => d.date === dateValue);
     return (
       <div id="free-trial" className="flex scroll-mt-28 flex-col gap-5 border-t border-sky pt-7" role="status">
-        <h3 className="t-display text-[22px] tracking-[-0.01em] md:text-[28px]">{copy.heading}</h3>
+        <h3 className={hideHeading ? "sr-only" : "t-display text-[22px] tracking-[-0.01em] md:text-[28px]"}>{copy.heading}</h3>
         <p className="t-display text-xl tracking-[-0.01em] text-sky md:text-2xl">
           {current?.title}
           {occ ? ` · ${occ.label} · ${occ.start}` : ""}
@@ -64,10 +64,10 @@ export function TrialForm({ classes, copy }: { classes: TrialClassOption[]; copy
       onSubmit={onSubmit}
       noValidate
       className="relative flex scroll-mt-28 flex-col gap-5 border-t border-sky pt-7"
-      aria-describedby="trial-intro"
+      aria-describedby={copy.body && !hideHeading ? "trial-intro" : undefined}
     >
-      <h3 className="t-display text-[22px] tracking-[-0.01em] md:text-[28px]">{copy.heading}</h3>
-      {copy.body ? (
+      <h3 className={hideHeading ? "sr-only" : "t-display text-[22px] tracking-[-0.01em] md:text-[28px]"}>{copy.heading}</h3>
+      {copy.body && !hideHeading ? (
         <p id="trial-intro" className="text-sm leading-[1.6] text-white/85">
           <Rich text={copy.body} />
         </p>
