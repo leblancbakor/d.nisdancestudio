@@ -3,6 +3,10 @@
 Every change to the site, newest first. The full detail of each change is in the
 [commit history](https://github.com/leblancbakor/d.nisdancestudio/commits/main).
 
+## 2026-12-07
+
+- **Menu:** the social links at the bottom of the full-screen menu now show Spotify instead of YouTube. The link comes from Site settings → Social → Spotify, and it stays hidden until that field is filled in.
+
 ## 2026-12-05
 
 - **Hero edge: long fade instead of blur.** The bottom half of the hero now fades straight into the page background (concept A), with no blur. It's lighter on phones.

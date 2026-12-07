@@ -22,7 +22,7 @@ export const MenuOverlay = forwardRef<HTMLDivElement, MenuOverlayProps>(
     const socials = [
       social.instagram && { label: "Instagram", href: social.instagram },
       social.tiktok && { label: "TikTok", href: social.tiktok },
-      social.youtube && { label: "YouTube", href: social.youtube },
+      social.spotify && { label: "Spotify", href: social.spotify },
     ].filter(Boolean) as { label: string; href: string }[];
 
     return (
