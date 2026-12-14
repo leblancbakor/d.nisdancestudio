@@ -55,6 +55,7 @@ export function SiteFooter({ settings }: { settings: SiteSettings }) {
               <FooterLink item={item} />
             </li>
           ))}
+          {settings.kvk ? <li className="text-faint">KvK {settings.kvk}</li> : null}
         </ul>
       </div>
 
@@ -110,6 +111,7 @@ export function SiteFooter({ settings }: { settings: SiteSettings }) {
                 </span>
               ))}
             </li>
+            {settings.kvk ? <li className="text-faint">KvK {settings.kvk}</li> : null}
           </ul>
         </div>
       </div>

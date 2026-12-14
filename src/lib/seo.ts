@@ -94,6 +94,7 @@ export function studioJsonLd(s: SiteSettings) {
     email: s.social.email || undefined,
     sameAs: sameAs(s),
     priceRange: "€€",
+    identifier: s.kvk ? { "@type": "PropertyValue", propertyID: "KvK", value: s.kvk } : undefined,
     areaServed: [
       { "@type": "City", name: s.address.city || "Leeuwarden" },
       { "@type": "State", name: "Friesland" },

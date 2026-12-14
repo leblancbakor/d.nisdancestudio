@@ -84,6 +84,14 @@ export const siteSettings = defineType({
         defineField({ name: "mapsUrl", title: "Google Maps link", type: "url" }),
       ],
     }),
+    defineField({
+      name: "kvk",
+      title: "KvK number",
+      type: "string",
+      group: "contact",
+      description: "Chamber of Commerce number, shown in the footer.",
+      validation: (r) => r.regex(/^\d{8}$/, { name: "8 digits" }),
+    }),
     defineField({ name: "scheduleSummary", type: "string", group: "contact", description: 'Footer line, e.g. "Every Friday 18:00 – 21:00"' }),
     defineField({
       name: "social",

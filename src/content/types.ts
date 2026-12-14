@@ -41,6 +41,8 @@ export type SiteSettings = {
   tagline: string;
   slogan: string;
   address: { street: string; postcode: string; city: string; mapsUrl?: string };
+  /** Chamber of Commerce (KvK) number, shown in the footer. */
+  kvk: string | null;
   /** Short schedule line for the footer, e.g. "Every Friday 18:00 – 21:00". */
   scheduleSummary: string;
   social: SocialLinks;

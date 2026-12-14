@@ -24,6 +24,7 @@ type RawSettings = {
   logoUrl?: string | null;
   ogImageUrl?: string | null;
   address?: Partial<SiteSettings["address"]> & { mapsUrl?: string };
+  kvk?: string | null;
   social?: SiteSettings["social"] & { whatsappNumber?: string };
   nav?: Partial<Record<keyof SiteSettings["nav"], NavLink[] | null>>;
   overlayCta?: NavLink | null;
@@ -131,6 +132,7 @@ export async function getSiteSettings(): Promise<SiteSettings> {
       city: s?.address?.city ?? "",
       mapsUrl: s?.address?.mapsUrl,
     },
+    kvk: s?.kvk?.trim() || null,
     scheduleSummary: s?.scheduleSummary ?? "",
     social: s?.social ?? {},
     nav: {

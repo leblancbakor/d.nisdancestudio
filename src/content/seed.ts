@@ -57,6 +57,7 @@ export const seedDocuments: Doc[] = [
       city: "Leeuwarden",
       mapsUrl: "https://www.google.com/maps/search/?api=1&query=Ruiterskwartier+41+8911+BP+Leeuwarden",
     },
+    kvk: "99845539",
     scheduleSummary: "Every Friday 18:00 – 21:00",
     social: {
       instagram: "https://www.instagram.com/d.nisdancestudio/",

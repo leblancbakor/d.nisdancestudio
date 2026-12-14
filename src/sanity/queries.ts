@@ -6,7 +6,7 @@ const linkFields = `{ label, shortLabel, href, accent }`;
 export const SETTINGS_QUERY = defineQuery(`*[_id == "siteSettings"][0]{
   name, logoLines, logoLineSpacing, tagline, slogan, scheduleSummary, seoDescription,
   "logoUrl": logo.asset->url,
-  address, social,
+  address, kvk, social,
   nav {
     homeDesktop[]${linkFields}, homeMobile[]${linkFields}, innerMobile[]${linkFields},
     overlay[]${linkFields}, footerPages[]${linkFields}, legal[]${linkFields}
