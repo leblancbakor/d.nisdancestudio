@@ -13,6 +13,7 @@ import { formatPrice, timeRange, weekdayName } from "@/lib/format";
 import Link from "next/link";
 import { resolveImage } from "@/lib/images";
 import { Rich } from "@/components/ui/Rich";
+import { SpotifyEmbed } from "@/components/ui/SpotifyEmbed";
 import { pageMetadata } from "@/lib/seo";
 import { paymentsOnline } from "@/server/config";
 
@@ -56,6 +57,7 @@ export default async function ClassesPage() {
                 {c.title}
               </h2>
               {c.description ? <p className="max-w-[560px] text-[15px] leading-[1.55] text-muted md:text-base md:leading-[1.6]"><Rich text={c.description} /></p> : null}
+              <SpotifyEmbed url={c.playlist} title={`${c.title} class playlist on Spotify`} compact className="max-w-[560px]" />
               <div className="flex flex-col gap-4 md:flex-row md:items-center md:gap-10 md:pt-2">
                 {page.trialCta ? (
                   <TrialLink slug={c.slug} className="btn-primary w-full md:w-auto">

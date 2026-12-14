@@ -52,6 +52,13 @@ export const danceClass = defineType({
       description:
         "Optional. A short silent clip (5–10 seconds, under 8 MB) that plays instead of the photo when someone hovers over the class. On phones it plays when the class scrolls into view.",
     }),
+    defineField({
+      name: "playlist",
+      title: "Class playlist (Spotify)",
+      type: "url",
+      description: "Optional. Share → Copy link to playlist, in Spotify. Shown under the class on the Classes page.",
+      validation: (r) => r.uri({ scheme: ["https"] }).custom((v) => !v || /open\.spotify\.com\//.test(v) || "Use an open.spotify.com link"),
+    }),
     orderField,
   ],
   orderings: [{ title: "Sort order", name: "order", by: [{ field: "order", direction: "asc" }] }],

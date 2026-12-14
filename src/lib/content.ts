@@ -172,6 +172,7 @@ export type DanceClass = {
   description?: string;
   image: SanityImage;
   previewUrl?: string | null;
+  playlist?: string | null;
   slots: Slot[];
 };
 
@@ -471,6 +472,7 @@ export async function getAboutPage() {
 
 export async function getCommunityPage() {
   const p = await page("communityPage");
+  const music = (p.music ?? {}) as { heading?: string; script?: string; body?: string; playlist?: string };
   const chat = (p.groupChat ?? {}) as { heading?: string; body?: string; cta?: NavLink | null; qrUrl?: string | null };
   return {
     seo: seo(p, header(p.header, "Community").title),
@@ -484,6 +486,12 @@ export async function getCommunityPage() {
       body: chat.body ?? "",
       cta: linkOrNull(chat.cta),
       qrUrl: chat.qrUrl ?? null,
+    },
+    music: {
+      heading: music.heading || "What we dance to",
+      script: music.script ?? "",
+      body: music.body ?? "",
+      playlist: music.playlist || null,
     },
     opportunitiesHeading: (p.opportunitiesHeading as string) ?? "",
     opportunitiesScript: (p.opportunitiesScript as string) ?? "",
