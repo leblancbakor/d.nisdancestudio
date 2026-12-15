@@ -1,4 +1,4 @@
-import Image from "next/image";
+import { FadeImage } from "@/components/ui/FadeImage";
 import { getI18n } from "@/i18n/server";
 import type { SocialLinks } from "@/content/types";
 import { isExternalImage, type ResolvedImage } from "@/lib/images";
@@ -48,7 +48,7 @@ export async function SocialSection({ heading, social, photos, tiktok = [] }: Pr
                 aria-label={p.alt ? `${p.alt} (Instagram)` : tr.alt.viewInstagram}
                 className="group absolute inset-0"
               >
-                <Image
+                <FadeImage
                   src={p.src}
                   alt={p.alt || tr.alt.social}
                   fill
@@ -76,7 +76,7 @@ export async function SocialSection({ heading, social, photos, tiktok = [] }: Pr
                   aria-label={v.title ? `${v.title} (TikTok)` : tr.alt.watchTiktok}
                   className="group absolute inset-0"
                 >
-                  <Image
+                  <FadeImage
                     src={v.thumb}
                     alt={v.title || tr.alt.tiktok}
                     fill

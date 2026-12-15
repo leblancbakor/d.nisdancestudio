@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 
 /**
  * Spotify's own player for a playlist, album or song link. It reads the
@@ -18,7 +18,7 @@ const parse = (url?: string | null) => {
 };
 
 type Controller = {
-  addListener: (event: "playback_update", cb: (e: { data: { isPaused: boolean } }) => void) => void;
+  addListener: ((event: "playback_update", cb: (e: { data: { isPaused: boolean } }) => void) => void) & ((event: "ready", cb: () => void) => void);
   pause: () => void;
   destroy: () => void;
 };
@@ -52,6 +52,8 @@ const players = new Set<Controller>();
 
 export function SpotifyEmbed({ url, title, compact = false, className = "" }: { url?: string | null; title: string; compact?: boolean; className?: string }) {
   const ref = useRef<HTMLDivElement>(null);
+  // Skeleton until Spotify's player has loaded, then a short cross-fade (concept A, Dec 2026).
+  const [ready, setReady] = useState(false);
   const item = parse(url);
   const height = compact ? 152 : 452;
   const type = item?.type;
@@ -62,6 +64,9 @@ export function SpotifyEmbed({ url, title, compact = false, className = "" }: { 
     if (!box || !type || !id) return;
     let controller: Controller | null = null;
     let cancelled = false;
+    const show = () => !cancelled && setReady(true);
+    // Never leave the skeleton up forever (slow network, blocked frames).
+    const safety = window.setTimeout(show, 10_000);
 
     // The API swaps this node for its iframe, so React never owns it.
     const slot = document.createElement("div");
@@ -77,6 +82,7 @@ export function SpotifyEmbed({ url, title, compact = false, className = "" }: { 
       frame.loading = "lazy";
       frame.allow = "autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture";
       frame.className = "block w-full border-0";
+      frame.addEventListener("load", show, { once: true });
       box.replaceChildren(frame);
     };
 
@@ -88,7 +94,10 @@ export function SpotifyEmbed({ url, title, compact = false, className = "" }: { 
             if (cancelled) return c.destroy();
             controller = c;
             players.add(c);
-            box.querySelector("iframe")?.setAttribute("title", title);
+            const frame = box.querySelector("iframe");
+            frame?.setAttribute("title", title);
+            frame?.addEventListener("load", show, { once: true });
+            c.addListener("ready", show);
             c.addListener("playback_update", (e) => {
               if (e.data.isPaused) return;
               players.forEach((other) => other !== c && other.pause());
@@ -111,6 +120,7 @@ export function SpotifyEmbed({ url, title, compact = false, className = "" }: { 
 
     return () => {
       cancelled = true;
+      window.clearTimeout(safety);
       io.disconnect();
       if (controller) {
         players.delete(controller);
@@ -121,5 +131,41 @@ export function SpotifyEmbed({ url, title, compact = false, className = "" }: { 
   }, [type, id, height, title]);
 
   if (!item) return null;
-  return <div ref={ref} style={{ height }} className={`w-full overflow-hidden rounded-xl bg-surface ${className}`} />;
+  return (
+    <div style={{ height }} className={`relative w-full overflow-hidden rounded-xl bg-surface ${className}`}>
+      <PlayerSkeleton compact={compact} hidden={ready} />
+      <div ref={ref} className={`absolute inset-0 transition-opacity duration-500 ease-out ${ready ? "opacity-100" : "opacity-0"}`} />
+    </div>
+  );
+}
+
+/** Grey stand-in shaped like Spotify's player: cover, title lines, play button (and track rows for the large one). */
+function PlayerSkeleton({ compact, hidden }: { compact: boolean; hidden: boolean }) {
+  return (
+    <div
+      aria-hidden="true"
+      className={`pointer-events-none absolute inset-0 flex flex-col gap-5 p-4 transition-opacity duration-500 ease-out ${hidden ? "opacity-0" : "opacity-100"}`}
+    >
+      <div className="flex items-center gap-4">
+        <span className="skeleton h-[120px] w-[120px] shrink-0 rounded-lg" />
+        <span className="flex flex-1 flex-col gap-3">
+          <span className="skeleton h-4 w-3/5 rounded" />
+          <span className="skeleton h-3 w-2/5 rounded" />
+          <span className="skeleton mt-5 h-1.5 w-4/5 rounded" />
+        </span>
+        <span className="skeleton h-11 w-11 shrink-0 self-end rounded-full" />
+      </div>
+      {compact
+        ? null
+        : Array.from({ length: 5 }, (_, i) => (
+            <div key={i} className="flex items-center gap-3">
+              <span className="skeleton h-10 w-10 shrink-0 rounded" />
+              <span className="flex flex-1 flex-col gap-2">
+                <span className="skeleton h-3 rounded" style={{ width: `${70 - i * 7}%` }} />
+                <span className="skeleton h-2.5 w-1/4 rounded" />
+              </span>
+            </div>
+          ))}
+    </div>
+  );
 }

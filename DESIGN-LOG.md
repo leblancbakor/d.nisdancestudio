@@ -8,6 +8,18 @@ Status: **Live** (on the site) · **Branch** (built, not merged) · **Parked** (
 
 ---
 
+## 2026-12-15 · Loading outside embeds · Live: A
+
+The Spotify players popped up out of nowhere once Spotify had loaded. Three concepts:
+**A** a grey skeleton shaped like the player that cross-fades into it, **B** an empty box the
+player fades and rises into, **C** our own playlist card with the player loading only on tap.
+Picked **A**, and used the same skeleton for the Instagram and TikTok images on the home
+page. No skeleton for the rest of the site: pages are pre-rendered and appear at once.
+
+| The three concepts (while loading) | A live: loading, then loaded |
+| --- | --- |
+| ![](docs/design/2026-12-15-loading-concepts.jpg) | ![](docs/design/2026-12-15-spotify-skeleton.jpg) |
+
 ## 2026-12-15 · Typed text no longer in capitals · Live
 
 Everything on the site is in capitals, including what people typed, so they couldn't check
