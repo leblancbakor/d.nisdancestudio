@@ -51,7 +51,7 @@ export function overlayText<T>(en: T, nl: unknown): T {
   if (isObj(en)) {
     if (!isObj(nl)) return en;
     const out: Obj = { ...en };
-    for (const k of Object.keys(en)) if (!KEEP.has(k)) out[k] = overlayText(en[k], nl[k]);
+    for (const k of Object.keys(en)) if (!KEEP.has(k) && !(k.startsWith("_") && k !== "_key")) out[k] = overlayText(en[k], nl[k]);
     return out as T;
   }
   return en;

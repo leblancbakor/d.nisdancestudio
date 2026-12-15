@@ -48,7 +48,8 @@ export function toDutch(value: unknown, missing: Set<string>, table: Record<stri
         out[k] = v;
         continue;
       }
-      if (KEEP.has(k)) continue;
+      // Internal fields (_id, _rev, _originalId, …) and fixed values are never text to translate.
+      if (KEEP.has(k) || k.startsWith("_")) continue;
       const d = toDutch(v, missing, table);
       if (d !== undefined) out[k] = d;
     }
