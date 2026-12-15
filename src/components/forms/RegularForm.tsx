@@ -111,19 +111,31 @@ export function RegularForm({
           <p id={`${groupId}-hint`} className={`-mt-1 mb-1 text-xs tracking-[0.06em] ${e.classes ? "text-[#ffb4a8]" : "text-white/60"}`}>
             {e.classes ?? tr.regular.pick(count)}
           </p>
-          {classes.map((c) => (
-            <label key={c.slug} className="flex min-h-11 cursor-pointer items-center gap-3 text-[15px] tracking-[0.04em]">
-              <input
-                type="checkbox"
-                name="classes"
-                value={c.slug}
-                checked={picked.includes(c.slug)}
-                onChange={() => toggle(c.slug)}
-                className="h-[18px] w-[18px] accent-sky"
-              />
-              {c.label}
-            </label>
-          ))}
+          {classes.map((c) => {
+            const on = picked.includes(c.slug);
+            return (
+              <label
+                key={c.slug}
+                className={`flex min-h-[52px] cursor-pointer items-center gap-3 border px-4 text-[15px] tracking-[0.04em] transition-[background-color,border-color,transform] duration-200 ease-out active:scale-[0.99] has-[:focus-visible]:outline has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-sky ${
+                  on ? "border-sky bg-sky/15" : "border-white/25 hover:border-white/60"
+                }`}
+              >
+                <input type="checkbox" name="classes" value={c.slug} checked={on} onChange={() => toggle(c.slug)} className="sr-only" />
+                {/* Our own tick box, so the tick can pop in. */}
+                <span
+                  aria-hidden="true"
+                  className={`grid h-[18px] w-[18px] shrink-0 place-items-center border transition-colors duration-200 ${on ? "border-sky bg-sky" : "border-white/60"}`}
+                >
+                  {on ? (
+                    <svg width="11" height="8" viewBox="0 0 11 8" className="anim-pop">
+                      <path d="M1 4l3 3 6-6" stroke="#0a0a0a" strokeWidth="1.8" fill="none" />
+                    </svg>
+                  ) : null}
+                </span>
+                {c.label}
+              </label>
+            );
+          })}
         </fieldset>
       ) : (
         <p className="text-sm tracking-[0.04em] text-white/85">

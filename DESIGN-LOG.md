@@ -8,6 +8,16 @@ Status: **Live** (on the site) · **Branch** (built, not merged) · **Parked** (
 
 ---
 
+## 2026-12-15 · Small form animations · Live
+
+- **Dropdowns** open and close with a short fade and slide (150 ms); the tick on the chosen option pops in.
+- **Picking classes** (regular sign-up): the plain checkboxes became tappable rows with our own tick box; the row lights up in blue and the tick pops in. The choice cards (trial / regular) press in slightly and their dot pops in; the chosen form eases in.
+- **Parent or guardian block** eases in from just above when the date of birth is under 18.
+
+All are switched off for visitors with reduced motion.
+
+![Class picker](docs/design/2026-12-15-class-picker.jpg)
+
 ## 2026-12-15 · Loading outside embeds · Live: A
 
 The Spotify players popped up out of nowhere once Spotify had loaded. Three concepts:

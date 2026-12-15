@@ -35,6 +35,9 @@ type Props = {
 export function Select({ label, name, options, value, onChange, error, hint, placeholder }: Props) {
   const id = useId();
   const [open, setOpen] = useState(false);
+  // The list stays mounted for a moment after closing, so it can fade out.
+  const [present, setPresent] = useState(false);
+  const closing = useRef<number | undefined>(undefined);
   const [active, setActive] = useState(-1);
   const root = useRef<HTMLDivElement>(null);
   const button = useRef<HTMLButtonElement>(null);
@@ -53,10 +56,15 @@ export function Select({ label, name, options, value, onChange, error, hint, pla
   const show = () => {
     const i = options.findIndex((o) => o.value === value);
     setActive(enabled(i) ? i : first());
-    setOpen(true);
+    window.clearTimeout(closing.current);
+    setPresent(true);
+    // Next frame, so the list starts from its "closed" look and animates open.
+    requestAnimationFrame(() => setOpen(true));
   };
   const close = (focusButton = true) => {
     setOpen(false);
+    window.clearTimeout(closing.current);
+    closing.current = window.setTimeout(() => setPresent(false), 160);
     if (focusButton) button.current?.focus();
   };
   const pick = (i: number) => {
@@ -70,11 +78,13 @@ export function Select({ label, name, options, value, onChange, error, hint, pla
     if (!open) return;
     list.current?.focus({ preventScroll: true });
     const onDown = (e: PointerEvent) => {
-      if (!root.current?.contains(e.target as Node)) setOpen(false);
+      if (!root.current?.contains(e.target as Node)) close(false);
     };
     document.addEventListener("pointerdown", onDown);
     return () => document.removeEventListener("pointerdown", onDown);
   }, [open]);
+
+  useEffect(() => () => window.clearTimeout(closing.current), []);
 
   // Keep the active option in view.
   useEffect(() => {
@@ -148,7 +158,7 @@ export function Select({ label, name, options, value, onChange, error, hint, pla
         </svg>
       </button>
 
-      {open ? (
+      {present ? (
         <ul
           ref={list}
           id={`${id}-list`}
@@ -157,7 +167,9 @@ export function Select({ label, name, options, value, onChange, error, hint, pla
           aria-labelledby={`${id}-label`}
           aria-activedescendant={active >= 0 ? `${id}-opt-${active}` : undefined}
           onKeyDown={onListKey}
-          className="absolute inset-x-0 top-full z-30 -mt-px max-h-[320px] overflow-y-auto overscroll-contain border border-sky bg-ground shadow-[0_16px_40px_rgba(0,0,0,0.45)] focus:outline-none"
+          className={`absolute inset-x-0 top-full z-30 -mt-px max-h-[320px] origin-top overflow-y-auto overscroll-contain border border-sky bg-ground shadow-[0_16px_40px_rgba(0,0,0,0.45)] transition-[opacity,transform] duration-150 ease-out focus:outline-none ${
+            open ? "translate-y-0 scale-y-100 opacity-100" : "-translate-y-1.5 scale-y-[0.97] opacity-0"
+          }`}
         >
           {options.map((o, i) => {
             const selected = o.value === value;
@@ -171,7 +183,7 @@ export function Select({ label, name, options, value, onChange, error, hint, pla
                 aria-disabled={o.disabled || undefined}
                 onPointerMove={() => enabled(i) && setActive(i)}
                 onClick={() => pick(i)}
-                className={`flex min-h-[52px] flex-wrap items-center justify-between gap-x-4 gap-y-1 border-t border-white/[0.08] px-4 py-3 text-[15px] tracking-[0.04em] first:border-t-0 ${
+                className={`flex min-h-[52px] flex-wrap items-center justify-between gap-x-4 gap-y-1 border-t transition-colors duration-150 border-white/[0.08] px-4 py-3 text-[15px] tracking-[0.04em] first:border-t-0 ${
                   o.disabled ? "cursor-not-allowed text-white/35" : "cursor-pointer text-white"
                 } ${selected ? "bg-sky/15" : i === active ? "bg-white/[0.07]" : ""}`}
               >
@@ -192,7 +204,7 @@ export function Select({ label, name, options, value, onChange, error, hint, pla
                     </span>
                   ) : null}
                   {selected ? (
-                    <svg aria-hidden="true" width="14" height="10" viewBox="0 0 14 10">
+                    <svg aria-hidden="true" width="14" height="10" viewBox="0 0 14 10" className="anim-pop">
                       <path d="M1 5l4 4 8-8" stroke="#8DD3FF" strokeWidth="1.6" fill="none" />
                     </svg>
                   ) : null}

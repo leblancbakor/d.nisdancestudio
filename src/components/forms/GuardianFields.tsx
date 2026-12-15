@@ -41,7 +41,7 @@ export function GuardianFields({ values, errors }: Props) {
       />
 
       {minor ? (
-        <div className="flex flex-col gap-5 border-l-2 border-sky pl-4 md:pl-5">
+        <div className="anim-rise flex flex-col gap-5 border-l-2 border-sky pl-4 md:pl-5">
           <p className="text-sm leading-[1.6] text-white/85">
             {a.intro}
           </p>
