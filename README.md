@@ -1,6 +1,10 @@
-# D.NIS Dance Studio site
+# D.NIS Dance Studio
 
-Next.js 16 (App Router, Cache Components) + TypeScript + Tailwind v4, Sanity CMS, Supabase, Mollie, Resend, GSAP + Lenis.
+Website for DDS, a dance studio in Leeuwarden, Friesland. Live at [dnisdancestudio.nl](https://www.dnisdancestudio.nl).
+
+Visitors can see the classes and weekly schedule, check the agenda for events and closed dates, book a free trial class and sign up for regular classes. Content is managed in Sanity at `/studio`; bookings, sign-ups and messages are stored in Supabase and shown in a password-protected admin at `/admin`.
+
+**Stack:** Next.js 16 (App Router, Cache Components) · TypeScript · Tailwind v4 · Sanity · Supabase · Mollie · Resend · GSAP + Lenis · Vercel
 
 ```bash
 npm install

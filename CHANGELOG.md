@@ -3,6 +3,10 @@
 Every change to the site, newest first. The full detail of each change is in the
 [commit history](https://github.com/leblancbakor/d.nisdancestudio/commits/main).
 
+## 2026-12-15
+
+- **README:** intro describing the site, link to the live site and the stack.
+
 ## 2026-12-14
 
 - **Spotify players (concept, branch `spotify-embed`):** Community page gets a "What we dance to" section with Spotify's own player (Community → Music (Spotify) → Spotify link). Each class can have its own playlist (Classes → Class playlist), shown as a compact player under the class text. Empty link means nothing shows.
