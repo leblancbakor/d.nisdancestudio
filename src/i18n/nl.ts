@@ -4,6 +4,12 @@
  * Add new texts here (nl:fill lists the ones it couldn't translate).
  */
 export const NL: Record<string, string> = {
+  // Home: founder block
+  "All classes at D.NIS Dance Studio are led by our passionate coach, Dinan Seerden. With over 10 years of dance experience, multiple competition wins and performances on stages such as the Ziggo Dome alongside artists like De Bankzitters, Dinan brings both experience and passion to every class. He has extensive teaching experience across different styles and continues to develop his skills at Lucia Marthas Institute of Performing Arts.":
+    "Alle lessen bij D.NIS Dance Studio worden gegeven door onze gepassioneerde coach, Dinan Seerden. Met meer dan 10 jaar danservaring, meerdere wedstrijdoverwinningen en optredens op podia zoals de Ziggo Dome met artiesten als De Bankzitters, brengt Dinan zowel ervaring als passie mee naar elke les. Hij heeft veel ervaring met lesgeven in verschillende stijlen en blijft zich ontwikkelen aan het Lucia Marthas Institute of Performing Arts.",
+  "His goal is to create a safe and inspiring space where dancers can challenge themselves, grow and connect through dance. Ready to take on the challenge? Join us!":
+    "Zijn doel is een veilige en inspirerende plek te creëren waar dansers zichzelf kunnen uitdagen, kunnen groeien en via dans met elkaar verbonden raken. Klaar voor de uitdaging? Doe mee!",
+  "About the studio": "Over de studio",
   // Live Sanity texts (15 Dec 2026, from nl-missing.json)
   "DDS CREW": "DDS CREW",
   "EXPO Greater Amsterdam": "EXPO Greater Amsterdam",

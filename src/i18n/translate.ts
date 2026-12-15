@@ -15,12 +15,20 @@ const KEEP = new Set([
   "mapsUrl", "playlist", "kvk", "notificationEmail", "bookingEmail", "bookingPhone", "street", "postcode", "city",
   "googleEventId", "ticketUrl", "name", "logoLines", "tiktokVideos", "asset", "crop", "hotspot", "nl",
   "image", "photo", "portrait", "still", "stillMobile", "video", "videoMobile", "logo", "ogImage", "qr", "pressKit",
-  "previewVideo", "socialFallback", "danceClass", "person", "founder", "watermark", "mapWatermark", "alt",
+  "previewVideo", "socialFallback", "danceClass", "watermark", "mapWatermark", "alt",
 ]);
 
 const looksFixed = (s: string) => /^(https?:|mailto:|tel:|\/|#)/.test(s) || /^\d{4}-\d{2}-\d{2}/.test(s);
 
 type Obj = Record<string, unknown>;
+
+const loose = (s: string) => s.toLowerCase().replace(/\s+/g, " ").trim();
+const looseCache = new WeakMap<Record<string, string>, Map<string, string>>();
+function looseTable(table: Record<string, string>) {
+  let m = looseCache.get(table);
+  if (!m) looseCache.set(table, (m = new Map(Object.entries(table).map(([k, v]) => [loose(k), v]))));
+  return m;
+}
 const isObj = (v: unknown): v is Obj => !!v && typeof v === "object" && !Array.isArray(v);
 
 /** Text-only Dutch version of a value; `missing` collects English texts with no translation yet. */
@@ -28,7 +36,16 @@ export function toDutch(value: unknown, missing: Set<string>, table: Record<stri
   if (typeof value === "string") {
     const s = value.trim();
     if (!s || looksFixed(s)) return undefined;
-    const hit = table[s];
+    // Exact match first; then the same text ignoring capitals and extra spaces
+    // (the site shows everything in capitals, so the table can't always know the original casing).
+    const one = (t: string) => table[t] ?? looseTable(table).get(loose(t));
+    let hit = one(s);
+    // A text with several paragraphs: translate paragraph by paragraph (all or nothing).
+    if (hit === undefined && /\n\s*\n/.test(s)) {
+      const parts = s.split(/\n\s*\n/).map((p) => p.trim()).filter(Boolean);
+      const done = parts.map(one);
+      if (done.every((p) => p !== undefined)) hit = done.join("\n\n");
+    }
     if (hit === undefined) {
       missing.add(s);
       return undefined;
