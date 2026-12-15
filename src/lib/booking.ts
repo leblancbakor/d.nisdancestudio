@@ -47,8 +47,8 @@ async function buildOptions(
   now: Date,
   counts: Record<string, number>,
 ): Promise<{ classes: TrialClassOption[]; rules: BookingRules }> {
-  const [classes, { rules, trialSpots }] = await Promise.all([getClasses(), getBookingSettings()]);
-  const full = (slug: string, date: string) => trialSpots !== null && (counts[`${slug}|${date}`] ?? 0) >= trialSpots;
+  const [classes, { rules, trialSpots, closedNotes }] = await Promise.all([getClasses(), getBookingSettings()]);
+  const left = (slug: string, date: string) => (trialSpots === null ? null : Math.max(0, trialSpots - (counts[`${slug}|${date}`] ?? 0)));
   return {
     rules,
     classes: classes
@@ -59,8 +59,12 @@ async function buildOptions(
           slug: c.slug,
           title: c.title,
           label: `${c.title} · ${weekdayName(first.weekday, true)} ${first.start}`,
-          // Full dates are left out, so they can't be picked.
-          dates: upcomingOccurrences(c.slots, rules, now).filter((d) => !full(c.slug, d.date)),
+          // Full and closed dates stay in the list, marked, so visitors see why they can't pick them.
+          dates: upcomingOccurrences(c.slots, rules, now, { includeClosed: true, closedNotes }).map((d) => {
+            if (d.status) return d;
+            const spotsLeft = left(c.slug, d.date);
+            return spotsLeft === 0 ? { ...d, status: "full" as const, spotsLeft } : { ...d, spotsLeft };
+          }),
         };
       }),
   };

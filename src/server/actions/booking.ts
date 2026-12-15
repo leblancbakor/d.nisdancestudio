@@ -84,7 +84,7 @@ export async function bookTrial(
   // Re-check the date live: the form's list can be up to 15 minutes old.
   const { classes } = await getTrialOptionsNow();
   const cls = classes.find((c) => c.slug === input.classSlug);
-  const occ = cls?.dates.find((d) => d.date === input.date);
+  const occ = cls?.dates.find((d) => d.date === input.date && !d.status);
   if (!cls || !occ) {
     return {
       status: "error",

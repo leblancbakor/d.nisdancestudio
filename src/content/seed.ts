@@ -90,7 +90,15 @@ export const seedDocuments: Doc[] = [
     },
     overlayCta: link("Book your free trial", TRIAL, { accent: true }),
     hero: { still: img("hero-still.jpg"), darken: 45 },
-    booking: { trialWeeksAhead: 4, cutoffHours: 2, closedDates: [] },
+    booking: {
+      trialWeeksAhead: 4,
+      cutoffHours: 2,
+      trialSpotsPerClass: 8,
+      closedDates: [
+        { _key: "xmas1", date: "2026-12-25", note: "Christmas break" },
+        { _key: "xmas2", date: "2027-01-01", note: "Christmas break" },
+      ],
+    },
     seoDescription:
       "Dance classes every Friday in Leeuwarden: K-pop, Urban Experienced and Foundations, taught by Dinan Seerden. First class is free.",
   },

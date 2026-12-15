@@ -5,6 +5,7 @@ Every change to the site, newest first. The full detail of each change is in the
 
 ## 2026-12-15
 
+- **New dropdowns (concept A):** class, date, plan and "What for?" use our own styled dropdown. Dates show spots left (highlighted at 3 or fewer), and full dates and closed days (with their note, e.g. "Christmas break") stay visible but can't be picked. Spots come from Site settings → Booking → trial spots per class; without a limit no numbers show.
 - **Date of birth instead of age buttons:** trial and sign-up forms ask everyone's date of birth. Under 18 (on the day of signing up) opens the parent or guardian fields; the server checks the age again. Saved in Supabase (run `supabase/migrations/0006_dob.sql`), shown in the studio email and in the admin ("Born 20 Jun 2011 · 15"). If a newer column is missing in the database, only that column is skipped, so the rest still saves.
 - **About, founder bio:** two text columns on desktop (photo column slightly narrower); tablets and phones unchanged. Intro text stays one column.
 - **Design log:** new `DESIGN-LOG.md` with every visual change and the concepts behind it (screenshots in `docs/design/`), starting with what we still had from earlier rounds. New concepts and design changes get an entry there too.

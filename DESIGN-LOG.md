@@ -8,7 +8,7 @@ Status: **Live** (on the site) · **Branch** (built, not merged) · **Parked** (
 
 ---
 
-## 2026-12-15 · Form dropdowns · Open
+## 2026-12-15 · Form dropdowns · Live (A)
 
 The class, date and plan dropdowns are the browser's plain select boxes. Three directions:
 
@@ -16,6 +16,15 @@ The class, date and plan dropdowns are the browser's plain select boxes. Three d
 | --- | --- | --- |
 | ![](docs/design/2026-12-15-dropdown-a.jpg) | ![](docs/design/2026-12-15-dropdown-b.jpg) | ![](docs/design/2026-12-15-dropdown-c.jpg) |
 | Same layout as now, but our own styled list with extra info per option (spots left, closed days). | Classes as tiles, dates as big date blocks in a swipeable row. Fewest taps on a phone. | The chosen class collapses into a summary; dates as a list with times. Calm and clear. |
+
+B was also mocked up with spots left on every date block. Dinan chose **A**. Built for the class,
+date, plan and "What for?" fields: closed days and full dates stay in the list (greyed out,
+with the reason), dates with 3 or fewer spots get a highlighted "3 spots left", the others
+show "8 spots". Works with the keyboard and screen readers.
+
+| Live, desktop | Live, phone |
+| --- | --- |
+| ![](docs/design/2026-12-15-dropdown-a-live-desktop.jpg) | ![](docs/design/2026-12-15-dropdown-a-live-phone.jpg) |
 
 ## 2026-12-15 · Dutch version · Branch `dutch-version`
 
