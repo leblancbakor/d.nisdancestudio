@@ -3,6 +3,10 @@
 Every change to the site, newest first. The full detail of each change is in the
 [commit history](https://github.com/leblancbakor/d.nisdancestudio/commits/main).
 
+## 2026-12-15
+
+- **README:** intro describing the site, link to the live site and the stack.
+
 ## 2026-12-14
 
 - **KvK number in the footer:** new field Site settings → Contact → KvK number (8 digits), shown as "KvK 99845539" under the legal links in the footer, on desktop and mobile. It's also given to Google in the studio's business details.
