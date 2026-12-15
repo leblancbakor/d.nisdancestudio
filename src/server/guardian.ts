@@ -1,22 +1,22 @@
 import "server-only";
 import { z } from "zod";
+import type { Dict } from "@/i18n/dict";
 
 /**
  * Under-18 sign-ups need a parent or legal guardian. Shared by the trial and
  * regular sign-up actions; field names match GuardianFields.tsx, columns match
  * supabase/migrations/0005_guardians.sql.
  */
-const phone = z
-  .string()
-  .min(1, "Fill in their phone number.")
-  .regex(/^[+0-9 ()-]{8,30}$/, "Use a valid number, e.g. +31 6 12345678.");
-
-const guardianSchema = z.object({
-  guardianName: z.string().min(2, "Fill in their name.").max(80),
-  guardianEmail: z.email("That email address doesn't look right."),
-  guardianPhone: phone,
-  guardianConsent: z.literal("on", { error: "A parent or guardian has to give permission." }),
-});
+const guardianSchema = (tr: Dict) =>
+  z.object({
+    guardianName: z.string().min(2, tr.age.errGName).max(80),
+    guardianEmail: z.email(tr.form.errEmail),
+    guardianPhone: z
+      .string()
+      .min(1, tr.age.errGPhone)
+      .regex(/^[+0-9 ()-]{8,30}$/, tr.form.errPhoneFormat),
+    guardianConsent: z.literal("on", { error: tr.age.errConsent }),
+  });
 
 /** Columns added by 0005; insertCompat drops them if the migration hasn't run yet. */
 export const GUARDIAN_COLUMNS = ["is_minor", "guardian_name", "guardian_email", "guardian_phone", "guardian_consent_at"];
@@ -32,7 +32,7 @@ type Ok = {
 };
 type Err = { ok: false; errors: Record<string, string> };
 
-export function readGuardian(fd: FormData): { values: Record<string, string>; result: Ok | Err } {
+export function readGuardian(fd: FormData, tr: Dict): { values: Record<string, string>; result: Ok | Err } {
   const get = (k: string) => String(fd.get(k) ?? "").trim();
   const values = {
     age: get("age"),
@@ -43,13 +43,13 @@ export function readGuardian(fd: FormData): { values: Record<string, string>; re
   };
 
   if (values.age !== "adult" && values.age !== "minor") {
-    return { values, result: { ok: false, errors: { age: "Pick your age." } } };
+    return { values, result: { ok: false, errors: { age: tr.age.errAge } } };
   }
   if (values.age === "adult") {
     return { values, result: { ok: true, minor: false, columns: { is_minor: false }, lines: [], guardian: null } };
   }
 
-  const parsed = guardianSchema.safeParse(values);
+  const parsed = guardianSchema(tr).safeParse(values);
   if (!parsed.success) {
     const errors: Record<string, string> = {};
     for (const issue of parsed.error.issues) errors[String(issue.path[0])] ??= issue.message;

@@ -9,12 +9,14 @@ import { useNoResetSubmit } from "./useNoResetSubmit";
 import { Rich } from "@/components/ui/Rich";
 import { EmailHandoff } from "./EmailHandoff";
 import { GuardianFields } from "./GuardianFields";
+import { useT } from "@/i18n/client";
 
 type Copy = { heading?: string; body?: string; submit?: string; success?: string };
 
 export const TRIAL_SELECT_EVENT = "trial:select";
 
 export function TrialForm({ classes, copy, hideHeading = false }: { classes: TrialClassOption[]; copy: Copy; hideHeading?: boolean }) {
+  const tr = useT();
   const [state, action, pending] = useActionState(bookTrial, idle);
   const onSubmit = useNoResetSubmit(action);
   const [classSlug, setClassSlug] = useState(state.values?.classSlug || classes[0]?.slug || "");
@@ -74,10 +76,10 @@ export function TrialForm({ classes, copy, hideHeading = false }: { classes: Tri
         </p>
       ) : null}
 
-      <TextField label="Name" name="name" autoComplete="name" placeholder="Your name" required defaultValue={state.values?.name} error={e.name} />
-      <TextField label="Email" name="email" type="email" autoComplete="email" placeholder="you@email.com" required defaultValue={state.values?.email} error={e.email} />
+      <TextField label={tr.form.name} name="name" autoComplete="name" placeholder={tr.form.namePh} required defaultValue={state.values?.name} error={e.name} />
+      <TextField label={tr.form.email} name="email" type="email" autoComplete="email" placeholder="you@email.com" required defaultValue={state.values?.email} error={e.email} />
       <TextField
-        label="Phone (WhatsApp)"
+        label={tr.form.phoneWa}
         name="phone"
         type="tel"
         autoComplete="tel"
@@ -88,7 +90,7 @@ export function TrialForm({ classes, copy, hideHeading = false }: { classes: Tri
       />
       <GuardianFields values={state.values} errors={e} />
       <SelectField
-        label="Class"
+        label={tr.trial.class}
         name="classSlug"
         value={classSlug}
         onChange={(v) => {
@@ -100,7 +102,7 @@ export function TrialForm({ classes, copy, hideHeading = false }: { classes: Tri
       />
       {dates.length ? (
         <SelectField
-          label="Date"
+          label={tr.trial.date}
           name="date"
           value={dateValue}
           onChange={setDate}
@@ -108,14 +110,14 @@ export function TrialForm({ classes, copy, hideHeading = false }: { classes: Tri
           error={e.date}
         />
       ) : (
-        <p className="text-sm text-white/85">No dates open for this class right now. Message us and we&apos;ll find one.</p>
+        <p className="text-sm text-white/85">{tr.trial.noDates}</p>
       )}
 
       <NewsletterOptIn />
       <Honeypot />
       <FormMessage status={state.status} message={state.message} />
       <button type="submit" disabled={pending || !dates.length} className="btn-light mt-2 w-full disabled:opacity-60">
-        {pending ? "Booking…" : copy.submit}
+        {pending ? tr.form.booking : copy.submit}
       </button>
     </form>
   );

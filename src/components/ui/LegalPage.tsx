@@ -1,5 +1,6 @@
 import { PageHeader } from "./PageHeader";
 import { shortDate } from "@/lib/format";
+import { getI18n } from "@/i18n/server";
 import { Rich } from "@/components/ui/Rich";
 
 type Props = {
@@ -10,7 +11,8 @@ type Props = {
   sections: { key: string; title: string; body: string }[];
 };
 
-export function LegalPage({ title, script, intro, updated, sections }: Props) {
+export async function LegalPage({ title, script, intro, updated, sections }: Props) {
+  const { lang, tr } = await getI18n();
   return (
     <>
       <PageHeader title={title} script={script} />
@@ -26,7 +28,7 @@ export function LegalPage({ title, script, intro, updated, sections }: Props) {
             </div>
           </section>
         ))}
-        {updated ? <p className="text-xs tracking-[0.12em] text-white/60">Last updated {shortDate(`${updated}T12:00:00Z`)}</p> : null}
+        {updated ? <p className="text-xs tracking-[0.12em] text-white/60">{tr.legal.updated(shortDate(`${updated}T12:00:00Z`, lang))}</p> : null}
       </div>
     </>
   );

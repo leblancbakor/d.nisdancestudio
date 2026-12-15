@@ -2,12 +2,14 @@ import Image from "next/image";
 import Link from "next/link";
 import type { SiteSettings } from "@/content/types";
 import type { HomePage } from "@/lib/content";
+import { getI18n } from "@/i18n/server";
 
 type Props = { hero: SiteSettings["hero"]; logoLines: string[]; lineSpacing?: number | null; home: HomePage };
 
 // Full-bleed footage. Desktop: footage + script mark only. Mobile: stacked
 // wordmark. The CTA block straddles the hero's bottom edge (top right).
-export function Hero({ hero, logoLines, lineSpacing, home }: Props) {
+export async function Hero({ hero, logoLines, lineSpacing, home }: Props) {
+  const h1Suffix = (await getI18n()).tr.seo.h1Suffix;
   const { heroCta, heroScript } = home;
   const { still, stillMobile, video, videoMobile, darken } = hero;
 
@@ -73,7 +75,7 @@ export function Hero({ hero, logoLines, lineSpacing, home }: Props) {
                 {l}{" "}
               </span>
             ))}
-            <span className="sr-only">· Dance classes in Leeuwarden</span>
+            <span className="sr-only">{h1Suffix}</span>
           </h1>
 
           {heroScript ? (

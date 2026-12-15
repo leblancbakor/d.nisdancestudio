@@ -5,6 +5,13 @@ Every change to the site, newest first. The full detail of each change is in the
 
 ## 2026-12-15
 
+- **Dutch version (branch `dutch-version`):** the whole site in Dutch under `/nl` (`/nl/classes`, …); English stays at the plain addresses.
+  - **Switch:** "EN / NL" in the header goes to the same page in the other language and remembers the choice.
+  - **Suggestion bar:** visitors whose browser is set to Dutch get a one-time bar on English pages ("Deze site is ook in het Nederlands"). It never redirects by itself.
+  - **Content:** Sanity → **Nederlands (Dutch site)** holds a Dutch copy of Site settings and every page; classes, prices, events and people get a **Nederlands (Dutch)** box. Only text is taken from the Dutch side; photos, links and settings come from English, and empty Dutch fields show the English text. `npm run nl:fill` writes the first Dutch translation into Sanity.
+  - **Fixed texts:** form labels, errors, visitor emails, dates and prices are in Dutch on `/nl`. Studio emails stay English with "Language: Dutch".
+  - **Google:** every page has hreflang links to its other language, the sitemap lists both, and `<html lang>` is set per page.
+  - **Favicon:** moved to the app root so its address stays `/icon.png`.
 - **SEO, alt texts:** every image now has alt text. The alt filled in Sanity wins; when it's empty the site uses a descriptive default (e.g. "K-pop dance class at D.NIS Dance Studio in Leeuwarden"). Class cards, Instagram and TikTok thumbnails, opportunity and Book us tiles, the logo and the menu background no longer have empty alts.
 - **SEO, home h1:** reads "D.NIS Dance Studio · Dance classes in Leeuwarden" (was "D.NISDANCESTUDIO", the logo lines without spaces). Looks the same on screen.
 - **Under 18 sign-ups:** trial and sign-up forms ask for age. Under 18 opens fields for the parent or legal guardian (name, email, phone) and a permission box; all required. Saved in Supabase (run `supabase/migrations/0005_guardians.sql`), included in the studio email, and the guardian gets their own confirmation. Admin: new **Under 18** tab with each minor and their guardian, plus an "Under 18" tag in Trial classes and Sign-ups.

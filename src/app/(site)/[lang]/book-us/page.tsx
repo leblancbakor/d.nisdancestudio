@@ -7,6 +7,7 @@ import { Rich } from "@/components/ui/Rich";
 import { getBookUsPage, getSiteSettings } from "@/lib/content";
 import { jsonLd, pageMetadata } from "@/lib/seo";
 import { siteUrl } from "@/lib/site";
+import { getI18n } from "@/i18n/server";
 
 export async function generateMetadata(): Promise<Metadata> {
   return pageMetadata((await getBookUsPage()).seo, "/book-us");
@@ -41,17 +42,17 @@ function Row({ label, value, href }: { label: string; value: string; href?: stri
 }
 
 export default async function BookUsPage() {
-  const [page, settings] = await Promise.all([getBookUsPage(), getSiteSettings()]);
+  const [page, settings, { tr }] = await Promise.all([getBookUsPage(), getSiteSettings(), getI18n()]);
   const { social: s, address: a } = settings;
   const email = page.bookingEmail || s.email;
   const phone = page.bookingPhone || s.whatsappNumber;
 
   const contact = [
-    email ? { label: "Email", value: email, href: `mailto:${email}?subject=${encodeURIComponent("Booking D.NIS Dance Studio")}` } : null,
-    s.whatsapp ? { label: "WhatsApp", value: phone || "Open chat", href: s.whatsapp } : phone ? { label: "Phone", value: phone, href: `tel:${phone.replace(/\s/g, "")}` } : null,
+    email ? { label: tr.form.email, value: email, href: `mailto:${email}?subject=${encodeURIComponent(tr.bookUs.emailSubject)}` } : null,
+    s.whatsapp ? { label: "WhatsApp", value: phone || tr.contact.openChat, href: s.whatsapp } : phone ? { label: tr.form.phone, value: phone, href: `tel:${phone.replace(/\s/g, "")}` } : null,
     s.instagram ? { label: "Instagram", value: handle(s.instagram), href: s.instagram } : null,
     s.tiktok ? { label: "TikTok", value: handle(s.tiktok), href: s.tiktok } : null,
-    a.street ? { label: "Studio", value: `${a.street}, ${a.city}`, href: a.mapsUrl || undefined } : null,
+    a.street ? { label: tr.contact.studio, value: `${a.street}, ${a.city}`, href: a.mapsUrl || undefined } : null,
   ].filter((x): x is { label: string; value: string; href: string | undefined } => !!x);
 
   // What organisers can book, for Google (a Service per item, offered by the studio).
@@ -134,13 +135,13 @@ export default async function BookUsPage() {
         <aside aria-labelledby="direct-title" className="flex flex-col gap-8">
           <div className="flex flex-col gap-2 border-t border-sky pt-6 md:pt-7">
             <h2 id="direct-title" className="mb-1 text-xs tracking-[0.12em] text-sky">
-              Bookings and press
+              {tr.bookUs.pressHeading}
             </h2>
             <ul className="selectable">{contact.map((c) => <Row key={c.label} {...c} />)}</ul>
           </div>
           {page.pressKitUrl ? (
             <a href={`${page.pressKitUrl}?dl=`} className="btn-light w-full text-center">
-              Download press kit (PDF)
+              {tr.bookUs.pressKit}
             </a>
           ) : null}
         </aside>

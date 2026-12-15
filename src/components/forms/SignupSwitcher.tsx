@@ -1,5 +1,6 @@
 "use client";
 
+import { useT } from "@/i18n/client";
 import { useEffect, useState, type ReactNode } from "react";
 import { Rich } from "@/components/ui/Rich";
 
@@ -22,6 +23,7 @@ export function SignupSwitcher({
   regular: ReactNode;
   aside?: ReactNode;
 }) {
+  const tr = useT();
   const [choice, setChoice] = useState<Choice>("trial");
 
   useEffect(() => {
@@ -53,7 +55,7 @@ export function SignupSwitcher({
     <div className="flex flex-col gap-10 md:gap-12">
       <div
         role="radiogroup"
-        aria-label="What would you like?"
+        aria-label={tr.signup.choose}
         className="grid gap-3 md:grid-cols-2 md:gap-4"
       >
         {options.map((o) => {

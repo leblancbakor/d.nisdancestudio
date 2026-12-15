@@ -4,6 +4,8 @@ import type { SiteSettings } from "@/content/types";
 import type { AgendaEvent } from "./agenda";
 import { getSiteSettings } from "./content";
 import { siteUrl } from "./site";
+import { localizePath } from "@/i18n/config";
+import { getLang } from "@/i18n/server";
 
 const abs = (src: string) => (src.startsWith("http") ? src : `${siteUrl}${src.startsWith("/") ? "" : "/"}${src}`);
 
@@ -24,19 +26,26 @@ export async function pageMetadata(
   path: string,
   { absoluteTitle = false }: { absoluteTitle?: boolean } = {},
 ): Promise<Metadata> {
-  const s = await getSiteSettings();
+  const [s, lang] = await Promise.all([getSiteSettings(), getLang()]);
   const description = seo.description || s.seoDescription || s.slogan || undefined;
+  // Each page in both languages; Google shows the right one per searcher.
+  const en = localizePath(path, "en");
+  const nl = localizePath(path, "nl");
   const fullTitle = absoluteTitle ? seo.title : `${seo.title} | ${s.name}`;
   const image = shareImage(s);
   return {
     title: absoluteTitle ? { absolute: seo.title } : seo.title,
     description,
-    alternates: { canonical: path },
+    alternates: {
+      canonical: lang === "nl" ? nl : en,
+      languages: { en, nl, "x-default": en },
+    },
     openGraph: {
       type: "website",
       siteName: s.name,
-      locale: "en_NL",
-      url: path,
+      locale: lang === "nl" ? "nl_NL" : "en_NL",
+      alternateLocale: lang === "nl" ? ["en_NL"] : ["nl_NL"],
+      url: lang === "nl" ? nl : en,
       title: fullTitle,
       description,
       images: [image],
@@ -73,7 +82,7 @@ export function websiteJsonLd(s: SiteSettings) {
     alternateName: ALT_NAMES,
     url: `${siteUrl}/`,
     publisher: { "@id": `${siteUrl}/#studio` },
-    inLanguage: "en",
+    inLanguage: ["en", "nl"],
   };
 }
 

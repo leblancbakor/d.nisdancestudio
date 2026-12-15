@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { TextField } from "@/components/ui/Field";
+import { useT } from "@/i18n/client";
 
 type Props = { values?: Record<string, string>; errors: Record<string, string> };
 
@@ -11,17 +12,18 @@ type Props = { values?: Record<string, string>; errors: Record<string, string> }
  * consent box. Field names match src/server/guardian.ts.
  */
 export function GuardianFields({ values, errors }: Props) {
+  const a = useT().age;
   const [age, setAge] = useState(values?.age ?? "");
   const minor = age === "minor";
 
   return (
     <>
       <fieldset className="flex flex-col gap-2" aria-describedby={errors.age ? "age-error" : undefined}>
-        <legend className="mb-2 text-xs tracking-[0.12em] text-sky">Age</legend>
+        <legend className="mb-2 text-xs tracking-[0.12em] text-sky">{a.legend}</legend>
         <div className="grid grid-cols-2 gap-3">
           {[
-            { value: "adult", label: "18 or older" },
-            { value: "minor", label: "Under 18" },
+            { value: "adult", label: a.adult },
+            { value: "minor", label: a.minor },
           ].map((o) => (
             <label
               key={o.value}
@@ -44,11 +46,11 @@ export function GuardianFields({ values, errors }: Props) {
       {minor ? (
         <div className="flex flex-col gap-5 border-l-2 border-sky pl-4 md:pl-5">
           <p className="text-sm leading-[1.6] text-white/85">
-            Under 18? A parent or legal guardian signs you up. Fill in their details below; we&apos;ll contact them about anything to do with classes and payment.
+            {a.intro}
           </p>
-          <TextField label="Parent or guardian name" name="guardianName" autoComplete="off" placeholder="Their full name" required defaultValue={values?.guardianName} error={errors.guardianName} />
-          <TextField label="Parent or guardian email" name="guardianEmail" type="email" autoComplete="off" placeholder="parent@email.com" required defaultValue={values?.guardianEmail} error={errors.guardianEmail} />
-          <TextField label="Parent or guardian phone" name="guardianPhone" type="tel" autoComplete="off" placeholder="+31 6 12345678" required defaultValue={values?.guardianPhone} error={errors.guardianPhone} />
+          <TextField label={a.gName} name="guardianName" autoComplete="off" placeholder={a.gNamePh} required defaultValue={values?.guardianName} error={errors.guardianName} />
+          <TextField label={a.gEmail} name="guardianEmail" type="email" autoComplete="off" placeholder="parent@email.com" required defaultValue={values?.guardianEmail} error={errors.guardianEmail} />
+          <TextField label={a.gPhone} name="guardianPhone" type="tel" autoComplete="off" placeholder="+31 6 12345678" required defaultValue={values?.guardianPhone} error={errors.guardianPhone} />
           <label className="flex cursor-pointer items-start gap-3 text-sm leading-[1.5] tracking-[0.04em] text-white/85">
             <input
               type="checkbox"
@@ -58,7 +60,7 @@ export function GuardianFields({ values, errors }: Props) {
               className="mt-0.5 h-[18px] w-[18px] shrink-0 accent-sky"
             />
             <span>
-              I am the parent or legal guardian and I give permission for this sign-up.
+              {a.consent}
               {errors.guardianConsent ? <span className="mt-1 block text-xs text-[#ffb4a8]">{errors.guardianConsent}</span> : null}
             </span>
           </label>

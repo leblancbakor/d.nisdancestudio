@@ -1,9 +1,11 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { useT } from "@/i18n/client";
 
 // Subscribe to the studio feed (/agenda.ics): new events show up by themselves.
 export function AddToCalendar({ label, siteUrl }: { label: string; siteUrl: string }) {
+  const tr = useT();
   const [open, setOpen] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
   const feed = `${siteUrl}/agenda.ics`;
@@ -23,9 +25,9 @@ export function AddToCalendar({ label, siteUrl }: { label: string; siteUrl: stri
   }, [open]);
 
   const items = [
-    { label: "Google Calendar", href: `https://calendar.google.com/calendar/render?cid=${encodeURIComponent(webcal)}` },
+    { label: tr.agenda.google, href: `https://calendar.google.com/calendar/render?cid=${encodeURIComponent(webcal)}` },
     { label: "Apple / Outlook", href: webcal },
-    { label: "Download .ics", href: "/agenda.ics", download: true },
+    { label: tr.agenda.download, href: "/agenda.ics", download: true },
   ];
 
   return (

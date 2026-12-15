@@ -6,11 +6,14 @@ import { Rich } from "@/components/ui/Rich";
 import { requestBooking } from "@/server/actions/bookUs";
 import { idle } from "@/server/actions/types";
 import { EmailHandoff } from "./EmailHandoff";
+import { useT } from "@/i18n/client";
 import { useNoResetSubmit } from "./useNoResetSubmit";
 
 type Copy = { heading: string; body: string; submit: string; success: string };
 
 export function BookingForm({ copy, services }: { copy: Copy; services: string[] }) {
+  const tr = useT();
+  const b = tr.bookUs;
   const [state, action, pending] = useActionState(requestBooking, idle);
   const onSubmit = useNoResetSubmit(action);
   const e = state.fieldErrors ?? {};
@@ -29,7 +32,7 @@ export function BookingForm({ copy, services }: { copy: Copy; services: string[]
     );
   }
 
-  const types = [...services, "Something else"].map((t) => ({ value: t, label: t }));
+  const types = [...services, b.somethingElse].map((t) => ({ value: t, label: t }));
 
   return (
     <form id="request" action={action} onSubmit={onSubmit} noValidate className="relative flex scroll-mt-28 flex-col gap-5 border-t border-sky pt-7">
@@ -41,23 +44,23 @@ export function BookingForm({ copy, services }: { copy: Copy; services: string[]
       ) : null}
 
       <div className="grid gap-5 md:grid-cols-2">
-        <TextField label="Name" name="name" autoComplete="name" placeholder="Your name" required defaultValue={v.name} error={e.name} />
-        <TextField label="Organisation" name="organisation" autoComplete="organization" placeholder="Festival, school, company… (optional)" defaultValue={v.organisation} error={e.organisation} />
-        <TextField label="Email" name="email" type="email" autoComplete="email" placeholder="you@email.com" required defaultValue={v.email} error={e.email} />
-        <TextField label="Phone" name="phone" type="tel" autoComplete="tel" placeholder="Optional" defaultValue={v.phone} error={e.phone} />
+        <TextField label={tr.form.name} name="name" autoComplete="name" placeholder={tr.form.namePh} required defaultValue={v.name} error={e.name} />
+        <TextField label={b.organisation} name="organisation" autoComplete="organization" placeholder={b.organisationPh} defaultValue={v.organisation} error={e.organisation} />
+        <TextField label={tr.form.email} name="email" type="email" autoComplete="email" placeholder="you@email.com" required defaultValue={v.email} error={e.email} />
+        <TextField label={tr.form.phone} name="phone" type="tel" autoComplete="tel" placeholder={tr.form.optional} defaultValue={v.phone} error={e.phone} />
       </div>
 
       <div className="grid gap-5 md:grid-cols-2">
-        <SelectField label="What for?" name="type" options={[{ value: "", label: "Choose…" }, ...types]} required defaultValue={v.type} error={e.type} />
-        <TextField label="When" name="date" placeholder="A date, or e.g. “spring 2027”" defaultValue={v.date} error={e.date} />
+        <SelectField label={b.whatFor} name="type" options={[{ value: "", label: b.choose }, ...types]} required defaultValue={v.type} error={e.type} />
+        <TextField label={b.when} name="date" placeholder={b.whenPh} defaultValue={v.date} error={e.date} />
       </div>
 
       <fieldset className="flex flex-col gap-2">
-        <legend className="mb-2 text-xs tracking-[0.12em] text-sky">Where</legend>
+        <legend className="mb-2 text-xs tracking-[0.12em] text-sky">{b.where}</legend>
         <div className="grid gap-2 sm:grid-cols-2">
           {[
-            ["yours", "At your location"],
-            ["studio", "At our studio in Leeuwarden"],
+            ["yours", b.atYours],
+            ["studio", b.atStudio],
           ].map(([value, label]) => (
             <label
               key={value}
@@ -73,15 +76,15 @@ export function BookingForm({ copy, services }: { copy: Copy; services: string[]
         {e.where ? <p className="text-xs tracking-[0.06em] text-[#ffb4a8]">{e.where}</p> : null}
       </fieldset>
       {where === "yours" ? (
-        <TextField label="Location" name="location" placeholder="Venue and city" required defaultValue={v.location} error={e.location} />
+        <TextField label={b.location} name="location" placeholder={b.locationPh} required defaultValue={v.location} error={e.location} />
       ) : null}
 
-      <TextField label="Group size / audience" name="audience" placeholder="e.g. 20 dancers, 500 visitors" defaultValue={v.audience} error={e.audience} />
+      <TextField label={b.audience} name="audience" placeholder={b.audiencePh} defaultValue={v.audience} error={e.audience} />
 
       <TextArea
-        label="Tell us about it"
+        label={b.tell}
         name="message"
-        placeholder="The event, the vibe, how long, styles you'd like, anything we should know"
+        placeholder={b.tellPh}
         required
         defaultValue={v.message}
         error={e.message}
@@ -89,7 +92,7 @@ export function BookingForm({ copy, services }: { copy: Copy; services: string[]
       <Honeypot />
       <FormMessage status={state.status} message={state.message} />
       <button type="submit" disabled={pending} className="btn-primary mt-2 w-full disabled:opacity-60 md:w-auto md:self-start">
-        {pending ? "Sending…" : copy.submit}
+        {pending ? tr.form.sending : copy.submit}
       </button>
     </form>
   );

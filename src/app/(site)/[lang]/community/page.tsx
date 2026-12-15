@@ -7,6 +7,7 @@ import { Intro, PageHeader } from "@/components/ui/PageHeader";
 import { getCommunityPage, getSiteSettings } from "@/lib/content";
 import { Rich } from "@/components/ui/Rich";
 import { SpotifyEmbed } from "@/components/ui/SpotifyEmbed";
+import { getI18n } from "@/i18n/server";
 import { pageMetadata } from "@/lib/seo";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -16,9 +17,9 @@ export async function generateMetadata(): Promise<Metadata> {
 const isExternal = (href: string) => /^https?:/.test(href);
 
 export default async function CommunityPage() {
-  const [page, settings] = await Promise.all([getCommunityPage(), getSiteSettings()]);
+  const [page, settings, { tr, href: toLang }] = await Promise.all([getCommunityPage(), getSiteSettings(), getI18n()]);
   // The chat button uses the WhatsApp group link from Site settings when there is one.
-  const chatHref = settings.social.whatsapp || page.groupChat.cta?.href || "/contact";
+  const chatHref = settings.social.whatsapp || page.groupChat.cta?.href || toLang("/contact");
 
   return (
     <>
@@ -85,7 +86,7 @@ export default async function CommunityPage() {
             {page.groupChat.qrUrl ? (
               <Image
                 src={page.groupChat.qrUrl}
-                alt="QR code to join the WhatsApp group"
+                alt={tr.community.qrAlt}
                 width={120}
                 height={120}
                 unoptimized
@@ -113,7 +114,7 @@ export default async function CommunityPage() {
             ) : null}
             {page.music.body ? <p className="max-w-[440px] text-[15px] leading-[1.55] text-muted md:text-base md:leading-[1.6]"><Rich text={page.music.body} /></p> : null}
           </div>
-          <SpotifyEmbed url={page.music.playlist} title={`${page.music.heading} playlist on Spotify`} />
+          <SpotifyEmbed url={page.music.playlist} title={tr.music.playlist(page.music.heading)} />
         </section>
       ) : null}
 

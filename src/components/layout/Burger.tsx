@@ -1,6 +1,7 @@
 "use client";
 
 import { forwardRef } from "react";
+import { useT } from "@/i18n/client";
 
 type BurgerProps = {
   open: boolean;
@@ -13,6 +14,7 @@ export const Burger = forwardRef<HTMLButtonElement, BurgerProps>(function Burger
   { open, onToggle, controls },
   ref,
 ) {
+  const tr = useT();
   const line =
     "absolute right-0 h-px bg-white transition-[translate,rotate,scale,width,opacity] duration-500 ease-out-expo";
 
@@ -23,7 +25,7 @@ export const Burger = forwardRef<HTMLButtonElement, BurgerProps>(function Burger
       onClick={onToggle}
       aria-expanded={open}
       aria-controls={controls}
-      aria-label={open ? "Close menu" : "Open menu"}
+      aria-label={open ? tr.nav.closeMenu : tr.nav.openMenu}
       className="group relative flex h-11 w-11 cursor-pointer items-center justify-end md:w-14"
     >
       {/* --g: gap between lines (6px mobile, 7px desktop) */}

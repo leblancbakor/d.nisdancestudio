@@ -1,4 +1,7 @@
+"use client";
+
 import Link from "next/link";
+import { useHref, useT } from "@/i18n/client";
 import type { NavLink, SiteSettings } from "@/content/types";
 import { Logo } from "./Logo";
 
@@ -20,12 +23,14 @@ function ColumnLabel({ children }: { children: React.ReactNode }) {
 
 export function SiteFooter({ settings }: { settings: SiteSettings }) {
   const { address, social, nav, scheduleSummary } = settings;
+  const tr = useT();
+  const toLang = useHref();
 
   const contact: Item[] = [
-    { label: "WhatsApp", href: social.whatsapp ?? "/contact", external: !!social.whatsapp },
+    { label: "WhatsApp", href: social.whatsapp ?? toLang("/contact"), external: !!social.whatsapp },
     {
-      label: social.email ?? "Email",
-      href: social.email ? `mailto:${social.email}` : "/contact",
+      label: social.email ?? tr.form.email,
+      href: social.email ? `mailto:${social.email}` : toLang("/contact"),
     },
   ];
   const socials: Item[] = [];
@@ -64,7 +69,7 @@ export function SiteFooter({ settings }: { settings: SiteSettings }) {
         <Logo lines={settings.logoLines} lineSpacing={settings.logoLineSpacing} src={settings.logoUrl} tagline={settings.tagline} size="footer" />
 
         <div>
-          <ColumnLabel>Studio</ColumnLabel>
+          <ColumnLabel>{tr.nav.studio}</ColumnLabel>
           <address className="not-italic">
             {address.street}
             <br />
@@ -74,8 +79,8 @@ export function SiteFooter({ settings }: { settings: SiteSettings }) {
           </address>
         </div>
 
-        <nav aria-label="Footer">
-          <ColumnLabel>Pages</ColumnLabel>
+        <nav aria-label={tr.nav.footer}>
+          <ColumnLabel>{tr.nav.pages}</ColumnLabel>
           <ul>
             {nav.footerPages.map((item) => (
               <li key={item.href}>
@@ -86,7 +91,7 @@ export function SiteFooter({ settings }: { settings: SiteSettings }) {
         </nav>
 
         <div>
-          <ColumnLabel>Contact</ColumnLabel>
+          <ColumnLabel>{tr.nav.contact}</ColumnLabel>
           <ul>
             {contact.map((item) => (
               <li key={item.label}>

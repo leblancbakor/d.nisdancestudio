@@ -17,7 +17,7 @@ export type Occurrence = { date: string; start: string; end: string; label: stri
  * Upcoming dates for a weekly class, in studio time, that are still
  * bookable at `now`. Pure: pass `now` so callers decide when "now" is.
  */
-export function upcomingOccurrences(slots: WeeklySlot[], rules: BookingRules, now: Date): Occurrence[] {
+export function upcomingOccurrences(slots: WeeklySlot[], rules: BookingRules, now: Date, lang: "en" | "nl" = "en"): Occurrence[] {
   const today = studioDate(now);
   const closed = new Set(rules.closedDates);
   const cutoff = now.getTime() + rules.cutoffHours * 3_600_000;
@@ -30,7 +30,7 @@ export function upcomingOccurrences(slots: WeeklySlot[], rules: BookingRules, no
     for (const slot of slots) {
       if (slot.weekday !== weekday) continue;
       if (studioInstant(date, slot.start).getTime() < cutoff) continue;
-      out.push({ date, start: slot.start, end: slot.end, label: dateLabel(date) });
+      out.push({ date, start: slot.start, end: slot.end, label: dateLabel(date, lang) });
     }
   }
   return out.sort((a, b) => (a.date === b.date ? toMinutes(a.start) - toMinutes(b.start) : a.date < b.date ? -1 : 1));

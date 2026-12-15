@@ -9,13 +9,16 @@ import { siteUrl } from "@/lib/site";
 import { db } from "../db";
 import { sendMail } from "../email";
 import type { FormState } from "./types";
+import { isLang, type Lang } from "@/i18n/config";
+import { t, type Dict } from "@/i18n/dict";
 
-const schema = z.object({
-  name: z.string().min(2, "Please fill in your name.").max(80),
-  email: z.email("That email address doesn't look right."),
-  subject: z.string().max(120).optional(),
-  message: z.string().min(5, "Write a short message.").max(4000),
-});
+const schema = (tr: Dict) =>
+  z.object({
+    name: z.string().min(2, tr.form.errName).max(80),
+    email: z.email(tr.form.errEmail),
+    subject: z.string().max(120).optional(),
+    message: z.string().min(5, tr.contact.errMessage).max(4000),
+  });
 
 export async function sendMessage(_prev: FormState, fd: FormData): Promise<FormState> {
   const values = Object.fromEntries(
@@ -23,11 +26,13 @@ export async function sendMessage(_prev: FormState, fd: FormData): Promise<FormS
   );
   if (String(fd.get("company") ?? "") !== "") return { status: "success" };
 
-  const parsed = schema.safeParse({ ...values, subject: values.subject || undefined });
+  const lang: Lang = isLang(fd.get("lang")) ? (fd.get("lang") as Lang) : "en";
+  const tr = t(lang);
+  const parsed = schema(tr).safeParse({ ...values, subject: values.subject || undefined });
   if (!parsed.success) {
     const fieldErrors: Record<string, string> = {};
     for (const i of parsed.error.issues) fieldErrors[String(i.path[0])] ??= i.message;
-    return { status: "error", message: "Check the highlighted fields.", fieldErrors, values };
+    return { status: "error", message: tr.form.checkFields, fieldErrors, values };
   }
   const input = parsed.data;
   const { notificationEmail } = await getBookingSettings();
@@ -47,7 +52,7 @@ export async function sendMessage(_prev: FormState, fd: FormData): Promise<FormS
     });
     if (done) return { ...done, values };
     if (!sb && !demoMode) {
-      return { status: "error", message: "The form isn't connected yet. Message us on WhatsApp or Instagram instead.", values };
+      return { status: "error", message: tr.contact.notConnected, values };
     }
     return { status: "success" };
   }

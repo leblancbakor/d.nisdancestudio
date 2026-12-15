@@ -6,10 +6,10 @@ import { siteUrl } from "@/lib/site";
 // Calendar feed for "Add to my calendar" (Google, Apple, Outlook subscribe to it).
 export async function GET() {
   const [settings, classes, { rules }, agenda] = await Promise.all([
-    getSiteSettings(),
-    getClasses(),
+    getSiteSettings("en"),
+    getClasses("en"),
     getBookingSettings(),
-    getAgenda(),
+    getAgenda("en"),
   ]);
   const a = settings.address;
   const body = buildIcs({

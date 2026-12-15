@@ -7,42 +7,47 @@ import { demoMode } from "../config";
 import { db } from "../db";
 import { handoff } from "../handoff";
 import type { FormState } from "./types";
+import { isLang, type Lang } from "@/i18n/config";
+import { t, type Dict } from "@/i18n/dict";
 
 const FIELDS = ["name", "organisation", "email", "phone", "type", "date", "where", "location", "audience", "message"] as const;
 
-const schema = z
-  .object({
-    name: z.string().min(2, "Please fill in your name.").max(80),
-    organisation: z.string().max(120).optional(),
-    email: z.email("That email address doesn't look right."),
-    phone: z.string().max(40).optional(),
-    type: z.string().min(1, "Pick what you'd like to book us for.").max(80),
-    date: z.string().max(80).optional(),
-    where: z.enum(["studio", "yours"], { message: "Pick where it takes place." }),
-    location: z.string().max(160).optional(),
-    audience: z.string().max(80).optional(),
-    message: z.string().min(10, "Tell us a bit about the event.").max(4000),
-  })
-  .refine((v) => v.where !== "yours" || (v.location ?? "").length >= 2, {
-    path: ["location"],
-    message: "Where is it? A venue or city is enough.",
-  });
+const schema = (tr: Dict) =>
+  z
+    .object({
+      name: z.string().min(2, tr.form.errName).max(80),
+      organisation: z.string().max(120).optional(),
+      email: z.email(tr.form.errEmail),
+      phone: z.string().max(40).optional(),
+      type: z.string().min(1, tr.bookUs.errType).max(80),
+      date: z.string().max(80).optional(),
+      where: z.enum(["studio", "yours"], { message: tr.bookUs.errWhere }),
+      location: z.string().max(160).optional(),
+      audience: z.string().max(80).optional(),
+      message: z.string().min(10, tr.bookUs.errMessage).max(4000),
+    })
+    .refine((v) => v.where !== "yours" || (v.location ?? "").length >= 2, {
+      path: ["location"],
+      message: tr.bookUs.errLocation,
+    });
 
 export async function requestBooking(_prev: FormState, fd: FormData): Promise<FormState> {
   const values = Object.fromEntries(FIELDS.map((k) => [k, String(fd.get(k) ?? "").trim()]));
   if (String(fd.get("company") ?? "") !== "") return { status: "success" }; // honeypot
 
+  const lang: Lang = isLang(fd.get("lang")) ? (fd.get("lang") as Lang) : "en";
+  const tr = t(lang);
   const required = new Set(["name", "email", "type", "message"]);
-  const parsed = schema.safeParse(
+  const parsed = schema(tr).safeParse(
     Object.fromEntries(Object.entries(values).map(([k, v]) => [k, v || (required.has(k) ? "" : undefined)])),
   );
   if (!parsed.success) {
     const fieldErrors: Record<string, string> = {};
     for (const i of parsed.error.issues) fieldErrors[String(i.path[0])] ??= i.message;
-    return { status: "error", message: "Check the highlighted fields.", fieldErrors, values };
+    return { status: "error", message: tr.form.checkFields, fieldErrors, values };
   }
   const v = parsed.data;
-  const page = await getBookUsPage();
+  const page = await getBookUsPage(lang);
 
   const subject = `Booking request: ${v.type} · ${v.organisation || v.name}`;
   const lines = [
@@ -59,6 +64,7 @@ export async function requestBooking(_prev: FormState, fd: FormData): Promise<Fo
     v.email,
     v.phone || null,
     "",
+    lang === "nl" ? "Language: Dutch" : null,
     `Sent from ${siteUrl}/book-us`,
   ].filter((l) => l !== null);
   const body = lines.join("\n");
@@ -76,11 +82,11 @@ export async function requestBooking(_prev: FormState, fd: FormData): Promise<Fo
     body,
     from: { name: v.name, email: v.email },
     confirmation: {
-      subject: "We got your booking request",
-      text: `Hi ${v.name},\n\nThanks for your request (${v.type}${v.date ? `, ${v.date}` : ""}). We'll get back to you within two working days with ideas and a quote.\n\nD.NIS Dance Studio\n${siteUrl}`,
+      subject: tr.bookUs.mailSubject,
+      text: `${tr.bookUs.mailBody(v.name, `${v.type}${v.date ? `, ${v.date}` : ""}`)}\n${siteUrl}`,
     },
   });
   if (done) return { ...done, values };
   if (sb || demoMode) return { status: "success" };
-  return { status: "error", message: "The form isn't connected yet. Email or WhatsApp us instead (details on this page).", values };
+  return { status: "error", message: tr.bookUs.notConnected, values };
 }

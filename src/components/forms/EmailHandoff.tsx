@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { useT } from "@/i18n/client";
 
 type Email = { to: string; subject: string; body: string };
 
@@ -13,6 +14,7 @@ const mailto = ({ to, subject, body }: Email) =>
  * opens, they can copy the text and the address instead.
  */
 export function EmailHandoff({ email, heading, id }: { email: Email; heading?: string; id?: string }) {
+  const h = useT().handoff;
   const [copied, setCopied] = useState<"" | "text" | "address">("");
   const opened = useRef(false);
   const panel = useRef<HTMLDivElement>(null);
@@ -43,25 +45,25 @@ export function EmailHandoff({ email, heading, id }: { email: Email; heading?: s
       className="flex scroll-mt-28 flex-col gap-5 border-t border-sky pt-7 outline-none"
     >
       {heading ? <h3 className="t-display text-[22px] tracking-[-0.01em] md:text-[28px]">{heading}</h3> : null}
-      <p className="t-display text-xl tracking-[-0.01em] text-sky md:text-2xl">Almost done: send the email</p>
+      <p className="t-display text-xl tracking-[-0.01em] text-sky md:text-2xl">{h.title}</p>
       <p className="text-[15px] leading-[1.6] text-white/85">
-        Your email app should open with everything filled in. Just press send and we&apos;ll get back to you.
+        {h.body}
       </p>
 
       <a href={mailto(email)} className="btn-light w-full text-center">
-        Open email
+        {h.open}
       </a>
 
       <div className="flex flex-col gap-3 border border-hairline p-4 text-sm leading-[1.6] tracking-[0.04em] text-white/85">
-        <p className="text-xs tracking-[0.12em] text-sky">NO EMAIL APP? SEND THIS TO</p>
+        <p className="text-xs tracking-[0.12em] text-sky">{h.noApp}</p>
         <p className="selectable break-all text-[15px] normal-case text-white">{email.to}</p>
         <pre className="selectable whitespace-pre-wrap font-[inherit] normal-case text-white/80">{`${email.subject}\n\n${email.body}`}</pre>
         <div className="flex flex-wrap gap-x-6 gap-y-2">
           <button type="button" onClick={() => copy("address")} className="link-underline">
-            {copied === "address" ? "Copied" : "Copy address"}
+            {copied === "address" ? h.copied : h.copyAddress}
           </button>
           <button type="button" onClick={() => copy("text")} className="link-underline">
-            {copied === "text" ? "Copied" : "Copy text"}
+            {copied === "text" ? h.copied : h.copyText}
           </button>
         </div>
       </div>

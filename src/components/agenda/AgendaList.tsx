@@ -1,7 +1,8 @@
 "use client";
 
 import { useState } from "react";
-import { EVENT_TYPES, eventTypeLabel, type EventType } from "@/content/event-types";
+import { EVENT_TYPES, type EventType } from "@/content/event-types";
+import { useLang, useT } from "@/i18n/client";
 import type { AgendaEvent } from "@/lib/agenda";
 import { eventDateParts, formatPrice } from "@/lib/format";
 import { Rich } from "@/components/ui/Rich";
@@ -9,15 +10,17 @@ import { Rich } from "@/components/ui/Rich";
 type Props = { events: AgendaEvent[]; allLabel: string; emptyText: string; ticketsLabel: string; freeLabel: string };
 
 export function AgendaList({ events, allLabel, emptyText, ticketsLabel, freeLabel }: Props) {
+  const lang = useLang();
+  const tr = useT();
   const [filter, setFilter] = useState<EventType | "all">("all");
   const shown = filter === "all" ? events : events.filter((e) => e.type === filter);
-  const filters = [{ value: "all" as const, label: allLabel }, ...EVENT_TYPES.map((t) => ({ value: t.value, label: t.plural }))];
+  const filters = [{ value: "all" as const, label: allLabel }, ...EVENT_TYPES.map((t) => ({ value: t.value, label: tr.agenda.types[t.value] ?? t.plural }))];
 
   return (
     <>
       <div
         role="group"
-        aria-label="Filter events"
+        aria-label={tr.agenda.filter}
         className="no-scrollbar flex gap-2.5 overflow-x-auto whitespace-nowrap px-gutter pb-8 text-xs tracking-[0.1em] md:gap-3 md:px-gutter-lg md:pb-10 md:text-[13px]"
       >
         {filters.map((f) => {
@@ -42,9 +45,9 @@ export function AgendaList({ events, allLabel, emptyText, ticketsLabel, freeLabe
         {shown.length ? (
           <ul className="border-b border-hairline">
             {shown.map((e) => {
-              const { day, rest } = eventDateParts(e.start);
-              const meta = [eventTypeLabel(e.type), e.host, e.venue].filter(Boolean).join(" · ");
-              const cta = e.price ? `${ticketsLabel} ${formatPrice(e.price)}`.trim() : freeLabel;
+              const { day, rest } = eventDateParts(e.start, lang);
+              const meta = [e.type ? tr.agenda.type[e.type] : "", e.host, e.venue].filter(Boolean).join(" · ");
+              const cta = e.price ? `${ticketsLabel} ${formatPrice(e.price, lang)}`.trim() : freeLabel;
               const ctaClass = `inline-flex min-h-11 items-center self-start px-5 text-[13px] font-semibold tracking-[0.08em] md:h-12 md:justify-self-end md:px-[22px] md:text-sm ${
                 e.price ? "bg-sky text-ground hover:bg-white" : "border border-white"
               }`;

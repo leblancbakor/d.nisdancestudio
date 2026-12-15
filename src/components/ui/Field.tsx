@@ -1,6 +1,7 @@
 "use client";
 
 import { useId } from "react";
+import { useLang, useT } from "@/i18n/client";
 
 const control =
   "min-h-[52px] w-full border border-white/35 bg-ground/35 px-4 text-[15px] tracking-[0.04em] text-white placeholder:text-white/45 focus:border-sky focus:outline-none aria-[invalid=true]:border-[#ff9b8a]";
@@ -113,12 +114,16 @@ export function SelectField({
 
 /** Off-screen field bots fill in; real people never see it. */
 export function Honeypot() {
+  const tr = useT();
+  const lang = useLang();
   return (
     <div aria-hidden="true" className="absolute -left-[9999px] h-px w-px overflow-hidden">
       <label>
-        Leave this empty
+        {tr.form.honeypot}
         <input type="text" name="company" tabIndex={-1} autoComplete="off" />
       </label>
+      {/* Every form has a honeypot, so it also carries the page language for the server. */}
+      <input type="hidden" name="lang" value={lang} />
     </div>
   );
 }
@@ -139,10 +144,11 @@ export function FormMessage({ status, message }: { status?: "success" | "error" 
 
 /** Newsletter opt-in. Unticked by default: consent must be an active choice (AVG/GDPR). */
 export function NewsletterOptIn({ defaultChecked }: { defaultChecked?: boolean }) {
+  const tr = useT();
   return (
     <label className="flex cursor-pointer items-start gap-3 text-sm leading-[1.5] tracking-[0.04em] text-white/85">
       <input type="checkbox" name="newsletter" defaultChecked={defaultChecked} className="mt-0.5 h-[18px] w-[18px] shrink-0 accent-sky" />
-      <span>Keep me posted: send me the DDS newsletter with new classes, workshops and events. Unsubscribe anytime.</span>
+      <span>{tr.form.newsletter}</span>
     </label>
   );
 }

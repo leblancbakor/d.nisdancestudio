@@ -10,6 +10,23 @@ import { noEmDash } from "../objects";
 const HHMM = /^([01]\d|2[0-3]):[0-5]\d$/;
 const timeRule = (v: string | undefined) => (!v || HHMM.test(v) ? true : "Use 24h time, e.g. 18:00");
 
+/**
+ * Dutch text for a document: shown on the Dutch site (/nl). Empty fields fall
+ * back to the English text; photos, prices and dates always come from the
+ * English fields above.
+ */
+const nlField = (fields: ReturnType<typeof defineField>[]) =>
+  defineField({
+    name: "nl",
+    title: "Nederlands (Dutch)",
+    type: "object",
+    description: "Text for the Dutch site. Leave a field empty to show the English text there.",
+    options: { collapsible: true, collapsed: true },
+    fields,
+  });
+const nlText = (name: string, title?: string, rows?: number) =>
+  defineField(rows ? { name, title, type: "text", rows, validation: (r) => r.custom(noEmDash) } : { name, title, type: "string", validation: (r) => r.custom(noEmDash) });
+
 const orderField = defineField({
   name: "order",
   title: "Sort order",
@@ -59,6 +76,13 @@ export const danceClass = defineType({
       description: "Optional. Share → Copy link to playlist, in Spotify. Shown under the class on the Classes page.",
       validation: (r) => r.uri({ scheme: ["https"] }).custom((v) => !v || /open\.spotify\.com\//.test(v) || "Use an open.spotify.com link"),
     }),
+    nlField([
+      nlText("title"),
+      nlText("shortTitle"),
+      nlText("levelLabel", "Level label"),
+      nlText("tagline"),
+      nlText("description", undefined, 4),
+    ]),
     orderField,
   ],
   orderings: [{ title: "Sort order", name: "order", by: [{ field: "order", direction: "asc" }] }],
@@ -147,6 +171,15 @@ export const pricePlan = defineType({
     defineField({ name: "highlight", title: "Highlight this plan", type: "boolean", initialValue: false }),
     defineField({ name: "highlightLabel", type: "string", description: 'Script label, e.g. "best value!"', hidden: ({ document }) => !document?.highlight }),
     defineField({ name: "ctaLabel", title: "Button label", type: "string", description: '"Choose", "Book", "Buy"' }),
+    nlField([
+      nlText("title"),
+      nlText("unitLabel"),
+      nlText("unitShort"),
+      nlText("subtitle"),
+      nlText("description", undefined, 2),
+      nlText("highlightLabel"),
+      nlText("ctaLabel", "Button label"),
+    ]),
     orderField,
   ],
   orderings: [{ title: "Sort order", name: "order", by: [{ field: "order", direction: "asc" }] }],
@@ -186,6 +219,7 @@ export const event = defineType({
     defineField({ name: "price", title: "Ticket price (€)", type: "number", description: "Leave empty for free.", validation: (r) => r.min(0).precision(2) }),
     defineField({ name: "ticketUrl", title: "Ticket or RSVP link", type: "url", validation: (r) => r.uri({ scheme: ["https", "mailto"] }) }),
     defineField({ name: "image", type: "imageWithAlt" }),
+    nlField([nlText("title"), nlText("host", "Guest teacher / host"), nlText("venue"), nlText("summary", undefined, 2)]),
   ],
   orderings: [{ title: "Date", name: "start", by: [{ field: "start", direction: "desc" }] }],
   preview: { select: { title: "title", subtitle: "start", media: "image" } },
@@ -203,6 +237,7 @@ export const person = defineType({
     defineField({ name: "label", type: "string", description: 'Small line above the name, e.g. "Founder · Est. 2026"' }),
     defineField({ name: "portrait", type: "imageWithAlt" }),
     defineField({ name: "bio", type: "paragraphs" }),
+    nlField([nlText("role"), nlText("label"), defineField({ name: "bio", type: "paragraphs" })]),
   ],
   preview: { select: { title: "name", subtitle: "role", media: "portrait" } },
 });

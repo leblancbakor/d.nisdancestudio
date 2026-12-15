@@ -1,6 +1,7 @@
 "use client";
 
 import Image from "next/image";
+import { useT } from "@/i18n/client";
 import Link from "next/link";
 import { forwardRef } from "react";
 import type { SiteSettings } from "@/content/types";
@@ -17,6 +18,7 @@ type MenuOverlayProps = {
 // Uses the hero video when one is uploaded (only loaded while the menu is open).
 export const MenuOverlay = forwardRef<HTMLDivElement, MenuOverlayProps>(
   function MenuOverlay({ id, open, settings, activePath, onNavigate }, ref) {
+    const tr = useT();
     const { nav, overlayCta, address, social, hero, scheduleSummary } = settings;
 
     const socials = [
@@ -31,7 +33,7 @@ export const MenuOverlay = forwardRef<HTMLDivElement, MenuOverlayProps>(
         id={id}
         role="dialog"
         aria-modal="true"
-        aria-label="Site menu"
+        aria-label={tr.nav.siteMenu}
         inert={!open}
         data-lenis-prevent
         className={`fixed inset-0 z-40 overflow-y-auto overscroll-contain bg-brand-blue transition-[clip-path,visibility] duration-700 ease-out-expo ${
@@ -53,17 +55,17 @@ export const MenuOverlay = forwardRef<HTMLDivElement, MenuOverlayProps>(
               src={hero.video.mp4}
             />
           ) : (
-            <Image src={hero.still.src} alt={hero.still.alt || "D.NIS Dance Studio"} fill sizes="100vw" className="scale-125 object-cover opacity-40 blur-2xl" />
+            <Image src={hero.still.src} alt={hero.still.alt || tr.alt.menuBg} fill sizes="100vw" className="scale-125 object-cover opacity-40 blur-2xl" />
           )}
           <div className="absolute inset-0 bg-brand-blue/70" />
         </div>
 
         <div className="relative flex min-h-full flex-col justify-between px-gutter pb-8 pt-28 md:px-gutter-lg md:pb-10 md:pt-32">
-          <nav aria-label="Main">
+          <nav aria-label={tr.nav.main}>
             <ul className="flex flex-col">
               {nav.overlay.map((link, i) => {
                 const current =
-                  link.href === "/" ? activePath === "/" : activePath.startsWith(link.href);
+                  link.href === "/" || link.href === "/nl" ? activePath === link.href : activePath.startsWith(link.href);
                 return (
                   <li key={link.href} className="overflow-hidden">
                     <Link

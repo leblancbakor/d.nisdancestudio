@@ -4,16 +4,20 @@ import { Suspense } from "react";
 import { getPricePlans } from "@/lib/content";
 import { db } from "@/server/db";
 import { applyPayment, type Order } from "@/server/orders";
+import { getI18n } from "@/i18n/server";
 
-export const metadata: Metadata = { title: "Payment", robots: { index: false } };
+export async function generateMetadata(): Promise<Metadata> {
+  return { title: (await getI18n()).tr.checkout.payment, robots: { index: false } };
+}
 
 type Search = Promise<{ order?: string; demo?: string; plan?: string }>;
 
-export default function CheckoutReturn({ searchParams }: { searchParams: Search }) {
+export default async function CheckoutReturn({ searchParams }: { searchParams: Search }) {
+  const { tr } = await getI18n();
   return (
     <section className="pt-header">
       <div className="flex min-h-[70svh] flex-col gap-8 px-gutter pb-24 pt-10 md:max-w-[960px] md:px-gutter-lg md:pt-20">
-        <Suspense fallback={<p className="t-label text-faint">Checking your payment…</p>}>
+        <Suspense fallback={<p className="t-label text-faint">{tr.checkout.checking}</p>}>
           <Status searchParams={searchParams} />
         </Suspense>
       </div>
@@ -23,38 +27,40 @@ export default function CheckoutReturn({ searchParams }: { searchParams: Search 
 
 async function Status({ searchParams }: { searchParams: Search }) {
   const { order: orderId, demo, plan } = await searchParams;
+  const { tr, href: toLang } = await getI18n();
+  const c = tr.checkout;
 
   if (demo) {
     const p = (await getPricePlans()).find((x) => x.sku === plan);
     return (
       <Message
-        title="Demo mode"
-        body={`Payments aren't connected yet, so nothing was charged or saved. With Mollie set up, this is where you'd pay for ${p?.title ?? "your plan"} by iDEAL.`}
+        title={c.demoTitle}
+        body={c.demoBody(p?.title ?? c.yourPlan)}
       />
     );
   }
 
   const order = orderId && /^[0-9a-f-]{36}$/.test(orderId) ? await loadOrder(orderId) : null;
-  if (!order) return <Message title="Order not found" body="We couldn't find that payment. If you were charged, message us and we'll sort it out." />;
+  if (!order) return <Message title={c.notFoundTitle} body={c.notFoundBody} />;
 
   switch (order.status) {
     case "paid":
     case "active":
       return (
         <Message
-          title="You're in."
-          body={`Payment received for ${order.plan_title}. A confirmation is on its way to ${order.email}.${order.kind === "monthly" ? " Your plan renews monthly by direct debit; cancel any month." : ""}`}
-          cta={{ label: "Back to the site", href: "/" }}
+          title={c.paidTitle}
+          body={c.paidBody(order.plan_title, order.email, order.kind === "monthly")}
+          cta={{ label: c.back, href: toLang("/") }}
         />
       );
     case "open":
-      return <Message title="Almost there" body="Your payment is still being processed. Refresh this page in a minute, or check your email for the confirmation." />;
+      return <Message title={c.pendingTitle} body={c.pendingBody} />;
     default:
       return (
         <Message
-          title="Payment not completed"
-          body="Nothing was charged. You can try again, or message us if something went wrong."
-          cta={{ label: "Try again", href: "/classes#signup" }}
+          title={c.failedTitle}
+          body={c.failedBody}
+          cta={{ label: c.tryAgain, href: toLang("/classes#signup") }}
         />
       );
   }
