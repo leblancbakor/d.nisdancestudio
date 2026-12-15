@@ -5,6 +5,9 @@ Every change to the site, newest first. The full detail of each change is in the
 
 ## 2026-12-15
 
+- **New dropdowns (concept A):** class, date, plan and "What for?" use our own styled dropdown. Dates show spots left (highlighted at 3 or fewer), and full dates and closed days (with their note, e.g. "Christmas break") stay visible but can't be picked. Spots come from Site settings → Booking → trial spots per class; without a limit no numbers show.
+- **Date of birth instead of age buttons:** trial and sign-up forms ask everyone's date of birth. Under 18 (on the day of signing up) opens the parent or guardian fields; the server checks the age again. Saved in Supabase (run `supabase/migrations/0006_dob.sql`), shown in the studio email and in the admin ("Born 20 Jun 2011 · 15"). If a newer column is missing in the database, only that column is skipped, so the rest still saves.
+- **About, founder bio:** two text columns on desktop (photo column slightly narrower); tablets and phones unchanged. Intro text stays one column.
 - **Design log:** new `DESIGN-LOG.md` with every visual change and the concepts behind it (screenshots in `docs/design/`), starting with what we still had from earlier rounds. New concepts and design changes get an entry there too.
 - **Dutch version (branch `dutch-version`):** the whole site in Dutch under `/nl` (`/nl/classes`, …); English stays at the plain addresses.
   - **Switch:** "EN / NL" in the header goes to the same page in the other language and remembers the choice.
@@ -13,6 +16,7 @@ Every change to the site, newest first. The full detail of each change is in the
   - **Fixed texts:** form labels, errors, visitor emails, dates and prices are in Dutch on `/nl`. Studio emails stay English with "Language: Dutch".
   - **Google:** every page has hreflang links to its other language, the sitemap lists both, and `<html lang>` is set per page.
   - **Favicon:** moved to the app root so its address stays `/icon.png`.
+  - **Date of birth, dropdowns and the two-column founder bio** from main are in Dutch too ("Geboortedatum", "nog 2 plekken", "Geen les · Kerstvakantie").
 - **SEO, alt texts:** every image now has alt text. The alt filled in Sanity wins; when it's empty the site uses a descriptive default (e.g. "K-pop dance class at D.NIS Dance Studio in Leeuwarden"). Class cards, Instagram and TikTok thumbnails, opportunity and Book us tiles, the logo and the menu background no longer have empty alts.
 - **SEO, home h1:** reads "D.NIS Dance Studio · Dance classes in Leeuwarden" (was "D.NISDANCESTUDIO", the logo lines without spaces). Looks the same on screen.
 - **Under 18 sign-ups:** trial and sign-up forms ask for age. Under 18 opens fields for the parent or legal guardian (name, email, phone) and a permission box; all required. Saved in Supabase (run `supabase/migrations/0005_guardians.sql`), included in the studio email, and the guardian gets their own confirmation. Admin: new **Under 18** tab with each minor and their guardian, plus an "Under 18" tag in Trial classes and Sign-ups.

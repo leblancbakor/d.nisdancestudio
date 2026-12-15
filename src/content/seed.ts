@@ -90,7 +90,15 @@ export const seedDocuments: Doc[] = [
     },
     overlayCta: link("Book your free trial", TRIAL, { accent: true }),
     hero: { still: img("hero-still.jpg"), darken: 45 },
-    booking: { trialWeeksAhead: 4, cutoffHours: 2, closedDates: [] },
+    booking: {
+      trialWeeksAhead: 4,
+      cutoffHours: 2,
+      trialSpotsPerClass: 8,
+      closedDates: [
+        { _key: "xmas1", date: "2026-12-25", note: "Christmas break" },
+        { _key: "xmas2", date: "2027-01-01", note: "Christmas break" },
+      ],
+    },
     seoDescription:
       "Dance classes every Friday in Leeuwarden: K-pop, Urban Experienced and Foundations, taught by Dinan Seerden. First class is free.",
   },
@@ -105,8 +113,11 @@ export const seedDocuments: Doc[] = [
     label: "Founder · Est. 2026",
     portrait: img("dinan.jpg", "Dinan Seerden"),
     bio: [
-      "[Background: training, companies, stages, years dancing.]",
-      "[Why a studio in Leeuwarden, and what Dinan wants every dancer to leave class with.]",
+      "D.NIS Dance Studio was founded in 2026 by Dinan Seerden while he was only 18 years old at the time, a dancer, performer and teacher with over 10 years of experience in the dance industry. What started as a passion for movement and self-expression has grown into a journey filled with competitions, performances, teaching and continuous development.",
+      "Throughout the years, Dinan has participated in multiple national & international dance competitions, performed on various stages, including the Ziggo Dome alongside artists such as De Bankzitters, and gained extensive experience teaching different dance styles and levels. His passion for dance goes beyond performing. He enjoys sharing his knowledge, helping others discover their potential and seeing dancers develop their own identity and confidence.",
+      "Alongside teaching and running DDS, Dinan continues to invest in his own growth as a performer at Lucia Marthas Institute of Performing Arts. He believes that learning never stops, and that there is always something new to explore, whether you're just starting out or have been dancing for years.",
+      "With DDS, Dinan wanted to create more than just a place to take dance classes. His vision was to build an open and supportive community where dancers with different backgrounds, experiences and ambitions could come together, but also where other dance studios can come together. A place where you can challenge yourself, learn from others, make connections and, most importantly, enjoy dancing.",
+      "For Dinan, every dancer has their own journey. His goal is to help each individual grow in their own way, while creating an environment where everyone feels welcome, encouraged and free to be themselves.",
     ],
   },
 

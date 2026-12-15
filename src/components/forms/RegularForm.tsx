@@ -1,7 +1,8 @@
 "use client";
 
 import { useActionState, useEffect, useId, useState } from "react";
-import { FormMessage, Honeypot, NewsletterOptIn, SelectField, TextField } from "@/components/ui/Field";
+import { FormMessage, Honeypot, NewsletterOptIn, TextField } from "@/components/ui/Field";
+import { Select } from "@/components/ui/Select";
 import { formatPrice } from "@/lib/format";
 import { startCheckout } from "@/server/actions/booking";
 import { idle } from "@/server/actions/types";
@@ -88,7 +89,7 @@ export function RegularForm({
       <h3 className={hideHeading ? "sr-only" : "t-display text-[22px] tracking-[-0.01em] md:text-[28px]"}>{copy.heading}</h3>
       {copy.body && !hideHeading ? <p className="text-sm leading-[1.6] text-white/85"><Rich text={copy.body} /></p> : null}
 
-      <SelectField
+      <Select
         label={tr.regular.plan}
         name="plan"
         value={sku}
@@ -98,7 +99,8 @@ export function RegularForm({
         }}
         options={plans.map((p) => ({
           value: p.sku,
-          label: `${p.title} · ${formatPrice(p.price, lang)}${p.unitShort ? ` ${p.unitShort}` : ""}`,
+          label: p.title,
+          meta: `${formatPrice(p.price, lang)}${p.unitShort ? ` ${p.unitShort}` : ""}`,
         }))}
         error={e.plan}
       />

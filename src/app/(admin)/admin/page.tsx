@@ -2,6 +2,7 @@ import Link from "next/link";
 import { Suspense } from "react";
 import { adminConfigured, isAdmin } from "@/server/admin-auth";
 import { db } from "@/server/db";
+import { ageOn } from "@/lib/age";
 import { CopyEmails } from "./CopyEmails";
 import { LoginForm } from "./LoginForm";
 import { logout, setArchived, setOrderStatus, setTrialStatus } from "./actions";
@@ -223,7 +224,7 @@ async function Trials({ showPast }: { showPast: boolean }) {
                 {r.is_minor ? <MinorTag /> : null}
                   </p>
                   <p className="text-xs text-faint">
-                    Booked {when(r.created_at)}
+                    {r.dob ? `${born(r.dob)} · ` : ""}Booked {when(r.created_at)}
                   </p>
                 </div>
                 <StatusButtons
@@ -416,7 +417,7 @@ async function Signups({ archived }: { archived: boolean }) {
                 <p className="text-sm text-muted">{r.classes.join(", ")}</p>
               ) : null}
               <p className="text-xs text-faint">
-                Signed up {when(r.created_at)} ·{" "}
+                {r.dob ? `${born(r.dob)} · ` : ""}Signed up {when(r.created_at)} ·{" "}
                 {r.mollie_payment_id ? "online payment" : "by email"} ·{" "}
                 <span
                   className={
@@ -529,6 +530,14 @@ type Guardian = {
   guardian_email?: string | null;
   guardian_phone?: string | null;
   guardian_consent_at?: string | null;
+  dob?: string | null;
+};
+
+/** "Born 12 Mar 2010 · 16" (age today). */
+const born = (dob?: string | null) => {
+  if (!dob) return "";
+  const d = new Intl.DateTimeFormat("en-GB", { timeZone: "UTC", day: "numeric", month: "short", year: "numeric" }).format(new Date(`${dob}T12:00:00Z`));
+  return `Born ${d} · ${ageOn(dob, today())}`;
 };
 
 async function Minors() {
@@ -608,6 +617,7 @@ async function Minors() {
                   </>
                 ) : null}
               </p>
+              {r.dob ? <p className="text-sm text-white/85">{born(r.dob)}</p> : null}
               <p className="text-xs text-faint">{when(r.created_at)}</p>
             </div>
             <div className="flex flex-col gap-1 border-l-2 border-sky pl-4">

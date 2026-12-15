@@ -87,14 +87,16 @@ const list = (v: NavLink[] | null | undefined) => (v ?? []).filter((l) => l?.lab
 const getRawSettings = (lang: Lang = "en") => fetchDoc<RawSettings>(SETTINGS_QUERY, "siteSettings", ["siteSettings"], lang);
 
 /** Booking rules + notification address. Server-only: never pass to client components whole. */
-export async function getBookingSettings() {
-  const b = (await getRawSettings())?.booking;
+export async function getBookingSettings(lang: Lang = "en") {
+  const b = (await getRawSettings(lang))?.booking;
   return {
     rules: {
       weeksAhead: b?.trialWeeksAhead ?? 4,
       cutoffHours: b?.cutoffHours ?? 2,
       closedDates: (b?.closedDates ?? []).filter((d): d is string => !!d),
     },
+    /** Notes per closed date ("Christmas break"), for showing closed days in the date list. */
+    closedNotes: Object.fromEntries((b?.closures ?? []).filter((c) => c?.date).map((c) => [c!.date!, (c!.note ?? "").trim()])),
     /** Max trial bookings per class per day; null = no limit. */
     trialSpots: typeof b?.trialSpotsPerClass === "number" && b.trialSpotsPerClass > 0 ? b.trialSpotsPerClass : null,
     notificationEmail: b?.notificationEmail || process.env.STUDIO_EMAIL || "",

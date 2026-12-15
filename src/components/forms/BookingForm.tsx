@@ -1,7 +1,8 @@
 "use client";
 
 import { useActionState, useState } from "react";
-import { FormMessage, Honeypot, SelectField, TextArea, TextField } from "@/components/ui/Field";
+import { FormMessage, Honeypot, TextArea, TextField } from "@/components/ui/Field";
+import { Select } from "@/components/ui/Select";
 import { Rich } from "@/components/ui/Rich";
 import { requestBooking } from "@/server/actions/bookUs";
 import { idle } from "@/server/actions/types";
@@ -19,6 +20,7 @@ export function BookingForm({ copy, services }: { copy: Copy; services: string[]
   const e = state.fieldErrors ?? {};
   const v = state.values ?? {};
   const [where, setWhere] = useState(v.where || "yours");
+  const [type, setType] = useState(v.type || "");
 
   if (state.status === "email" && state.email) {
     return <EmailHandoff id="request" heading={copy.heading} email={state.email} />;
@@ -51,7 +53,7 @@ export function BookingForm({ copy, services }: { copy: Copy; services: string[]
       </div>
 
       <div className="grid gap-5 md:grid-cols-2">
-        <SelectField label={b.whatFor} name="type" options={[{ value: "", label: b.choose }, ...types]} required defaultValue={v.type} error={e.type} />
+        <Select label={b.whatFor} name="type" placeholder={b.choose} options={types} value={type} onChange={setType} error={e.type} />
         <TextField label={b.when} name="date" placeholder={b.whenPh} defaultValue={v.date} error={e.date} />
       </div>
 

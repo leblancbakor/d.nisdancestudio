@@ -4,6 +4,7 @@
  * Add new texts here (nl:fill lists the ones it couldn't translate).
  */
 export const NL: Record<string, string> = {
+  "Christmas break": "Kerstvakantie",
   "Christmas break: no classes from 19 December to 8 January. See you on Friday 9 January!": "Kerstvakantie: geen lessen van 19 december tot en met 8 januari. Tot vrijdag 9 januari!",
   "See the agenda": "Bekijk de agenda",
   "Create. Move. Evolve.": "Create. Move. Evolve.",

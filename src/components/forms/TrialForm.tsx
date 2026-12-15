@@ -1,7 +1,10 @@
 "use client";
 
 import { useActionState, useEffect, useState } from "react";
-import { FormMessage, Honeypot, NewsletterOptIn, SelectField, TextField } from "@/components/ui/Field";
+import { FormMessage, Honeypot, NewsletterOptIn, TextField } from "@/components/ui/Field";
+import { Select, type SelectOption } from "@/components/ui/Select";
+import type { Occurrence } from "@/lib/schedule";
+import type { Dict } from "@/i18n/dict";
 import type { TrialClassOption } from "@/lib/booking";
 import { bookTrial } from "@/server/actions/booking";
 import { idle } from "@/server/actions/types";
@@ -14,6 +17,25 @@ import { useT } from "@/i18n/client";
 type Copy = { heading?: string; body?: string; submit?: string; success?: string };
 
 export const TRIAL_SELECT_EVENT = "trial:select";
+
+/** Spots left at or below this show as a highlighted "3 spots left". */
+const LOW = 3;
+
+const dateOption = (d: Occurrence, tr: Dict): SelectOption => ({
+  value: d.date,
+  label: d.label,
+  sub: d.start,
+  disabled: !!d.status,
+  ...(d.status === "closed"
+    ? { meta: d.note ? `${tr.trial.optNoClass} · ${d.note}` : tr.trial.optNoClass }
+    : d.status === "full"
+      ? { meta: tr.trial.optFull }
+      : typeof d.spotsLeft === "number"
+        ? d.spotsLeft <= LOW
+          ? { meta: tr.trial.optSpotsLeft(d.spotsLeft), metaTone: "low" as const }
+          : { meta: tr.trial.optSpots(d.spotsLeft) }
+        : {}),
+});
 
 export function TrialForm({ classes, copy, hideHeading = false }: { classes: TrialClassOption[]; copy: Copy; hideHeading?: boolean }) {
   const tr = useT();
@@ -39,7 +61,8 @@ export function TrialForm({ classes, copy, hideHeading = false }: { classes: Tri
 
   const current = classes.find((c) => c.slug === classSlug);
   const dates = current?.dates ?? [];
-  const dateValue = dates.some((d) => d.date === date) ? date : (dates[0]?.date ?? "");
+  const open = dates.filter((d) => !d.status);
+  const dateValue = open.some((d) => d.date === date) ? date : (open[0]?.date ?? "");
   const e = state.fieldErrors ?? {};
 
   if (state.status === "email" && state.email) {
@@ -89,7 +112,7 @@ export function TrialForm({ classes, copy, hideHeading = false }: { classes: Tri
         error={e.phone}
       />
       <GuardianFields values={state.values} errors={e} />
-      <SelectField
+      <Select
         label={tr.trial.class}
         name="classSlug"
         value={classSlug}
@@ -97,16 +120,16 @@ export function TrialForm({ classes, copy, hideHeading = false }: { classes: Tri
           setClassSlug(v);
           setDate("");
         }}
-        options={classes.map((c) => ({ value: c.slug, label: c.label }))}
+        options={classes.map((c) => ({ value: c.slug, label: c.title, sub: c.label.replace(`${c.title} · `, "") }))}
         error={e.classSlug}
       />
-      {dates.length ? (
-        <SelectField
+      {open.length ? (
+        <Select
           label={tr.trial.date}
           name="date"
           value={dateValue}
           onChange={setDate}
-          options={dates.map((d) => ({ value: d.date, label: `${d.label} · ${d.start}` }))}
+          options={dates.map((d) => dateOption(d, tr))}
           error={e.date}
         />
       ) : (
@@ -116,7 +139,7 @@ export function TrialForm({ classes, copy, hideHeading = false }: { classes: Tri
       <NewsletterOptIn />
       <Honeypot />
       <FormMessage status={state.status} message={state.message} />
-      <button type="submit" disabled={pending || !dates.length} className="btn-light mt-2 w-full disabled:opacity-60">
+      <button type="submit" disabled={pending || !open.length} className="btn-light mt-2 w-full disabled:opacity-60">
         {pending ? tr.form.booking : copy.submit}
       </button>
     </form>

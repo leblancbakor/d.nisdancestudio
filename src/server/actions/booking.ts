@@ -90,7 +90,7 @@ export async function bookTrial(
   // Re-check the date live: the form's list can be up to 15 minutes old.
   const { classes } = await getTrialOptionsNow(lang);
   const cls = classes.find((c) => c.slug === input.classSlug);
-  const occ = cls?.dates.find((d) => d.date === input.date);
+  const occ = cls?.dates.find((d) => d.date === input.date && !d.status);
   if (!cls || !occ) {
     return {
       status: "error",
@@ -215,7 +215,7 @@ export async function bookTrial(
         to: notificationEmail,
         replyTo: input.email,
         subject: `Trial booked: ${input.name} · ${cls.title} · ${occ.label}`,
-        text: `${input.name}\n${input.email}${input.phone ? `\n${input.phone}` : ""}\n\n${cls.title}, ${occ.label} ${occ.start}${g.lines.join("\n")}`,
+        text: `${input.name}\n${input.email}${input.phone ? `\n${input.phone}` : ""}\n\n${cls.title}, ${occ.label} ${occ.start}${g.lines.length ? `\n\n${g.lines.join("\n")}` : ""}`,
       }),
       g.guardian
         ? sendMail({

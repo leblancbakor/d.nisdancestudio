@@ -8,7 +8,7 @@ Status: **Live** (on the site) · **Branch** (built, not merged) · **Parked** (
 
 ---
 
-## 2026-12-15 · Form dropdowns · Open
+## 2026-12-15 · Form dropdowns · Live (A)
 
 The class, date and plan dropdowns are the browser's plain select boxes. Three directions:
 
@@ -16,6 +16,15 @@ The class, date and plan dropdowns are the browser's plain select boxes. Three d
 | --- | --- | --- |
 | ![](docs/design/2026-12-15-dropdown-a.jpg) | ![](docs/design/2026-12-15-dropdown-b.jpg) | ![](docs/design/2026-12-15-dropdown-c.jpg) |
 | Same layout as now, but our own styled list with extra info per option (spots left, closed days). | Classes as tiles, dates as big date blocks in a swipeable row. Fewest taps on a phone. | The chosen class collapses into a summary; dates as a list with times. Calm and clear. |
+
+B was also mocked up with spots left on every date block. Dinan chose **A**. Built for the class,
+date, plan and "What for?" fields: closed days and full dates stay in the list (greyed out,
+with the reason), dates with 3 or fewer spots get a highlighted "3 spots left", the others
+show "8 spots". Works with the keyboard and screen readers.
+
+| Live, desktop | Live, phone |
+| --- | --- |
+| ![](docs/design/2026-12-15-dropdown-a-live-desktop.jpg) | ![](docs/design/2026-12-15-dropdown-a-live-phone.jpg) |
 
 ## 2026-12-15 · Dutch version · Branch `dutch-version`
 
@@ -27,6 +36,17 @@ only inside the menu (too hidden).
 | Header switch | Suggestion bar, phone | Suggestion bar, desktop |
 | --- | --- | --- |
 | ![](docs/design/2026-12-15-dutch-home.jpg) | ![](docs/design/2026-12-15-dutch-suggest-mobile.jpg) | ![](docs/design/2026-12-15-dutch-suggest-desktop.jpg) |
+
+## 2026-12-15 · Founder bio in two columns (desktop) · Live
+
+With the real bio (five paragraphs) the text ran far past the photo. On large
+screens the bio now flows over two columns and the photo column is a bit
+narrower; tablets and phones keep one column. The intro text stays one column
+(the earlier concept put both in columns).
+
+| Before (top) / after (bottom), 1440 wide | 1920 wide |
+| --- | --- |
+| ![](docs/design/2026-12-15-about-founder-columns-1440.jpg) | ![](docs/design/2026-12-15-about-founder-columns-1920.jpg) |
 
 ## 2026-12-15 · Under-18 sign-ups · Live
 
@@ -82,9 +102,9 @@ choice cards** (free trial or regular classes), with the class times beside the 
 | --- | --- | --- | --- | --- |
 | ![](docs/design/2026-12-04-signup-current.jpg) | ![](docs/design/2026-12-04-signup-concept-a.jpg) | ![](docs/design/2026-12-04-signup-concept-b.jpg) | ![](docs/design/2026-12-04-signup-concept-c.jpg) | ![](docs/design/2026-12-04-signup-final-c.jpg) |
 
-## 2026-12-04 · About page in two columns (desktop) · Parked (branch `about-two-columns`)
+## 2026-12-04 · About page in two columns (desktop) · Partly live
 
-Intro and founder bio side by side on large screens. Waiting for the final texts.
+First concept: intro and founder bio in columns. On 15 Dec only the founder bio went live (see above); the intro stays one column.
 
 | Intro, before / after | Founder, before / after |
 | --- | --- |
