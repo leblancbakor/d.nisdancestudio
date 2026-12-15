@@ -6,6 +6,7 @@ import { Closing } from "@/components/ui/Closing";
 import { Intro, PageHeader } from "@/components/ui/PageHeader";
 import { getCommunityPage, getSiteSettings } from "@/lib/content";
 import { Rich } from "@/components/ui/Rich";
+import { SpotifyEmbed } from "@/components/ui/SpotifyEmbed";
 import { pageMetadata } from "@/lib/seo";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -94,6 +95,27 @@ export default async function CommunityPage() {
           </div>
         </div>
       </section>
+
+      {page.music.playlist ? (
+        <section
+          id="music"
+          aria-labelledby="music-title"
+          className="flex scroll-mt-24 flex-col gap-6 px-gutter pb-16 md:grid md:grid-cols-[5fr_7fr] md:items-start md:gap-20 md:px-gutter-lg md:pb-[120px]"
+        >
+          <div className="flex flex-col gap-4 md:gap-6">
+            <h2 id="music-title" className="t-display text-[34px] leading-[0.98] md:text-[56px] md:leading-[0.95] md:tracking-[-0.03em]">
+              {page.music.heading}
+            </h2>
+            {page.music.script ? (
+              <p data-script className="t-script self-start text-2xl md:text-[30px]">
+                {page.music.script}
+              </p>
+            ) : null}
+            {page.music.body ? <p className="max-w-[440px] text-[15px] leading-[1.55] text-muted md:text-base md:leading-[1.6]"><Rich text={page.music.body} /></p> : null}
+          </div>
+          <SpotifyEmbed url={page.music.playlist} title={`${page.music.heading} playlist on Spotify`} />
+        </section>
+      ) : null}
 
       {page.opportunities.length ? (
         <section

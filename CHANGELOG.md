@@ -5,10 +5,12 @@ Every change to the site, newest first. The full detail of each change is in the
 
 ## 2026-12-15
 
+- **Spotify players live on main:** only one player plays at a time. Starting a playlist pauses any other player on the page (Spotify iFrame API). Players load when they come near the screen; if Spotify's script is blocked, a plain player still shows.
 - **README:** intro describing the site, link to the live site and the stack.
 
 ## 2026-12-14
 
+- **Spotify players (concept, branch `spotify-embed`):** Community page gets a "What we dance to" section with Spotify's own player (Community → Music (Spotify) → Spotify link). Each class can have its own playlist (Classes → Class playlist), shown as a compact player under the class text. Empty link means nothing shows.
 - **KvK number in the footer:** new field Site settings → Contact → KvK number (8 digits), shown as "KvK 99845539" under the legal links in the footer, on desktop and mobile. It's also given to Google in the studio's business details.
 
 ## 2026-12-07

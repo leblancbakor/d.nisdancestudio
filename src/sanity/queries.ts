@@ -27,6 +27,7 @@ export const CLASSES_QUERY = defineQuery(`*[_type == "danceClass"] | order(order
   _id, title, shortTitle, "slug": slug.current, level, levelLabel, tagline, description,
   image${image},
   "previewUrl": previewVideo.asset->url,
+  playlist,
   "slots": *[_type == "scheduleSlot" && active != false && references(^._id)] | order(weekday asc, start asc){ weekday, start, end }
 }`);
 
