@@ -5,6 +5,7 @@ Every change to the site, newest first. The full detail of each change is in the
 
 ## 2026-12-15
 
+- **Design log:** new `DESIGN-LOG.md` with every visual change and the concepts behind it (screenshots in `docs/design/`), starting with what we still had from earlier rounds. New concepts and design changes get an entry there too.
 - **SEO, alt texts:** every image now has alt text. The alt filled in Sanity wins; when it's empty the site uses a descriptive default (e.g. "K-pop dance class at D.NIS Dance Studio in Leeuwarden"). Class cards, Instagram and TikTok thumbnails, opportunity and Book us tiles, the logo and the menu background no longer have empty alts.
 - **SEO, home h1:** reads "D.NIS Dance Studio · Dance classes in Leeuwarden" (was "D.NISDANCESTUDIO", the logo lines without spaces). Looks the same on screen.
 - **Under 18 sign-ups:** trial and sign-up forms ask for age. Under 18 opens fields for the parent or legal guardian (name, email, phone) and a permission box; all required. Saved in Supabase (run `supabase/migrations/0005_guardians.sql`), included in the studio email, and the guardian gets their own confirmation. Admin: new **Under 18** tab with each minor and their guardian, plus an "Under 18" tag in Trial classes and Sign-ups.
