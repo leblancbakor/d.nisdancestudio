@@ -4,7 +4,7 @@ How the look and feel of dnisdancestudio.nl changes over time. Each entry has
 the concepts we compared, what we picked and why, with screenshots in
 [`docs/design/`](docs/design). Code changes are in [CHANGELOG.md](CHANGELOG.md).
 
-Status: **Live** (on the site) · **Branch** (built, not merged) · **Parked** (decided to wait) · **Open** (concepts, no choice yet)
+Status: **Live** (on the site) · **Branch** (built, not merged) · **Parked** (decided to wait) · **Open** (concepts, no choice yet; none at the moment)
 
 ---
 
@@ -16,9 +16,9 @@ placeholders stay in capitals.
 
 ![](docs/design/2026-12-15-typed-text-casing.jpg)
 
-## 2026-12-15 · Form dropdowns · Live (A)
+## 2026-12-15 · Form dropdowns · Live: Dinan chose A
 
-The class, date and plan dropdowns are the browser's plain select boxes. Three directions:
+**Decided: A is live on the site.** Before, the class, date and plan dropdowns were the browser's plain select boxes. The three directions we compared:
 
 | A · Custom dropdown | B · Tap to pick (no dropdowns) | C · List, then summary |
 | --- | --- | --- |
