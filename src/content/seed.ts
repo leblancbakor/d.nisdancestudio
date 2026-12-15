@@ -130,6 +130,7 @@ export const seedDocuments: Doc[] = [
     _type: "danceClass",
     title: "Urban Experienced",
     shortTitle: "Urban Exp.",
+    playlist: "https://open.spotify.com/playlist/37i9dQZF1DWY4xHQp97fN6",
     slug: slug("urban-experienced"),
     level: "experienced",
     levelLabel: "Experienced",

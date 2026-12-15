@@ -5,6 +5,7 @@ Every change to the site, newest first. The full detail of each change is in the
 
 ## 2026-12-15
 
+- **Spotify players live on main:** only one player plays at a time. Starting a playlist pauses any other player on the page (Spotify iFrame API). Players load when they come near the screen; if Spotify's script is blocked, a plain player still shows.
 - **README:** intro describing the site, link to the live site and the stack.
 
 ## 2026-12-14
