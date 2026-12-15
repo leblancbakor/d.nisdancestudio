@@ -33,8 +33,23 @@ export function TextField({
   placeholder,
   required,
   defaultValue,
+  value,
+  onChange,
+  min,
+  max,
   ...rest
-}: Base & { type?: string; autoComplete?: string; placeholder?: string; required?: boolean; defaultValue?: string }) {
+}: Base & {
+  type?: string;
+  autoComplete?: string;
+  placeholder?: string;
+  required?: boolean;
+  defaultValue?: string;
+  /** Controlled value (with onChange); otherwise defaultValue. */
+  value?: string;
+  onChange?: (v: string) => void;
+  min?: string;
+  max?: string;
+}) {
   const id = useId();
   return (
     <Wrap id={id} {...rest}>
@@ -45,10 +60,12 @@ export function TextField({
         autoComplete={autoComplete}
         placeholder={placeholder}
         required={required}
-        defaultValue={defaultValue}
+        {...(value !== undefined ? { value, onChange: (e: React.ChangeEvent<HTMLInputElement>) => onChange?.(e.target.value) } : { defaultValue })}
+        min={min}
+        max={max}
         aria-invalid={rest.error ? true : undefined}
         aria-describedby={describedBy(id, rest.error, rest.hint)}
-        className={control}
+        className={`${control} ${type === "date" ? "[color-scheme:dark]" : ""}`}
       />
     </Wrap>
   );

@@ -209,7 +209,7 @@ export async function bookTrial(
         to: notificationEmail,
         replyTo: input.email,
         subject: `Trial booked: ${input.name} · ${cls.title} · ${occ.label}`,
-        text: `${input.name}\n${input.email}${input.phone ? `\n${input.phone}` : ""}\n\n${cls.title}, ${occ.label} ${occ.start}${g.lines.join("\n")}`,
+        text: `${input.name}\n${input.email}${input.phone ? `\n${input.phone}` : ""}\n\n${cls.title}, ${occ.label} ${occ.start}${g.lines.length ? `\n\n${g.lines.join("\n")}` : ""}`,
       }),
       g.guardian
         ? sendMail({

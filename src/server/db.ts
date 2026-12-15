@@ -15,20 +15,29 @@ export function db() {
 
 /**
  * Insert that survives a not-yet-run migration: if the database doesn't have
- * one of the newer optional columns yet, retry without them, so a sign-up is
- * never lost over a missing column.
+ * one of the newer optional columns yet, retry without that column (or, if
+ * the error doesn't say which, without all of them), so a sign-up is never
+ * lost over a missing column.
  */
 export async function insertCompat<T extends { error: { code?: string; message: string } | null }>(
   row: Record<string, unknown>,
   optional: string[],
   run: (row: Record<string, unknown>) => PromiseLike<T>,
 ): Promise<T> {
-  const first = await run(row);
-  if (first.error && (first.error.code === "PGRST204" || first.error.code === "42703")) {
-    console.warn("[db] column missing, run the latest supabase/migrations file:", first.error.message);
-    const slim = { ...row };
-    for (const k of optional) delete slim[k];
-    return run(slim);
+  let current = { ...row };
+  let result = await run(current);
+  for (let i = 0; i <= optional.length; i++) {
+    const err = result.error;
+    if (!err || (err.code !== "PGRST204" && err.code !== "42703")) return result;
+    console.warn("[db] column missing, run the latest supabase/migrations file:", err.message);
+    // PGRST204: "Could not find the 'dob' column of …"; 42703: 'column "dob" … does not exist'
+    const col = err.message.match(/'([a-z_]+)' column|column "?(?:[a-z_]+\.)?([a-z_]+)"? /)?.slice(1).find(Boolean);
+    const next = { ...current };
+    if (col && optional.includes(col) && col in next) delete next[col];
+    else for (const k of optional) delete next[k];
+    if (Object.keys(next).length === Object.keys(current).length) return result;
+    current = next;
+    result = await run(current);
   }
-  return first;
+  return result;
 }
