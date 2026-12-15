@@ -34,7 +34,7 @@ show "8 spots". Works with the keyboard and screen readers.
 | --- | --- |
 | ![](docs/design/2026-12-15-dropdown-a-live-desktop.jpg) | ![](docs/design/2026-12-15-dropdown-a-live-phone.jpg) |
 
-## 2026-12-15 · Dutch version · Branch `dutch-version`
+## 2026-12-15 · Dutch version · Live
 
 Whole site in Dutch under `/nl`. Picked **A + C** from three switch concepts:
 an "EN / NL" switch in the header, plus a one-time suggestion bar for visitors
