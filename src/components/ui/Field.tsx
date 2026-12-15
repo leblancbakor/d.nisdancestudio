@@ -2,8 +2,10 @@
 
 import { useId } from "react";
 
+// What people type shows exactly as typed (so they can check the capitals in
+// their name and email); placeholders keep the site's all-caps style.
 const control =
-  "min-h-[52px] w-full border border-white/35 bg-ground/35 px-4 text-[15px] tracking-[0.04em] text-white placeholder:text-white/45 focus:border-sky focus:outline-none aria-[invalid=true]:border-[#ff9b8a]";
+  "min-h-[52px] w-full border border-white/35 bg-ground/35 px-4 text-[15px] normal-case tracking-[0.02em] text-white placeholder:uppercase placeholder:tracking-[0.04em] placeholder:text-white/45 focus:border-sky focus:outline-none aria-[invalid=true]:border-[#ff9b8a]";
 
 type Base = { label: string; name: string; error?: string; hint?: string; className?: string };
 

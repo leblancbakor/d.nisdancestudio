@@ -8,6 +8,14 @@ Status: **Live** (on the site) · **Branch** (built, not merged) · **Parked** (
 
 ---
 
+## 2026-12-15 · Typed text no longer in capitals · Live
+
+Everything on the site is in capitals, including what people typed, so they couldn't check
+the capitals in their name or email. Now typed text shows exactly as typed; labels and
+placeholders stay in capitals.
+
+![](docs/design/2026-12-15-typed-text-casing.jpg)
+
 ## 2026-12-15 · Form dropdowns · Live (A)
 
 The class, date and plan dropdowns are the browser's plain select boxes. Three directions:
