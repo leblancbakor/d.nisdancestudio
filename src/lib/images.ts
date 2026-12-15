@@ -24,7 +24,8 @@ const LOCAL = /\/public(\/media\/[^"]+)$/;
 
 export function resolveImage(img: SanityImage, fallbackAlt = ""): ResolvedImage | null {
   if (!img) return null;
-  const alt = img.alt ?? fallbackAlt;
+  // Editor's alt text wins; otherwise a descriptive default, so no image goes without one.
+  const alt = img.alt?.trim() || fallbackAlt;
   const position = img.hotspot
     ? `${Math.round(img.hotspot.x * 100)}% ${Math.round(img.hotspot.y * 100)}%`
     : undefined;

@@ -92,7 +92,7 @@ export default async function BookUsPage() {
               >
                 {o.image ? (
                   <>
-                    <CmsImage image={o.image} alt="" sizes="(min-width: 1024px) 33vw, (min-width: 768px) 50vw, 100vw" />
+                    <CmsImage image={o.image} sizes="(min-width: 1024px) 33vw, (min-width: 768px) 50vw, 100vw" />
                     <div aria-hidden="true" className="absolute inset-0 bg-ground/70" />
                   </>
                 ) : null}

@@ -3,7 +3,7 @@ import { CmsImage } from "@/components/ui/CmsImage";
 import { HoverVideo } from "@/components/ui/HoverVideo";
 import { SectionHeader } from "@/components/ui/SectionHeader";
 import type { NavLink } from "@/content/types";
-import type { DanceClass } from "@/lib/content";
+import { ALT, type DanceClass } from "@/lib/content";
 import { timeRange, weekdayName } from "@/lib/format";
 import { resolveImage } from "@/lib/images";
 
@@ -32,8 +32,7 @@ export function ClassesSection({ title, link, classes }: Props) {
                 className="group relative flex h-[380px] flex-col justify-end gap-1.5 overflow-hidden bg-surface p-5 hover:text-white md:h-[clamp(420px,39vw,560px)] md:gap-2 md:p-7"
               >
                 <CmsImage
-                  image={resolveImage(c.image)}
-                  alt=""
+                  image={resolveImage(c.image, ALT.danceClass(c.title))}
                   sizes="(min-width: 768px) 33vw, 260px"
                   position="50% 40%"
                   className="transition-transform duration-700 ease-out-expo group-hover:scale-[1.04]"

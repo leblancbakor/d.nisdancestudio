@@ -53,7 +53,7 @@ export const MenuOverlay = forwardRef<HTMLDivElement, MenuOverlayProps>(
               src={hero.video.mp4}
             />
           ) : (
-            <Image src={hero.still.src} alt="" fill sizes="100vw" className="scale-125 object-cover opacity-40 blur-2xl" />
+            <Image src={hero.still.src} alt={hero.still.alt || "D.NIS Dance Studio"} fill sizes="100vw" className="scale-125 object-cover opacity-40 blur-2xl" />
           )}
           <div className="absolute inset-0 bg-brand-blue/70" />
         </div>

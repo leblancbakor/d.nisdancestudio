@@ -48,7 +48,7 @@ export function SocialSection({ heading, social, photos, tiktok = [] }: Props) {
               >
                 <Image
                   src={p.src}
-                  alt=""
+                  alt={p.alt || "Dancers at D.NIS Dance Studio in Leeuwarden"}
                   fill
                   unoptimized={isExternalImage(p.src)}
                   sizes="(min-width: 768px) 25vw, 50vw"
@@ -76,7 +76,7 @@ export function SocialSection({ heading, social, photos, tiktok = [] }: Props) {
                 >
                   <Image
                     src={v.thumb}
-                    alt=""
+                    alt={v.title || "D.NIS Dance Studio dance video on TikTok"}
                     fill
                     unoptimized
                     sizes="(min-width: 768px) 25vw, 46vw"

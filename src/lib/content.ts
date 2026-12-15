@@ -46,11 +46,22 @@ type RawSettings = {
   };
 } | null;
 
+/** Default alt texts, used when an image has none in Sanity. */
+export const ALT = {
+  hero: "Dancers in class at D.NIS Dance Studio in Leeuwarden",
+  social: "Dancers at D.NIS Dance Studio in Leeuwarden",
+  community: "The D.NIS Dance Studio community in Leeuwarden",
+  about: "Dance class at D.NIS Dance Studio in Leeuwarden, Friesland",
+  danceClass: (title: string) => `${title} dance class at D.NIS Dance Studio in Leeuwarden`,
+  person: (name: string, role?: string) => `${name}${role ? `, ${role.toLowerCase()}` : ""} at D.NIS Dance Studio`,
+  feature: (title: string) => `${title} at D.NIS Dance Studio`,
+};
+
 // Local test still from the wireframes, used until a hero is uploaded.
-const DEFAULT_HERO: Media = { src: "/media/hero-still.jpg", alt: "", width: 1318, height: 518 };
+const DEFAULT_HERO: Media = { src: "/media/hero-still.jpg", alt: ALT.hero, width: 1318, height: 518 };
 
 const toMedia = (img: SanityImage, width = 2400): Media | null => {
-  const r = resolveImage(img);
+  const r = resolveImage(img, ALT.hero);
   if (!r) return null;
   const d = img?.dimensions;
   return { src: r.src, alt: r.alt, width: d?.width ?? width, height: d?.height ?? Math.round(width * 0.5625) };
@@ -336,14 +347,14 @@ export async function getHomePage() {
       ? {
           name: f.person.name,
           label: f.person.label ?? f.person.role ?? "",
-          portrait: resolveImage(f.person.portrait, f.person.name),
+          portrait: resolveImage(f.person.portrait, ALT.person(f.person.name, f.person.label ?? f.person.role)),
           teaser: f.teaser ?? f.person.bio?.[0] ?? "",
           link: linkOrNull(f.link),
         }
       : null,
     socialHeading: h?.socialHeading ?? "",
     socialPhotos: (h?.socialFallback ?? [])
-      .map((img) => resolveImage(img))
+      .map((img) => resolveImage(img, ALT.social))
       .filter((x): x is ResolvedImage => !!x),
     tiktokVideos: (h?.tiktokVideos ?? []).filter(Boolean).slice(0, 4),
   };
@@ -384,7 +395,7 @@ const features = (f?: RawFeature[] | null) =>
       key: x._key ?? String(i),
       title: x.title!,
       body: x.body ?? "",
-      image: resolveImage(x.image),
+      image: resolveImage(x.image, ALT.feature(x.title!)),
       highlight: !!x.highlight,
     }));
 
@@ -454,14 +465,14 @@ export async function getAboutPage() {
     header: header(p.header, "About us"),
     introHeading: (p.introHeading as string) ?? "",
     introBody: paragraphs(p.introBody as string[]),
-    photo: resolveImage(p.photo as SanityImage),
+    photo: resolveImage(p.photo as SanityImage, ALT.about),
     photoCaption: (p.photoCaption as string) ?? "",
     pillars: features(p.pillars as RawFeature[]),
     founder: f
       ? {
           name: f.name,
           role: f.role ?? "",
-          portrait: resolveImage(f.portrait, f.name),
+          portrait: resolveImage(f.portrait, ALT.person(f.name, f.label ?? f.role)),
           bio: paragraphs(f.bio),
         }
       : null,
@@ -478,7 +489,7 @@ export async function getCommunityPage() {
     seo: seo(p, header(p.header, "Community").title),
     header: header(p.header, "Community"),
     watermark: (p.watermark as string) ?? "",
-    photo: resolveImage(p.photo as SanityImage),
+    photo: resolveImage(p.photo as SanityImage, ALT.community),
     primary: linkOrNull(p.primary as NavLink),
     secondary: linkOrNull(p.secondary as NavLink),
     groupChat: {

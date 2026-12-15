@@ -34,7 +34,7 @@ export function Logo({
     >
       {src ? (
         // eslint-disable-next-line @next/next/no-img-element -- SVG of unknown aspect ratio
-        <img src={src} alt="" aria-hidden="true" className={size === "nav" ? "h-10 w-auto md:h-12" : "h-11 w-auto md:h-12"} />
+        <img src={src} alt={`${lines.join(" ")} logo`} className={size === "nav" ? "h-10 w-auto md:h-12" : "h-11 w-auto md:h-12"} />
       ) : (
         <span aria-hidden="true" className={`t-loud block leading-[0.86] ${lineSize}`} style={lineSpacing ? { lineHeight: lineSpacing } : undefined}>
           {lines.map((line) => (

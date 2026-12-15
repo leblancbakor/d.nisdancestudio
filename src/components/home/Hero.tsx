@@ -67,11 +67,13 @@ export function Hero({ hero, logoLines, lineSpacing, home }: Props) {
 
           {/* Mobile wordmark (desktop: visually hidden, still the page h1). */}
           <h1 className="t-loud absolute inset-x-gutter top-[calc(104px+var(--announce-h,0px))] text-[clamp(60px,21.5vw,84px)] leading-none md:sr-only" style={lineSpacing ? { lineHeight: lineSpacing } : undefined}>
+            {/* Spaces between the lines so the heading reads "D.NIS Dance Studio", not "D.NISDANCESTUDIO". */}
             {logoLines.map((l) => (
               <span key={l} className="block">
-                {l}
+                {l}{" "}
               </span>
             ))}
+            <span className="sr-only">· Dance classes in Leeuwarden</span>
           </h1>
 
           {heroScript ? (
