@@ -16,6 +16,7 @@ type Search = Promise<{
 const TABS = [
   { id: "trials", label: "Trial classes" },
   { id: "signups", label: "Sign-ups" },
+  { id: "minors", label: "Under 18" },
   { id: "messages", label: "Messages" },
   { id: "newsletter", label: "Newsletter" },
   { id: "stats", label: "Visitors" },
@@ -125,6 +126,8 @@ async function Gate({ searchParams }: { searchParams: Search }) {
         <Trials showPast={past === "1"} />
       ) : tab === "signups" ? (
         <Signups archived={archived === "1"} />
+      ) : tab === "minors" ? (
+        <Minors />
       ) : tab === "newsletter" ? (
         <Newsletter />
       ) : tab === "stats" ? (
@@ -149,7 +152,7 @@ type Trial = {
   start_time: string;
   status: "booked" | "attended" | "no_show" | "cancelled";
   newsletter?: boolean;
-};
+} & Guardian;
 
 async function Trials({ showPast }: { showPast: boolean }) {
   const t = today();
@@ -217,6 +220,7 @@ async function Trials({ showPast }: { showPast: boolean }) {
                       </>
                     ) : null}
                     {r.newsletter ? <NewsTag /> : null}
+                {r.is_minor ? <MinorTag /> : null}
                   </p>
                   <p className="text-xs text-faint">
                     Booked {when(r.created_at)}
@@ -344,7 +348,7 @@ type Order = {
   mollie_payment_id: string | null;
   phone?: string | null;
   newsletter?: boolean;
-};
+} & Guardian;
 
 const ORDER_LABEL: Record<string, string> = {
   open: "Not paid yet",
@@ -406,6 +410,7 @@ async function Signups({ archived }: { archived: boolean }) {
                   </>
                 ) : null}
                 {r.newsletter ? <NewsTag /> : null}
+                {r.is_minor ? <MinorTag /> : null}
               </p>
               {r.classes?.length ? (
                 <p className="text-sm text-muted">{r.classes.join(", ")}</p>
@@ -509,6 +514,128 @@ async function Messages({ archived }: { archived: boolean }) {
             {canArchive ? (
               <ArchiveButton table="messages" id={r.id} archived={archived} />
             ) : null}
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}
+
+/* ---------- Under 18: trial bookings and sign-ups with their guardian ---------- */
+
+type Guardian = {
+  is_minor?: boolean;
+  guardian_name?: string | null;
+  guardian_email?: string | null;
+  guardian_phone?: string | null;
+  guardian_consent_at?: string | null;
+};
+
+async function Minors() {
+  const sb = db()!;
+  const [t, o] = await Promise.all([
+    sb
+      .from("trial_bookings")
+      .select("*")
+      .eq("is_minor", true)
+      .order("created_at", { ascending: false })
+      .limit(500),
+    sb
+      .from("orders")
+      .select("*")
+      .eq("is_minor", true)
+      .order("created_at", { ascending: false })
+      .limit(500),
+  ]);
+  const missing = [t.error, o.error].find(
+    (e) => e && (e.code === "42703" || /is_minor/.test(e.message)),
+  );
+  if (missing) {
+    return (
+      <Notice
+        title="One step left"
+        body="Run supabase/migrations/0005_guardians.sql once in Supabase to save guardian details for under-18 sign-ups."
+      />
+    );
+  }
+  const err = t.error || o.error;
+  if (err) return <Notice title="Couldn't load" body={err.message} />;
+
+  const rows = [
+    ...((t.data ?? []) as Trial[]).map((r) => ({
+      ...r,
+      kind: "Free trial",
+      what: `${r.class_title} · ${day(r.class_date)} ${r.start_time}`,
+      archived: false,
+    })),
+    ...((o.data ?? []) as (Order & { archived?: boolean })[]).map((r) => ({
+      ...r,
+      kind: "Sign-up",
+      what: `${r.plan_title}${r.classes?.length ? ` · ${r.classes.join(", ")}` : ""}`,
+      archived: !!r.archived,
+    })),
+  ]
+    .filter((r) => !r.archived)
+    .sort((a, b) => b.created_at.localeCompare(a.created_at));
+
+  return (
+    <section className="flex flex-col gap-6">
+      <p className="text-sm text-muted">
+        Under-18 trial bookings and sign-ups, with the parent or guardian who
+        signed them up: {rows.length}
+      </p>
+      {!rows.length ? <Empty text="No under-18 sign-ups yet." /> : null}
+      <ul className="flex flex-col">
+        {rows.map((r) => (
+          <li
+            key={`${r.kind}-${r.id}`}
+            className="grid gap-4 border-t border-hairline py-5 md:grid-cols-2 md:gap-10"
+          >
+            <div className="flex flex-col gap-1">
+              <p className="text-xs tracking-[0.12em] text-sky">{r.kind}</p>
+              <p className="text-base text-white">{r.name}</p>
+              <p className="text-sm text-muted">{r.what}</p>
+              <p className="text-sm normal-case text-muted">
+                <a href={`mailto:${r.email}`} className="hover:text-sky">
+                  {r.email}
+                </a>
+                {r.phone ? (
+                  <>
+                    {" · "}
+                    <a href={waLink(r.phone)} className="hover:text-sky">
+                      {r.phone}
+                    </a>
+                  </>
+                ) : null}
+              </p>
+              <p className="text-xs text-faint">{when(r.created_at)}</p>
+            </div>
+            <div className="flex flex-col gap-1 border-l-2 border-sky pl-4">
+              <p className="text-xs tracking-[0.12em] text-sky">
+                Parent or guardian
+              </p>
+              <p className="text-base text-white">{r.guardian_name || "Not filled in"}</p>
+              <p className="text-sm normal-case text-muted">
+                {r.guardian_email ? (
+                  <a href={`mailto:${r.guardian_email}`} className="hover:text-sky">
+                    {r.guardian_email}
+                  </a>
+                ) : null}
+                {r.guardian_phone ? (
+                  <>
+                    {" · "}
+                    <a href={waLink(r.guardian_phone)} className="hover:text-sky">
+                      {r.guardian_phone}
+                    </a>
+                  </>
+                ) : null}
+              </p>
+              <p className="text-xs text-faint">
+                {r.guardian_consent_at
+                  ? `Gave permission ${when(r.guardian_consent_at)}`
+                  : "No permission recorded"}
+              </p>
+            </div>
           </li>
         ))}
       </ul>
@@ -836,6 +963,17 @@ function NewsTag() {
     <span className="ml-2 rounded-full border border-sky/60 px-2 py-0.5 text-[10px] tracking-[0.1em] text-sky">
       Newsletter
     </span>
+  );
+}
+
+function MinorTag() {
+  return (
+    <Link
+      href="/admin?tab=minors"
+      className="ml-2 rounded-full border border-[#ffb4a8]/70 px-2 py-0.5 text-[10px] tracking-[0.1em] text-[#ffd8d1] hover:border-[#ffb4a8]"
+    >
+      Under 18
+    </Link>
   );
 }
 

@@ -8,6 +8,7 @@ import { idle } from "@/server/actions/types";
 import { useNoResetSubmit } from "./useNoResetSubmit";
 import { Rich } from "@/components/ui/Rich";
 import { EmailHandoff } from "./EmailHandoff";
+import { GuardianFields } from "./GuardianFields";
 
 type Copy = { heading?: string; body?: string; submit?: string; success?: string };
 
@@ -85,6 +86,7 @@ export function TrialForm({ classes, copy, hideHeading = false }: { classes: Tri
         defaultValue={state.values?.phone}
         error={e.phone}
       />
+      <GuardianFields values={state.values} errors={e} />
       <SelectField
         label="Class"
         name="classSlug"

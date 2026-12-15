@@ -8,6 +8,7 @@ import { idle } from "@/server/actions/types";
 import { useNoResetSubmit } from "./useNoResetSubmit";
 import { Rich } from "@/components/ui/Rich";
 import { EmailHandoff } from "./EmailHandoff";
+import { GuardianFields } from "./GuardianFields";
 
 export type PlanOption = {
   sku: string;
@@ -128,6 +129,7 @@ export function RegularForm({
       <TextField label="Name" name="name" autoComplete="name" placeholder="Your name" required defaultValue={state.values?.name} error={e.name} />
       <TextField label="Email" name="email" type="email" autoComplete="email" placeholder="you@email.com" required defaultValue={state.values?.email} error={e.email} />
       <TextField label="Phone (WhatsApp)" name="phone" type="tel" autoComplete="tel" placeholder="+31 6 12345678" required defaultValue={state.values?.phone} error={e.phone} />
+      <GuardianFields values={state.values} errors={e} />
 
       {!paymentsOnline ? (
         <p className="text-sm leading-[1.5] tracking-[0.04em] text-white/70">

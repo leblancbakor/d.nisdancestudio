@@ -14,6 +14,7 @@ import { getTrialOptionsNow, TRIAL_COUNTS_TAG } from "@/lib/booking";
 import { siteUrl } from "@/lib/site";
 import { demoMode, has, paymentsOnline } from "../config";
 import { handoff } from "../handoff";
+import { GUARDIAN_COLUMNS, readGuardian } from "../guardian";
 import { db, insertCompat } from "../db";
 import { sendMail } from "../email";
 import { euros, mollie, webhookUrl } from "../mollie";
@@ -57,7 +58,7 @@ export async function bookTrial(
   _prev: FormState,
   fd: FormData,
 ): Promise<FormState> {
-  const values = {
+  const base = {
     name: text(fd, "name"),
     email: text(fd, "email"),
     phone: text(fd, "phone"),
@@ -66,13 +67,15 @@ export async function bookTrial(
   };
   if (isBot(fd)) return { status: "success", message: "Thanks!" };
 
-  const parsed = trialSchema.safeParse(values);
+  const parsed = trialSchema.safeParse(base);
+  const { values: gValues, result: g } = readGuardian(fd);
+  const values = { ...base, ...gValues };
   const newsletter = wantsNewsletter(fd);
-  if (!parsed.success) {
+  if (!parsed.success || !g.ok) {
     return {
       status: "error",
       message: "Check the highlighted fields.",
-      fieldErrors: fieldErrors(parsed.error),
+      fieldErrors: { ...(parsed.success ? {} : fieldErrors(parsed.error)), ...(g.ok ? {} : g.errors) },
       values,
     };
   }
@@ -106,8 +109,9 @@ export async function bookTrial(
           class_date: occ.date,
           start_time: occ.start,
           newsletter,
+          ...g.columns,
         },
-        ["newsletter"],
+        ["newsletter", ...GUARDIAN_COLUMNS],
         (row) => sb.from("trial_bookings").insert(row),
       );
       if (error?.code === "23505") {
@@ -129,6 +133,7 @@ export async function bookTrial(
       `Newsletter: ${newsletter ? "yes" : "no"}`,
       `Class: ${cls.title}`,
       `Date: ${occ.label}, ${occ.start} – ${occ.end}`,
+      ...g.lines,
       "",
       `Sent from ${siteUrl}`,
     ].filter((l) => l !== null);
@@ -157,8 +162,9 @@ export async function bookTrial(
         class_date: occ.date,
         start_time: occ.start,
         newsletter,
+        ...g.columns,
       },
-      ["newsletter"],
+      ["newsletter", ...GUARDIAN_COLUMNS],
       (row) => sb.from("trial_bookings").insert(row),
     );
     if (error?.code === "23505") {
@@ -203,8 +209,16 @@ export async function bookTrial(
         to: notificationEmail,
         replyTo: input.email,
         subject: `Trial booked: ${input.name} · ${cls.title} · ${occ.label}`,
-        text: `${input.name}\n${input.email}${input.phone ? `\n${input.phone}` : ""}\n\n${cls.title}, ${occ.label} ${occ.start}`,
+        text: `${input.name}\n${input.email}${input.phone ? `\n${input.phone}` : ""}\n\n${cls.title}, ${occ.label} ${occ.start}${g.lines.join("\n")}`,
       }),
+      g.guardian
+        ? sendMail({
+            to: g.guardian.email,
+            replyTo: notificationEmail || undefined,
+            subject: `Free trial for ${input.name}: ${cls.title}, ${occ.label}`,
+            text: `Hi ${g.guardian.name},\n\nYou signed ${input.name} up for a free trial class:\n\n${cls.title}\n${occ.label}, ${occ.start} – ${occ.end}\n${where}\n\nQuestions? Just reply to this email.\n\n${settings.name}\n${siteUrl}`,
+          })
+        : null,
     ]);
   });
 
@@ -224,7 +238,7 @@ export async function startCheckout(
   _prev: FormState,
   fd: FormData,
 ): Promise<FormState> {
-  const values = {
+  const base = {
     name: text(fd, "name"),
     email: text(fd, "email"),
     phone: text(fd, "phone"),
@@ -234,12 +248,14 @@ export async function startCheckout(
   const picked = fd.getAll("classes").map(String).filter(Boolean);
   if (isBot(fd)) return { status: "success" };
 
-  const parsed = checkoutSchema.safeParse(values);
-  if (!parsed.success) {
+  const parsed = checkoutSchema.safeParse(base);
+  const { values: gValues, result: g } = readGuardian(fd);
+  const values = { ...base, ...gValues };
+  if (!parsed.success || !g.ok) {
     return {
       status: "error",
       message: "Check the highlighted fields.",
-      fieldErrors: fieldErrors(parsed.error),
+      fieldErrors: { ...(parsed.success ? {} : fieldErrors(parsed.error)), ...(g.ok ? {} : g.errors) },
       values,
     };
   }
@@ -289,8 +305,9 @@ export async function startCheckout(
           kind: plan.kind,
           amount_cents: Math.round(plan.price * 100),
           classes: classLabels,
+          ...g.columns,
         },
-        ["phone", "newsletter"],
+        ["phone", "newsletter", ...GUARDIAN_COLUMNS],
         (row) => sb.from("orders").insert(row),
       );
       if (error) console.error("[signup] order insert failed:", error);
@@ -304,6 +321,7 @@ export async function startCheckout(
       `Plan: ${plan.title} (${price})`,
       classLabels.length ? `Classes: ${classLabels.join(", ")}` : null,
       `Newsletter: ${newsletter ? "yes" : "no"}`,
+      ...g.lines,
       "",
       "Payment: not paid yet. Please send me the payment details.",
       "",
@@ -358,8 +376,9 @@ export async function startCheckout(
       kind: plan.kind,
       amount_cents: amountCents,
       classes: classLabels,
+      ...g.columns,
     },
-    ["phone", "newsletter"],
+    ["phone", "newsletter", ...GUARDIAN_COLUMNS],
     (row) =>
       sb.from("orders").insert(row).select("id").single<{ id: string }>(),
   );
