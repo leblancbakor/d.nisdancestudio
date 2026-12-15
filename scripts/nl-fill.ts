@@ -11,7 +11,7 @@
 //       npm run nl:fill -- --force
 import { writeFileSync } from "node:fs";
 import { getCliClient } from "sanity/cli";
-import { dutchCopy, dutchFields } from "../src/i18n/translate";
+import { dutchCopy, dutchFields, fillEmpty } from "../src/i18n/translate";
 
 const client = getCliClient({ apiVersion: "2026-10-01" });
 const force = process.argv.includes("--force");
@@ -37,10 +37,13 @@ async function main() {
       const copy = dutchCopy(doc, missing);
       if (!copy) continue;
       if (existing.has(copy._id as string) && !force) {
-        // Fill only what's still empty in the existing Dutch copy.
-        const { _id, _type, ...fields } = copy;
-        void _type;
-        tx.patch(_id as string, (p) => p.setIfMissing(fields));
+        // Fill only what's still empty, at any depth, in the published Dutch
+        // copy and in an unpublished draft of it; text already there is kept.
+        for (const id of [copy._id as string, `drafts.${copy._id}`]) {
+          const current = await client.getDocument<Doc>(id);
+          if (!current) continue;
+          tx.createOrReplace({ ...(fillEmpty(current, copy) as Doc), _id: id });
+        }
       } else {
         tx.createOrReplace(copy as Doc);
       }
@@ -49,10 +52,10 @@ async function main() {
     } else {
       const nl = dutchFields(doc, missing);
       if (!nl) continue;
-      const patch = force ? { nl } : null;
       for (const id of [doc._id, `drafts.${doc._id}`]) {
-        if (id.startsWith("drafts.") && !(await client.getDocument(id))) continue;
-        tx.patch(id, (p) => (patch ? p.set(patch) : p.setIfMissing({ nl: {} }).setIfMissing(Object.fromEntries(Object.entries(nl).map(([k, v]) => [`nl.${k}`, v])))));
+        const current = id === doc._id ? doc : await client.getDocument<Doc>(id);
+        if (!current) continue;
+        tx.patch(id, (p) => p.set({ nl: force ? nl : fillEmpty(current.nl, nl) }));
       }
       writes++;
       console.log(`  ${doc._type}: ${String(doc.title ?? doc.name ?? doc._id)}`);

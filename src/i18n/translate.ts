@@ -122,3 +122,30 @@ export function withDutch(docs: Obj[]): Obj[] {
   }
   return out;
 }
+
+/**
+ * Lays new Dutch text into an existing Dutch copy, filling only what's still
+ * empty, at any depth: texts someone already wrote (or edited in the Studio)
+ * are kept; list items are matched by their key.
+ */
+export function fillEmpty(existing: unknown, incoming: unknown): unknown {
+  if (incoming === undefined || incoming === null) return existing;
+  if (existing === undefined || existing === null) return incoming;
+  if (typeof existing === "string") return existing.trim() ? existing : incoming;
+  if (Array.isArray(existing) && Array.isArray(incoming)) {
+    if (existing.every((x) => typeof x === "string")) return existing.some((x) => String(x).trim()) ? existing : incoming;
+    const byKey = new Map(existing.filter(isObj).map((x) => [x._key, x]));
+    const out = incoming.map((item, i) => {
+      const old = isObj(item) && item._key !== undefined ? byKey.get(item._key) : existing[i];
+      if (isObj(item) && item._key !== undefined) byKey.delete(item._key);
+      return fillEmpty(old, item);
+    });
+    return [...out, ...byKey.values()];
+  }
+  if (isObj(existing) && isObj(incoming)) {
+    const out: Obj = { ...existing };
+    for (const [k, v] of Object.entries(incoming)) out[k] = fillEmpty(existing[k], v);
+    return out;
+  }
+  return existing;
+}
