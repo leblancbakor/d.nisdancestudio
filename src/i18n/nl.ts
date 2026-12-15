@@ -27,7 +27,7 @@ export const NL: Record<string, string> = {
   "All levels": "Alle niveaus",
   "Choreo to current K-pop": "Choreo op actuele K-pop",
   "Learn choreography to current K-pop tracks, broken down step by step. Clean execution, performance and your own flavour on top. Open to every level.": "Leer choreografie op actuele K-pop tracks, stap voor stap uitgelegd. Strakke uitvoering, performance en je eigen flavour erbovenop. Open voor elk niveau.",
-  "Experienced": "Gevorderd",
+  "Experienced": "Ervaren",
   "Push your limits": "Verleg je grenzen",
   "For dancers with experience who want to be challenged. Faster choreography, musicality, texture and freestyle moments. We push your limits and give personal feedback every class.": "Voor dansers met ervaring die uitgedaagd willen worden. Snellere choreografie, musicaliteit, textuur en freestylemomenten. We dagen je uit en geven elke les persoonlijke feedback.",
   "Technique and basics": "Techniek en basis",
