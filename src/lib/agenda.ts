@@ -5,6 +5,7 @@ import { getGoogleEvents, type GoogleEvent } from "./calendar/google";
 import { getStudioEvents, type StudioEvent } from "./content";
 import { resolveImage, type ResolvedImage } from "./images";
 import { studioDate } from "./time";
+import type { Lang } from "@/i18n/config";
 
 export type AgendaEvent = {
   id: string;
@@ -47,7 +48,7 @@ function fromGoogle(g: GoogleEvent): AgendaEvent {
 function fromSanity(e: StudioEvent): AgendaEvent {
   return {
     id: `s:${e._id}`,
-    anchor: e.slug || `${slugify(e.title)}-${studioDate(new Date(e.start))}`,
+    anchor: e.slug || `${slugify(e.titleEn ?? e.title)}-${studioDate(new Date(e.start))}`,
     title: e.title,
     type: e.type,
     start: e.start,
@@ -66,7 +67,7 @@ function fromSanity(e: StudioEvent): AgendaEvent {
 function merge(google: GoogleEvent[], sanity: StudioEvent[]): AgendaEvent[] {
   const used = new Set<string>();
   const key = (title: string, iso: string) => `${norm(title)}|${studioDate(new Date(iso))}`;
-  const byKey = new Map(sanity.map((e) => [key(e.title, e.start), e]));
+  const byKey = new Map(sanity.map((e) => [key(e.titleEn ?? e.title, e.start), e]));
   const byUid = new Map(sanity.filter((e) => e.googleEventId).map((e) => [e.googleEventId!, e]));
 
   const merged = google.map((g) => {
@@ -96,12 +97,12 @@ function merge(google: GoogleEvent[], sanity: StudioEvent[]): AgendaEvent[] {
 }
 
 /** All agenda events, split at "now". Refreshed every 10 minutes. */
-export async function getAgenda() {
+export async function getAgenda(lang: Lang = "en") {
   "use cache";
   cacheTag("sanity", "event", "google-calendar");
   cacheLife({ stale: 300, revalidate: 600, expire: 86_400 });
 
-  const [google, sanity] = await Promise.all([getGoogleEvents(), getStudioEvents()]);
+  const [google, sanity] = await Promise.all([getGoogleEvents(), getStudioEvents(lang)]);
   const all = merge(google, sanity);
   const now = Date.now();
   const isPast = (e: AgendaEvent) => new Date(e.end ?? e.start).getTime() < now;

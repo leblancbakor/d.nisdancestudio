@@ -45,11 +45,12 @@ function studioOffset(ymd: string, hhmm: string) {
 /** The instant a studio-time date + time happens. */
 export const studioInstant = (ymd: string, hhmm: string) => new Date(`${ymd}T${hhmm}:00${studioOffset(ymd, hhmm)}`);
 
-const dayMonthFmt = new Intl.DateTimeFormat("en-GB", { timeZone: STUDIO_TZ, day: "numeric", month: "short" });
-const weekdayFmt = new Intl.DateTimeFormat("en-GB", { timeZone: STUDIO_TZ, weekday: "long" });
+const fmt = (locale: string, o: Intl.DateTimeFormatOptions) => new Intl.DateTimeFormat(locale, { timeZone: STUDIO_TZ, ...o });
+const dayMonthFmt = { en: fmt("en-GB", { day: "numeric", month: "short" }), nl: fmt("nl-NL", { day: "numeric", month: "short" }) };
+const weekdayFmt = { en: fmt("en-GB", { weekday: "long" }), nl: fmt("nl-NL", { weekday: "long" }) };
 
-/** "Friday · 7 Nov" for a "YYYY-MM-DD" date. */
-export const dateLabel = (ymd: string) => {
+/** "Friday · 7 Nov" / "vrijdag · 7 nov" for a "YYYY-MM-DD" date. */
+export const dateLabel = (ymd: string, lang: "en" | "nl" = "en") => {
   const d = new Date(`${ymd}T12:00:00Z`);
-  return `${weekdayFmt.format(d)} · ${dayMonthFmt.format(d)}`;
+  return `${weekdayFmt[lang].format(d)} · ${dayMonthFmt[lang].format(d).replace(".", "")}`;
 };

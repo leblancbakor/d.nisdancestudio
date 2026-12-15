@@ -9,7 +9,15 @@ import { getSiteSettings } from "@/lib/content";
 import { fontVariables } from "@/lib/fonts";
 import { jsonLd, studioJsonLd, websiteJsonLd } from "@/lib/seo";
 import { siteUrl } from "@/lib/site";
-import "./globals.css";
+import { notFound } from "next/navigation";
+import { LANGS, isLang } from "@/i18n/config";
+import { LangProvider } from "@/i18n/client";
+import { LangSuggest } from "@/components/layout/LangSuggest";
+import "../globals.css";
+
+export function generateStaticParams() {
+  return LANGS.map((lang) => ({ lang }));
+}
 
 export async function generateMetadata(): Promise<Metadata> {
   const s = await getSiteSettings();
@@ -25,12 +33,16 @@ export const viewport: Viewport = {
   colorScheme: "dark",
 };
 
-export default async function RootLayout({ children }: { children: React.ReactNode }) {
-  const settings = await getSiteSettings();
+export default async function RootLayout({ children, params }: LayoutProps<"/[lang]">) {
+  const { lang } = await params;
+  if (!isLang(lang)) notFound();
+  const settings = await getSiteSettings(lang);
 
   return (
-    <html lang="en" className={fontVariables}>
+    <html lang={lang} className={fontVariables}>
       <body className={`min-h-svh bg-ground ${settings.announcement ? "has-announcement" : ""}`}>
+       <LangProvider lang={lang}>
+        <LangSuggest />
         <script type="application/ld+json" dangerouslySetInnerHTML={jsonLd([studioJsonLd(settings), websiteJsonLd(settings)])} />
         <SiteHeader settings={settings} />
         <Motion />
@@ -43,6 +55,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
           <PageViews />
           <Analytics />
         </div>
+       </LangProvider>
       </body>
     </html>
   );

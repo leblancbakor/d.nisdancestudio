@@ -8,7 +8,8 @@ import { CmsImage } from "@/components/ui/CmsImage";
 import { HoverVideo } from "@/components/ui/HoverVideo";
 import { Intro, PageHeader } from "@/components/ui/PageHeader";
 import { getTrialOptions } from "@/lib/booking";
-import { ALT, getClasses, getClassesPage, getPricePlans } from "@/lib/content";
+import { getClasses, getClassesPage, getPricePlans } from "@/lib/content";
+import { getI18n } from "@/i18n/server";
 import { formatPrice, timeRange, weekdayName } from "@/lib/format";
 import Link from "next/link";
 import { resolveImage } from "@/lib/images";
@@ -22,7 +23,8 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function ClassesPage() {
-  const [page, classes, plans, trial] = await Promise.all([getClassesPage(), getClasses(), getPricePlans(), getTrialOptions()]);
+  const { lang, tr, href: toLang } = await getI18n();
+  const [page, classes, plans, trial] = await Promise.all([getClassesPage(), getClasses(), getPricePlans(), getTrialOptions(lang)]);
 
   return (
     <>
@@ -43,13 +45,13 @@ export default async function ClassesPage() {
             className={`flex scroll-mt-28 flex-col gap-4 px-gutter pb-16 md:grid md:grid-cols-2 md:items-center md:gap-16 md:px-gutter-lg md:pb-0 md:pt-[120px] ${last ? "md:pb-[120px]" : ""}`}
           >
             <div data-reveal className={`relative h-[300px] overflow-hidden bg-surface md:h-[clamp(400px,36vw,520px)] ${flip ? "md:order-2" : ""}`}>
-              <CmsImage image={resolveImage(c.image, ALT.danceClass(c.title))} sizes="(min-width: 768px) 50vw, 100vw" position="50% 40%" priority={i === 0} />
+              <CmsImage image={resolveImage(c.image, tr.alt.danceClass(c.title))} sizes="(min-width: 768px) 50vw, 100vw" position="50% 40%" priority={i === 0} />
               <HoverVideo src={c.previewUrl} position="50% 40%" />
             </div>
             <div data-reveal className="flex flex-col gap-4 md:gap-6">
               {slot ? (
                 <p className="text-xs tracking-[0.12em] text-sky md:text-[13px] md:tracking-[0.14em]">
-                  {weekdayName(slot.weekday)} · {timeRange(slot.start, slot.end)}
+                  {weekdayName(slot.weekday, false, lang)} · {timeRange(slot.start, slot.end)}
                   {c.levelLabel ? ` · ${c.levelLabel}` : ""}
                 </p>
               ) : null}
@@ -57,7 +59,7 @@ export default async function ClassesPage() {
                 {c.title}
               </h2>
               {c.description ? <p className="max-w-[560px] text-[15px] leading-[1.55] text-muted md:text-base md:leading-[1.6]"><Rich text={c.description} /></p> : null}
-              <SpotifyEmbed url={c.playlist} title={`${c.title} class playlist on Spotify`} compact className="max-w-[560px]" />
+              <SpotifyEmbed url={c.playlist} title={tr.classes.playlist(c.title)} compact className="max-w-[560px]" />
               <div className="flex flex-col gap-4 md:flex-row md:items-center md:gap-10 md:pt-2">
                 {page.trialCta ? (
                   <TrialLink slug={c.slug} className="btn-primary w-full md:w-auto">
@@ -88,12 +90,12 @@ export default async function ClassesPage() {
         </div>
         <SignupSwitcher
           options={[
-            { id: "trial", title: page.trialForm.heading || "Free trial class", sub: page.trialForm.body ?? "", tag: "Free" },
+            { id: "trial", title: page.trialForm.heading || tr.trial.heading, sub: page.trialForm.body ?? "", tag: tr.trial.tag },
             {
               id: "regular",
-              title: page.regularForm.heading || "Regular classes",
+              title: page.regularForm.heading || tr.regular.heading,
               sub: page.regularForm.body ?? "",
-              tag: plans.length ? `From ${formatPrice(Math.min(...plans.map((p) => p.price)))}` : "",
+              tag: plans.length ? tr.regular.from(formatPrice(Math.min(...plans.map((p) => p.price)), lang)) : "",
             },
           ]}
           trial={<TrialForm hideHeading classes={trial.classes} copy={page.trialForm} />}
@@ -108,22 +110,22 @@ export default async function ClassesPage() {
           }
           aside={
             <div className="flex flex-col gap-4 border-t border-white/60 pt-7">
-              <h3 className="text-xs tracking-[0.12em] text-white md:text-[13px]">Class times</h3>
+              <h3 className="text-xs tracking-[0.12em] text-white md:text-[13px]">{tr.signup.classTimes}</h3>
               <ul className="flex flex-col">
                 {classes.flatMap((c) =>
                   c.slots.map((s) => (
                     <li key={`${c._id}-${s.weekday}-${s.start}`} className="flex flex-col gap-0.5 border-b border-white/25 py-3 text-[15px]">
                       <span className="text-white">{c.title}</span>
                       <span className="text-white/75">
-                        {weekdayName(s.weekday)} · {timeRange(s.start, s.end)}
+                        {weekdayName(s.weekday, false, lang)} · {timeRange(s.start, s.end)}
                         {c.levelLabel ? ` · ${c.levelLabel}` : ""}
                       </span>
                     </li>
                   )),
                 )}
               </ul>
-              <Link href="/prices" className="link-underline self-start text-sm">
-                All prices
+              <Link href={toLang("/prices")} className="link-underline self-start text-sm">
+                {tr.signup.allPrices}
               </Link>
             </div>
           }

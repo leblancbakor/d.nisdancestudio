@@ -32,6 +32,7 @@ export function upcomingOccurrences(
   slots: WeeklySlot[],
   rules: BookingRules,
   now: Date,
+  lang: "en" | "nl" = "en",
   /** includeClosed: keep closed days in the list, marked "closed" (for showing them greyed out). */
   opts: { includeClosed?: boolean; closedNotes?: Record<string, string> } = {},
 ): Occurrence[] {
@@ -52,7 +53,7 @@ export function upcomingOccurrences(
         date,
         start: slot.start,
         end: slot.end,
-        label: dateLabel(date),
+        label: dateLabel(date, lang),
         ...(isClosed ? { status: "closed" as const, note: opts.closedNotes?.[date] || undefined } : {}),
       });
     }

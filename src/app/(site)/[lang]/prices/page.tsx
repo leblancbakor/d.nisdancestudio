@@ -6,14 +6,15 @@ import { getPricePlans, getPricesPage } from "@/lib/content";
 import { formatPrice } from "@/lib/format";
 import { Rich } from "@/components/ui/Rich";
 import { pageMetadata } from "@/lib/seo";
+import { getI18n } from "@/i18n/server";
 
 export async function generateMetadata(): Promise<Metadata> {
   return pageMetadata((await getPricesPage()).seo, "/prices");
 }
 
-const checkout = (sku: string) => `/classes?plan=${encodeURIComponent(sku)}#signup`;
-
 export default async function PricesPage() {
+  const { lang, href: toLang } = await getI18n();
+  const checkout = (sku: string) => toLang(`/classes?plan=${encodeURIComponent(sku)}#signup`);
   const [page, plans] = await Promise.all([getPricesPage(), getPricePlans()]);
   const monthly = plans.filter((p) => p.kind === "monthly");
   const payg = plans.filter((p) => p.kind !== "monthly");
@@ -42,7 +43,7 @@ export default async function PricesPage() {
                   ) : null}
                   <h3 className="t-display text-[22px] md:text-[28px] md:tracking-[-0.01em]">{p.title}</h3>
                   <p className="t-display text-[52px] tracking-[-0.03em] md:text-[clamp(56px,5vw,72px)]">
-                    {formatPrice(p.price)}
+                    {formatPrice(p.price, lang)}
                     {p.unitShort ? (
                       <span className={`ml-1 font-small text-[13px] font-normal tracking-[0.1em] md:text-sm ${p.highlight ? "text-white/85" : "text-white/70"}`}>
                         {p.unitShort}
@@ -81,7 +82,7 @@ export default async function PricesPage() {
                   className="row-nudge grid grid-cols-[1fr_auto] items-baseline gap-x-4 gap-y-1 py-5 md:h-24 md:grid-cols-[1fr_minmax(0,420px)_200px_160px] md:items-center md:gap-6 md:py-0"
                 >
                   <span className="t-display text-xl tracking-normal md:text-[28px]">{p.title}</span>
-                  <span className="t-display text-xl tracking-normal md:order-3 md:text-[28px]">{formatPrice(p.price)}</span>
+                  <span className="t-display text-xl tracking-normal md:order-3 md:text-[28px]">{formatPrice(p.price, lang)}</span>
                   <span className="text-[13px] text-white/70 md:order-2 md:text-[15px]">{p.subtitle}</span>
                   <span className="justify-self-end text-sm font-medium text-sky md:order-4">{p.ctaLabel}</span>
                 </Link>

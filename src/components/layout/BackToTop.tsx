@@ -2,9 +2,11 @@
 
 import { useEffect, useState } from "react";
 import { scrollToTop } from "@/components/motion/Motion";
+import { useT } from "@/i18n/client";
 
 // Round "back to top" button, bottom right, once the visitor is a screen or so down.
 export function BackToTop() {
+  const tr = useT();
   const [show, setShow] = useState(false);
 
   useEffect(() => {
@@ -25,7 +27,7 @@ export function BackToTop() {
         scrollToTop();
         document.getElementById("main")?.focus({ preventScroll: true });
       }}
-      aria-label="Back to top"
+      aria-label={tr.nav.backToTop}
       tabIndex={show ? 0 : -1}
       aria-hidden={!show || undefined}
       className={`fixed bottom-5 right-5 z-40 flex h-12 w-12 items-center justify-center rounded-full border border-hairline bg-ground/70 text-white backdrop-blur-md transition-[opacity,transform,background-color,color] duration-300 hover:bg-sky hover:text-ground md:bottom-8 md:right-8 md:h-14 md:w-14 ${

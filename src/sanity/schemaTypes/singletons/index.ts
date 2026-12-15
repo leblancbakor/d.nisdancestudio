@@ -4,6 +4,15 @@ import { HomeIcon } from "@sanity/icons/Home";
 import { defineArrayMember, defineField, defineType } from "sanity";
 import { noEmDash } from "../objects";
 
+/**
+ * Required on the English documents only: a Dutch copy ("…-nl") takes its
+ * photos and settings from the English one, so it may leave them empty.
+ */
+const isDutchCopy = (id?: string) => (id ?? "").replace(/^drafts\./, "").endsWith("-nl");
+// eslint-disable-next-line @typescript-eslint/no-explicit-any -- works for every Rule type
+const requiredInEnglish = <R extends { custom: (fn: (v: unknown, ctx: any) => true | string) => R }>(r: R): R =>
+  r.custom((v, ctx) => (isDutchCopy(ctx.document?._id) || (v !== undefined && v !== null && v !== "") ? true : "Required"));
+
 const links = (name: string, title: string, description?: string) =>
   defineField({ name, title, description, type: "array", of: [defineArrayMember({ type: "link" })] });
 
@@ -33,7 +42,7 @@ export const siteSettings = defineType({
     { name: "seo", title: "SEO" },
   ],
   fields: [
-    defineField({ name: "name", type: "string", group: "brand", validation: (r) => r.required() }),
+    defineField({ name: "name", type: "string", group: "brand", validation: (r) => requiredInEnglish(r) }),
     defineField({
       name: "announcement",
       title: "Announcement bar",
@@ -128,7 +137,7 @@ export const siteSettings = defineType({
       group: "hero",
       description: "Full-bleed footage on the home page, also shown blurred behind the menu.",
       fields: [
-        defineField({ name: "still", title: "Still / poster (16:9)", type: "imageWithAlt", validation: (r) => r.required() }),
+        defineField({ name: "still", title: "Still / poster (16:9)", type: "imageWithAlt", validation: (r) => requiredInEnglish(r) }),
         defineField({ name: "stillMobile", title: "Still / poster (9:16)", type: "imageWithAlt" }),
         defineField({ name: "video", title: "Video (16:9, MP4)", type: "file", options: { accept: "video/mp4" } }),
         defineField({ name: "videoMobile", title: "Video (9:16, MP4)", type: "file", options: { accept: "video/mp4" } }),
@@ -152,14 +161,14 @@ export const siteSettings = defineType({
           title: "Trial classes bookable (weeks ahead)",
           type: "number",
           initialValue: 4,
-          validation: (r) => r.required().integer().min(1).max(12),
+          validation: (r) => requiredInEnglish(r).integer().min(1).max(12),
         }),
         defineField({
           name: "cutoffHours",
           title: "Stop bookings this many hours before class",
           type: "number",
           initialValue: 2,
-          validation: (r) => r.required().min(0).max(72),
+          validation: (r) => requiredInEnglish(r).min(0).max(72),
         }),
         defineField({
           name: "trialSpotsPerClass",
@@ -178,7 +187,7 @@ export const siteSettings = defineType({
               type: "object",
               name: "closedDate",
               fields: [
-                defineField({ name: "date", type: "date", validation: (r) => r.required() }),
+                defineField({ name: "date", type: "date", validation: (r) => requiredInEnglish(r) }),
                 defineField({ name: "note", type: "string", description: 'e.g. "Christmas break"' }),
               ],
               preview: { select: { title: "date", subtitle: "note" } },
@@ -220,7 +229,7 @@ export const homePage = defineType({
           type: "text",
           rows: 2,
           description: "Anton, the loudest line. Press Enter where the desktop line should break.",
-          validation: (r) => r.required().custom(noEmDash),
+          validation: (r) => requiredInEnglish(r).custom(noEmDash),
         }),
         defineField({ name: "primary", type: "link" }),
         defineField({ name: "secondary", type: "link" }),
@@ -315,7 +324,7 @@ const page = (
     icon: DocumentTextIcon,
     groups,
     fields: [
-      defineField({ name: "header", type: "pageHeader", group: "content", validation: (r) => r.required() }),
+      defineField({ name: "header", type: "pageHeader", group: "content", validation: (r) => requiredInEnglish(r) }),
       ...fields.map((f) => ({ ...f, group: "content" })),
       ...seoFields,
     ],

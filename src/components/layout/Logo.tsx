@@ -1,4 +1,7 @@
+"use client";
+
 import Link from "next/link";
+import { useHref, useT } from "@/i18n/client";
 
 type LogoProps = {
   lines: string[];
@@ -23,18 +26,20 @@ export function Logo({
   href = "/",
   className = "",
 }: LogoProps) {
+  const tr = useT();
+  const toLang = useHref();
   const lineSize =
     size === "nav" ? "text-[15px] md:text-[18px]" : "text-[16px] md:text-[18px]";
 
   return (
     <Link
-      href={href}
-      aria-label={`${lines.join(" ")}, home`}
+      href={toLang(href)}
+      aria-label={tr.nav.home(lines.join(" "))}
       className={`flex flex-col gap-1.5 text-white hover:text-white ${className}`}
     >
       {src ? (
         // eslint-disable-next-line @next/next/no-img-element -- SVG of unknown aspect ratio
-        <img src={src} alt={`${lines.join(" ")} logo`} className={size === "nav" ? "h-10 w-auto md:h-12" : "h-11 w-auto md:h-12"} />
+        <img src={src} alt={tr.alt.logo(lines.join(" "))} className={size === "nav" ? "h-10 w-auto md:h-12" : "h-11 w-auto md:h-12"} />
       ) : (
         <span aria-hidden="true" className={`t-loud block leading-[0.86] ${lineSize}`} style={lineSpacing ? { lineHeight: lineSpacing } : undefined}>
           {lines.map((line) => (

@@ -1,4 +1,5 @@
 import Image from "next/image";
+import { getI18n } from "@/i18n/server";
 import type { SocialLinks } from "@/content/types";
 import { isExternalImage, type ResolvedImage } from "@/lib/images";
 import type { TikTokVideo } from "@/lib/tiktok";
@@ -7,7 +8,8 @@ type Props = { heading: string; social: SocialLinks; photos: (ResolvedImage & { 
 
 // Newest Instagram posts when the feed is connected, otherwise the CMS photos.
 // TikTok row underneath: videos linked in the CMS, portrait tiles.
-export function SocialSection({ heading, social, photos, tiktok = [] }: Props) {
+export async function SocialSection({ heading, social, photos, tiktok = [] }: Props) {
+  const { tr } = await getI18n();
   if (!heading && !photos.length && !tiktok.length) return null;
 
   const links = [
@@ -43,12 +45,12 @@ export function SocialSection({ heading, social, photos, tiktok = [] }: Props) {
                 href={p.href ?? social.instagram}
                 target="_blank"
                 rel="noopener noreferrer"
-                aria-label={p.alt ? `${p.alt} (Instagram)` : "View on Instagram"}
+                aria-label={p.alt ? `${p.alt} (Instagram)` : tr.alt.viewInstagram}
                 className="group absolute inset-0"
               >
                 <Image
                   src={p.src}
-                  alt={p.alt || "Dancers at D.NIS Dance Studio in Leeuwarden"}
+                  alt={p.alt || tr.alt.social}
                   fill
                   unoptimized={isExternalImage(p.src)}
                   sizes="(min-width: 768px) 25vw, 50vw"
@@ -71,12 +73,12 @@ export function SocialSection({ heading, social, photos, tiktok = [] }: Props) {
                   href={v.url}
                   target="_blank"
                   rel="noopener noreferrer"
-                  aria-label={v.title ? `${v.title} (TikTok)` : "Watch on TikTok"}
+                  aria-label={v.title ? `${v.title} (TikTok)` : tr.alt.watchTiktok}
                   className="group absolute inset-0"
                 >
                   <Image
                     src={v.thumb}
-                    alt={v.title || "D.NIS Dance Studio dance video on TikTok"}
+                    alt={v.title || tr.alt.tiktok}
                     fill
                     unoptimized
                     sizes="(min-width: 768px) 25vw, 46vw"

@@ -5,6 +5,7 @@ import { getBookingSettings, getClasses } from "./content";
 import { upcomingOccurrences, type BookingRules, type Occurrence } from "./schedule";
 import { weekdayName } from "./format";
 import { studioDate } from "./time";
+import type { Lang } from "@/i18n/config";
 
 /** Cache tag for trial counts; the booking action expires it after each booking. */
 export const TRIAL_COUNTS_TAG = "trial-counts";
@@ -46,8 +47,9 @@ export type TrialClassOption = {
 async function buildOptions(
   now: Date,
   counts: Record<string, number>,
+  lang: Lang,
 ): Promise<{ classes: TrialClassOption[]; rules: BookingRules }> {
-  const [classes, { rules, trialSpots, closedNotes }] = await Promise.all([getClasses(), getBookingSettings()]);
+  const [classes, { rules, trialSpots, closedNotes }] = await Promise.all([getClasses(lang), getBookingSettings(lang)]);
   const left = (slug: string, date: string) => (trialSpots === null ? null : Math.max(0, trialSpots - (counts[`${slug}|${date}`] ?? 0)));
   return {
     rules,
@@ -58,9 +60,9 @@ async function buildOptions(
         return {
           slug: c.slug,
           title: c.title,
-          label: `${c.title} · ${weekdayName(first.weekday, true)} ${first.start}`,
+          label: `${c.title} · ${weekdayName(first.weekday, true, lang)} ${first.start}`,
           // Full and closed dates stay in the list, marked, so visitors see why they can't pick them.
-          dates: upcomingOccurrences(c.slots, rules, now, { includeClosed: true, closedNotes }).map((d) => {
+          dates: upcomingOccurrences(c.slots, rules, now, lang, { includeClosed: true, closedNotes }).map((d) => {
             if (d.status) return d;
             const spotsLeft = left(c.slug, d.date);
             return spotsLeft === 0 ? { ...d, status: "full" as const, spotsLeft } : { ...d, spotsLeft };
@@ -74,16 +76,16 @@ async function buildOptions(
  * Classes with their bookable trial dates, for the sign-up form.
  * Cached for 15 minutes; the booking action re-checks the date live.
  */
-export async function getTrialOptions() {
+export async function getTrialOptions(lang: Lang) {
   "use cache";
   cacheTag("sanity", "danceClass", "scheduleSlot", "siteSettings");
   cacheLife({ stale: 300, revalidate: 900, expire: 3600 });
   const now = new Date();
-  return buildOptions(now, await countTrialsCached(now));
+  return buildOptions(now, await countTrialsCached(now), lang);
 }
 
 /** Live check used when a booking comes in. */
-export async function getTrialOptionsNow() {
+export async function getTrialOptionsNow(lang: Lang = "en") {
   const now = new Date();
-  return buildOptions(now, await countTrials(now));
+  return buildOptions(now, await countTrials(now), lang);
 }

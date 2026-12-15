@@ -6,7 +6,7 @@ import type { FormState } from "./actions/types";
 
 /** Where sign-ups go while online booking/payments are paused. */
 export async function studioInbox() {
-  const [{ notificationEmail }, s] = await Promise.all([getBookingSettings(), getSiteSettings()]);
+  const [{ notificationEmail }, s] = await Promise.all([getBookingSettings(), getSiteSettings("en")]);
   return notificationEmail || s.social.email || "";
 }
 

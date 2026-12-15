@@ -3,15 +3,17 @@ import { CmsImage } from "@/components/ui/CmsImage";
 import { HoverVideo } from "@/components/ui/HoverVideo";
 import { SectionHeader } from "@/components/ui/SectionHeader";
 import type { NavLink } from "@/content/types";
-import { ALT, type DanceClass } from "@/lib/content";
+import type { DanceClass } from "@/lib/content";
+import { getI18n } from "@/i18n/server";
 import { timeRange, weekdayName } from "@/lib/format";
 import { resolveImage } from "@/lib/images";
 
 type Props = { title: string; link: NavLink | null; classes: DanceClass[] };
 
 // Photo tiles: 3-up grid on desktop, swipe strip on mobile.
-export function ClassesSection({ title, link, classes }: Props) {
+export async function ClassesSection({ title, link, classes }: Props) {
   if (!classes.length) return null;
+  const { lang, tr, href: toLang } = await getI18n();
 
   return (
     <section
@@ -24,7 +26,7 @@ export function ClassesSection({ title, link, classes }: Props) {
       <ul data-stagger className="no-scrollbar flex snap-x snap-mandatory scroll-px-gutter gap-3 overflow-x-auto px-gutter md:grid md:grid-cols-3 md:gap-4 md:overflow-visible md:px-0">
         {classes.map((c) => {
           const slot = c.slots[0];
-          const href = `/classes#${c.slug}`;
+          const href = toLang(`/classes#${c.slug}`);
           return (
             <li key={c._id} className="w-[260px] shrink-0 snap-start md:w-auto">
               <Link
@@ -32,7 +34,7 @@ export function ClassesSection({ title, link, classes }: Props) {
                 className="group relative flex h-[380px] flex-col justify-end gap-1.5 overflow-hidden bg-surface p-5 hover:text-white md:h-[clamp(420px,39vw,560px)] md:gap-2 md:p-7"
               >
                 <CmsImage
-                  image={resolveImage(c.image, ALT.danceClass(c.title))}
+                  image={resolveImage(c.image, tr.alt.danceClass(c.title))}
                   sizes="(min-width: 768px) 33vw, 260px"
                   position="50% 40%"
                   className="transition-transform duration-700 ease-out-expo group-hover:scale-[1.04]"
@@ -44,8 +46,8 @@ export function ClassesSection({ title, link, classes }: Props) {
                 />
                 {slot ? (
                   <p className="relative text-xs tracking-[0.12em] text-sky md:text-[13px]">
-                    <span className="md:hidden">{weekdayName(slot.weekday, true)}</span>
-                    <span className="hidden md:inline">{weekdayName(slot.weekday)}</span>
+                    <span className="md:hidden">{weekdayName(slot.weekday, true, lang)}</span>
+                    <span className="hidden md:inline">{weekdayName(slot.weekday, false, lang)}</span>
                     {" · "}
                     {timeRange(slot.start, slot.end)}
                   </p>

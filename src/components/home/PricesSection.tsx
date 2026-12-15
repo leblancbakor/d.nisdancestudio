@@ -3,13 +3,16 @@ import { SectionHeader } from "@/components/ui/SectionHeader";
 import type { NavLink } from "@/content/types";
 import type { PricePlan } from "@/lib/content";
 import { formatPrice } from "@/lib/format";
+import { getI18n } from "@/i18n/server";
+import { localizePath } from "@/i18n/config";
 
 type Props = { title: string; link: NavLink | null; plans: PricePlan[] };
 
 // Rows, not cards. The highlighted plan gets the brand-blue band.
-export function PricesSection({ title, link, plans }: Props) {
+export async function PricesSection({ title, link, plans }: Props) {
+  const { lang } = await getI18n();
   if (!plans.length) return null;
-  const href = link?.href ?? "/prices";
+  const href = link?.href ?? localizePath("/prices", lang);
 
   return (
     <section
@@ -43,7 +46,7 @@ export function PricesSection({ title, link, plans }: Props) {
                 </span>
                 <span className={`hidden md:block ${p.highlight ? "text-white/85" : "text-white/70"}`}>{p.subtitle}</span>
                 <span className="t-display shrink-0 text-lg tracking-normal md:text-[22px]">
-                  {formatPrice(p.price)}
+                  {formatPrice(p.price, lang)}
                   {p.unitShort ? (
                     <span className={`ml-1 font-small text-xs font-normal tracking-[0.03em] md:hidden ${p.highlight ? "text-white/85" : "text-white/70"}`}>
                       {p.unitShort}

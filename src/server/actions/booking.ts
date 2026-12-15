@@ -15,15 +15,16 @@ import { siteUrl } from "@/lib/site";
 import { demoMode, has, paymentsOnline } from "../config";
 import { handoff } from "../handoff";
 import { GUARDIAN_COLUMNS, readGuardian } from "../guardian";
+import { isLang, localizePath, type Lang } from "@/i18n/config";
+import { t, type Dict } from "@/i18n/dict";
 import { db, insertCompat } from "../db";
 import { sendMail } from "../email";
 import { euros, mollie, webhookUrl } from "../mollie";
 import type { FormState } from "./types";
 
-const NOT_OPEN =
-  "Online booking isn't open yet. Message us on WhatsApp or email and we'll book you in.";
-
 const text = (fd: FormData, key: string) => String(fd.get(key) ?? "").trim();
+/** The page's language, sent by every form (see Honeypot). */
+const langOf = (fd: FormData): Lang => (isLang(fd.get("lang")) ? (fd.get("lang") as Lang) : "en");
 const isBot = (fd: FormData) => text(fd, "company") !== "";
 
 function fieldErrors(error: z.ZodError) {
@@ -37,22 +38,24 @@ function fieldErrors(error: z.ZodError) {
 
 // ---------------------------------------------------------------- shared
 
-const phoneRule = z
-  .string()
-  .min(1, "Fill in your phone number.")
-  .regex(/^[+0-9 ()-]{8,30}$/, "Use a valid number, e.g. +31 6 12345678.");
+const phoneRule = (tr: Dict) =>
+  z
+    .string()
+    .min(1, tr.form.errPhone)
+    .regex(/^[+0-9 ()-]{8,30}$/, tr.form.errPhoneFormat);
 
 const wantsNewsletter = (fd: FormData) => fd.get("newsletter") === "on";
 
 // ---------------------------------------------------------------- trial
 
-const trialSchema = z.object({
-  name: z.string().min(2, "Please fill in your name.").max(80),
-  email: z.email("That email address doesn't look right."),
-  phone: phoneRule,
-  classSlug: z.string().min(1, "Pick a class."),
-  date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "Pick a date."),
-});
+const trialSchema = (tr: Dict) =>
+  z.object({
+    name: z.string().min(2, tr.form.errName).max(80),
+    email: z.email(tr.form.errEmail),
+    phone: phoneRule(tr),
+    classSlug: z.string().min(1, tr.trial.errClass),
+    date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, tr.trial.errDate),
+  });
 
 export async function bookTrial(
   _prev: FormState,
@@ -67,14 +70,17 @@ export async function bookTrial(
   };
   if (isBot(fd)) return { status: "success", message: "Thanks!" };
 
-  const parsed = trialSchema.safeParse(base);
-  const { values: gValues, result: g } = readGuardian(fd);
+  const lang = langOf(fd);
+  const tr = t(lang);
+  const NOT_OPEN = tr.form.notOpen;
+  const parsed = trialSchema(tr).safeParse(base);
+  const { values: gValues, result: g } = readGuardian(fd, tr);
   const values = { ...base, ...gValues };
   const newsletter = wantsNewsletter(fd);
   if (!parsed.success || !g.ok) {
     return {
       status: "error",
-      message: "Check the highlighted fields.",
+      message: tr.form.checkFields,
       fieldErrors: { ...(parsed.success ? {} : fieldErrors(parsed.error)), ...(g.ok ? {} : g.errors) },
       values,
     };
@@ -82,14 +88,14 @@ export async function bookTrial(
   const input = parsed.data;
 
   // Re-check the date live: the form's list can be up to 15 minutes old.
-  const { classes } = await getTrialOptionsNow();
+  const { classes } = await getTrialOptionsNow(lang);
   const cls = classes.find((c) => c.slug === input.classSlug);
   const occ = cls?.dates.find((d) => d.date === input.date && !d.status);
   if (!cls || !occ) {
     return {
       status: "error",
-      message: "That date is full or no longer available. Pick another one.",
-      fieldErrors: { date: "Full or no longer available." },
+      message: tr.trial.full,
+      fieldErrors: { date: tr.trial.fullShort },
       values,
     };
   }
@@ -117,7 +123,7 @@ export async function bookTrial(
       if (error?.code === "23505") {
         return {
           status: "error",
-          message: `You're already booked for ${cls.title} on ${occ.label}.`,
+          message: tr.trial.already(cls.title, occ.label),
           values,
         };
       }
@@ -133,6 +139,7 @@ export async function bookTrial(
       `Newsletter: ${newsletter ? "yes" : "no"}`,
       `Class: ${cls.title}`,
       `Date: ${occ.label}, ${occ.start} – ${occ.end}`,
+      ...(lang === "nl" ? ["Language: Dutch"] : []),
       ...g.lines,
       "",
       `Sent from ${siteUrl}`,
@@ -142,8 +149,8 @@ export async function bookTrial(
       body: lines.join("\n"),
       from: { name: input.name, email: input.email },
       confirmation: {
-        subject: `Your free trial: ${cls.title}, ${occ.label}`,
-        text: `Hi ${input.name},\n\nThanks for signing up for a free trial class:\n\n${cls.title}\n${occ.label}, ${occ.start} – ${occ.end}\n\nSee you there!\n${siteUrl}`,
+        subject: tr.trial.mailSubject(cls.title, occ.label),
+        text: tr.trial.handoffBody(input.name, cls.title, `${occ.label}, ${occ.start} – ${occ.end}`, siteUrl),
       },
     });
     if (done) return { ...done, values };
@@ -170,7 +177,7 @@ export async function bookTrial(
     if (error?.code === "23505") {
       return {
         status: "error",
-        message: `You're already booked for ${cls.title} on ${occ.label}.`,
+        message: tr.trial.already(cls.title, occ.label),
         values,
       };
     }
@@ -178,8 +185,7 @@ export async function bookTrial(
       console.error("[trial] insert failed:", error);
       return {
         status: "error",
-        message:
-          "Something went wrong on our side. Try again, or message us on WhatsApp.",
+        message: tr.form.serverError,
         values,
       };
     }
@@ -192,7 +198,7 @@ export async function bookTrial(
   after(async () => {
     const [{ notificationEmail }, settings] = await Promise.all([
       getBookingSettings(),
-      getSiteSettings(),
+      getSiteSettings(lang),
     ]);
     const a = settings.address;
     const where = [a.street, `${a.postcode} ${a.city}`.trim()]
@@ -202,8 +208,8 @@ export async function bookTrial(
       sendMail({
         to: input.email,
         replyTo: notificationEmail || undefined,
-        subject: `Your free trial: ${cls.title}, ${occ.label}`,
-        text: `Hi ${input.name},\n\nYou're booked for a free trial class:\n\n${cls.title}\n${occ.label}, ${occ.start} – ${occ.end}\n${where}\n\nCome 10 minutes early, wear comfy clothes and clean indoor shoes, bring water. Can't make it? Just reply to this email.\n\nSee you there!\n${settings.name}\n${siteUrl}`,
+        subject: tr.trial.mailSubject(cls.title, occ.label),
+        text: tr.trial.mailBody(input.name, cls.title, `${occ.label}, ${occ.start} – ${occ.end}`, where, settings.name, siteUrl),
       }),
       sendMail({
         to: notificationEmail,
@@ -215,8 +221,8 @@ export async function bookTrial(
         ? sendMail({
             to: g.guardian.email,
             replyTo: notificationEmail || undefined,
-            subject: `Free trial for ${input.name}: ${cls.title}, ${occ.label}`,
-            text: `Hi ${g.guardian.name},\n\nYou signed ${input.name} up for a free trial class:\n\n${cls.title}\n${occ.label}, ${occ.start} – ${occ.end}\n${where}\n\nQuestions? Just reply to this email.\n\n${settings.name}\n${siteUrl}`,
+            subject: tr.trial.guardianSubject(input.name, cls.title, occ.label),
+            text: tr.trial.guardianBody(g.guardian.name, input.name, cls.title, `${occ.label}, ${occ.start} – ${occ.end}`, where, settings.name, siteUrl),
           })
         : null,
     ]);
@@ -227,12 +233,13 @@ export async function bookTrial(
 
 // ---------------------------------------------------------------- regular sign-up
 
-const checkoutSchema = z.object({
-  name: z.string().min(2, "Please fill in your name.").max(80),
-  email: z.email("That email address doesn't look right."),
-  phone: phoneRule,
-  plan: z.string().min(1, "Pick a plan."),
-});
+const checkoutSchema = (tr: Dict) =>
+  z.object({
+    name: z.string().min(2, tr.form.errName).max(80),
+    email: z.email(tr.form.errEmail),
+    phone: phoneRule(tr),
+    plan: z.string().min(1, tr.regular.errPlan),
+  });
 
 export async function startCheckout(
   _prev: FormState,
@@ -248,13 +255,16 @@ export async function startCheckout(
   const picked = fd.getAll("classes").map(String).filter(Boolean);
   if (isBot(fd)) return { status: "success" };
 
-  const parsed = checkoutSchema.safeParse(base);
-  const { values: gValues, result: g } = readGuardian(fd);
+  const lang = langOf(fd);
+  const tr = t(lang);
+  const NOT_OPEN = tr.form.notOpen;
+  const parsed = checkoutSchema(tr).safeParse(base);
+  const { values: gValues, result: g } = readGuardian(fd, tr);
   const values = { ...base, ...gValues };
   if (!parsed.success || !g.ok) {
     return {
       status: "error",
-      message: "Check the highlighted fields.",
+      message: tr.form.checkFields,
       fieldErrors: { ...(parsed.success ? {} : fieldErrors(parsed.error)), ...(g.ok ? {} : g.errors) },
       values,
     };
@@ -262,15 +272,15 @@ export async function startCheckout(
 
   // Price and rules always come from the CMS, never from the form.
   const [plans, { classes }] = await Promise.all([
-    getPricePlans(),
-    getTrialOptionsNow(),
+    getPricePlans(lang),
+    getTrialOptionsNow(lang),
   ]);
   const plan = plans.find((p) => p.sku === parsed.data.plan);
   if (!plan)
     return {
       status: "error",
-      message: "Pick a plan.",
-      fieldErrors: { plan: "Pick a plan." },
+      message: tr.regular.errPlan,
+      fieldErrors: { plan: tr.regular.errPlan },
       values,
     };
 
@@ -278,7 +288,7 @@ export async function startCheckout(
   const chosen = picked.filter((s) => known.has(s));
   const need = classCount(plan.kind, plan.classesPerWeek);
   if (need !== null && chosen.length !== need) {
-    const msg = need === 1 ? "Pick one class." : `Pick ${need} classes.`;
+    const msg = tr.regular.pickErr(need);
     return {
       status: "error",
       message: msg,
@@ -321,6 +331,7 @@ export async function startCheckout(
       `Plan: ${plan.title} (${price})`,
       classLabels.length ? `Classes: ${classLabels.join(", ")}` : null,
       `Newsletter: ${newsletter ? "yes" : "no"}`,
+      ...(lang === "nl" ? ["Language: Dutch"] : []),
       ...g.lines,
       "",
       "Payment: not paid yet. Please send me the payment details.",
@@ -332,8 +343,8 @@ export async function startCheckout(
       body: lines.join("\n"),
       from: { name: parsed.data.name, email: parsed.data.email },
       confirmation: {
-        subject: `Your sign-up: ${plan.title}`,
-        text: `Hi ${parsed.data.name},\n\nThanks for signing up for ${plan.title} (${price})${classLabels.length ? `\nClasses: ${classLabels.join(", ")}` : ""}.\n\nWe'll email you the payment details soon. See you in class!\n${siteUrl}`,
+        subject: tr.regular.mailSubject(plan.title),
+        text: tr.regular.handoffBody(parsed.data.name, plan.title, price, classLabels.join(", "), siteUrl),
       },
     });
     if (done) return { ...done, values };
@@ -342,7 +353,7 @@ export async function startCheckout(
   }
 
   if (plan.kind === "monthly" && fd.get("consent") !== "on") {
-    const msg = "Please confirm the monthly direct debit.";
+    const msg = tr.regular.errConsent;
     return {
       status: "error",
       message: msg,
@@ -359,7 +370,7 @@ export async function startCheckout(
       ...parsed.data,
       classes: chosen,
     });
-    redirect(`/checkout/return?demo=1&plan=${encodeURIComponent(plan.sku)}`);
+    redirect(localizePath(`/checkout/return?demo=1&plan=${encodeURIComponent(plan.sku)}`, lang));
   }
 
   const amountCents = Math.round(plan.price * 100);
@@ -386,7 +397,7 @@ export async function startCheckout(
     console.error("[checkout] order insert failed:", error);
     return {
       status: "error",
-      message: "Something went wrong on our side. Try again in a minute.",
+      message: tr.regular.orderError,
       values,
     };
   }
@@ -406,11 +417,11 @@ export async function startCheckout(
     const payment = await m.payments.create({
       amount: euros(amountCents),
       description:
-        plan.kind === "monthly" ? `${plan.title}, first month` : plan.title,
-      redirectUrl: `${siteUrl}/checkout/return?order=${order.id}`,
+        plan.kind === "monthly" ? tr.regular.firstMonth(plan.title) : plan.title,
+      redirectUrl: `${siteUrl}${localizePath(`/checkout/return?order=${order.id}`, lang)}`,
       webhookUrl,
       method: PaymentMethod.ideal,
-      locale: Locale.en_US,
+      locale: lang === "nl" ? Locale.nl_NL : Locale.en_US,
       ...(customerId ? { customerId, sequenceType: SequenceType.first } : {}),
       metadata: { orderId: order.id },
     });
@@ -430,7 +441,7 @@ export async function startCheckout(
   if (!checkoutUrl) {
     return {
       status: "error",
-      message: "We couldn't start the payment. Try again in a minute.",
+      message: tr.regular.paymentError,
       values,
     };
   }

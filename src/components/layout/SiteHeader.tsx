@@ -8,6 +8,9 @@ import { Burger } from "./Burger";
 import { Logo } from "./Logo";
 import { MENU_EVENT } from "@/components/motion/Motion";
 import { MenuOverlay } from "./MenuOverlay";
+import { LangSwitch } from "./LangSwitch";
+import { stripLang } from "@/i18n/config";
+import { useT } from "@/i18n/client";
 
 const MENU_ID = "site-menu";
 
@@ -44,7 +47,8 @@ function InlineLinks({
 
 export function SiteHeader({ settings }: { settings: SiteSettings }) {
   const pathname = usePathname();
-  const isHome = pathname === "/";
+  const isHome = stripLang(pathname) === "/";
+  const tr = useT();
   const [open, setOpen] = useState(false);
   const burgerRef = useRef<HTMLButtonElement>(null);
   const overlayRef = useRef<HTMLDivElement>(null);
@@ -123,7 +127,7 @@ export function SiteHeader({ settings }: { settings: SiteSettings }) {
         href="#main"
         className="t-label sr-only z-[60] bg-sky px-4 py-3 text-ground focus:not-sr-only focus:fixed focus:left-4 focus:top-4"
       >
-        Skip to content
+        {tr.nav.skip}
       </a>
 
       <header
@@ -132,7 +136,7 @@ export function SiteHeader({ settings }: { settings: SiteSettings }) {
         } ${solid && !open ? "bg-ground/80 backdrop-blur-md" : "bg-transparent"}`}
       >
         {settings.announcement && !open ? (
-          <div role="region" aria-label="Announcement" className="flex h-[var(--announce-h)] items-center justify-center bg-sky px-gutter text-ground">
+          <div role="region" aria-label={tr.nav.announcement} className="flex h-[var(--announce-h)] items-center justify-center bg-sky px-gutter text-ground">
             <p className="line-clamp-2 text-center text-xs leading-[1.35] tracking-[0.06em] md:text-[13px]">
               {settings.announcement.text}
               {settings.announcement.link ? (
@@ -182,6 +186,7 @@ export function SiteHeader({ settings }: { settings: SiteSettings }) {
                 className="flex gap-5 text-xs md:hidden"
               />
             )}
+            <LangSwitch hidden={open} />
             <Burger
               ref={burgerRef}
               open={open}

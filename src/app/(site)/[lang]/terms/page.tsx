@@ -4,10 +4,10 @@ import { getLegalPage } from "@/lib/content";
 import { pageMetadata } from "@/lib/seo";
 
 export async function generateMetadata(): Promise<Metadata> {
-  return pageMetadata((await getLegalPage("termsPage", "Terms")).seo, "/terms");
+  return pageMetadata((await getLegalPage("termsPage")).seo, "/terms");
 }
 
 export default async function Page() {
-  const p = await getLegalPage("termsPage", "Terms");
+  const p = await getLegalPage("termsPage");
   return <LegalPage title={p.header.title} script={p.header.script} intro={p.header.intro} updated={p.updated} sections={p.sections} />;
 }

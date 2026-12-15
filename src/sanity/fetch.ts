@@ -2,6 +2,9 @@ import { evaluate, parse } from "groq-js";
 import { cacheLife, cacheTag } from "next/cache";
 import { seedDocuments } from "@/content/seed";
 import { client } from "./client";
+import { withDutch } from "@/i18n/translate";
+
+const seedDataset = withDutch(seedDocuments as Record<string, unknown>[]);
 
 type FetchArgs = {
   query: string;
@@ -32,6 +35,6 @@ export async function sanityFetch<T>({ query, params = {}, tags }: FetchArgs): P
   if (client) {
     return client.fetch<T>(query, params);
   }
-  const result = await evaluate(parse(query, { params }), { dataset: seedDocuments, params });
+  const result = await evaluate(parse(query, { params }), { dataset: seedDataset, params });
   return (await result.get()) as T;
 }

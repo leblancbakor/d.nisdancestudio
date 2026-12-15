@@ -20,25 +20,27 @@ import { getTikTokVideos } from "@/lib/tiktok";
 import { getInstagramPosts } from "@/lib/instagram";
 import { pageMetadata } from "@/lib/seo";
 import type { Metadata } from "next";
+import { getI18n, getLang } from "@/i18n/server";
 
 export async function generateMetadata(): Promise<Metadata> {
-  const [s, home] = await Promise.all([getSiteSettings(), getHomePage()]);
+  const [s, home, { tr }] = await Promise.all([getSiteSettings(), getHomePage(), getI18n()]);
   const city = s.address.city || "Leeuwarden";
   return pageMetadata(
-    { title: home.seoTitle || `${s.name} | Dance classes in ${city}`, description: home.seoDescription || undefined },
+    { title: home.seoTitle || tr.seo.homeTitle(s.name, city), description: home.seoDescription || undefined },
     "/",
     { absoluteTitle: true },
   );
 }
 
 export default async function Home() {
+  const lang = await getLang();
   const [settings, home, classes, schedule, plans, agenda] = await Promise.all([
     getSiteSettings(),
     getHomePage(),
     getClasses(),
     getSchedule(),
     getPricePlans(),
-    getAgenda(),
+    getAgenda(lang),
   ]);
   const { sections } = home;
   const [posts, tiktok] = await Promise.all([getInstagramPosts(), getTikTokVideos(home.tiktokVideos)]);

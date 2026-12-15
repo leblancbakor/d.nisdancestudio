@@ -3,7 +3,7 @@ import { defineQuery } from "next-sanity";
 const image = `{ ..., "alt": coalesce(alt, ""), "dimensions": asset->metadata.dimensions, "lqip": asset->metadata.lqip }`;
 const linkFields = `{ label, shortLabel, href, accent }`;
 
-export const SETTINGS_QUERY = defineQuery(`*[_id == "siteSettings"][0]{
+export const SETTINGS_QUERY = defineQuery(`*[_id == $id][0]{
   name, logoLines, logoLineSpacing, tagline, slogan, scheduleSummary, seoDescription,
   "logoUrl": logo.asset->url,
   address, kvk, social,
@@ -27,26 +27,26 @@ export const CLASSES_QUERY = defineQuery(`*[_type == "danceClass"] | order(order
   _id, title, shortTitle, "slug": slug.current, level, levelLabel, tagline, description,
   image${image},
   "previewUrl": previewVideo.asset->url,
-  playlist,
+  playlist, nl,
   "slots": *[_type == "scheduleSlot" && active != false && references(^._id)] | order(weekday asc, start asc){ weekday, start, end }
 }`);
 
 export const SCHEDULE_QUERY = defineQuery(`*[_type == "scheduleSlot" && active != false] | order(weekday asc, start asc){
   _id, weekday, start, end,
-  "danceClass": danceClass->{ _id, title, shortTitle, "slug": slug.current, levelLabel }
+  "danceClass": danceClass->{ _id, title, shortTitle, "slug": slug.current, levelLabel, nl }
 }`);
 
 export const PRICES_QUERY = defineQuery(`*[_type == "pricePlan"] | order(order asc){
   _id, title, "sku": sku.current, kind, price, unitLabel, unitShort, subtitle, description,
-  classesPerWeek, credits, validityMonths, highlight, highlightLabel, ctaLabel
+  classesPerWeek, credits, validityMonths, highlight, highlightLabel, ctaLabel, nl
 }`);
 
 export const EVENTS_QUERY = defineQuery(`*[_type == "event"] | order(start asc){
-  _id, title, "slug": slug.current, type, googleEventId, start, end, host, venue, summary, price, ticketUrl,
+  _id, title, "slug": slug.current, type, googleEventId, start, end, host, venue, summary, price, ticketUrl, nl,
   image${image}
 }`);
 
-const person = `{ name, role, label, "slug": slug.current, portrait${image}, bio }`;
+const person = `{ name, role, label, "slug": slug.current, portrait${image}, bio, nl }`;
 
 // Page singletons share one query: every field, with people and images resolved.
 export const PAGE_QUERY = defineQuery(`*[_id == $id][0]{
@@ -67,7 +67,7 @@ export const PAGE_QUERY = defineQuery(`*[_id == $id][0]{
   "steps": steps[]{ ..., image${image} }
 }`);
 
-export const HOME_QUERY = defineQuery(`*[_id == "homePage"][0]{
+export const HOME_QUERY = defineQuery(`*[_id == $id][0]{
   heroScript,
   heroCta { heading, primary${linkFields}, secondary${linkFields} },
   ticker,

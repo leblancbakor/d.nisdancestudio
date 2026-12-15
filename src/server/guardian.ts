@@ -1,5 +1,6 @@
 import "server-only";
 import { z } from "zod";
+import type { Dict } from "@/i18n/dict";
 import { ADULT_AGE, ageOn, isIsoDate } from "@/lib/age";
 import { studioDate } from "@/lib/time";
 
@@ -8,17 +9,16 @@ import { studioDate } from "@/lib/time";
  * regular sign-up actions; field names match GuardianFields.tsx, columns match
  * supabase/migrations/0005_guardians.sql.
  */
-const phone = z
-  .string()
-  .min(1, "Fill in their phone number.")
-  .regex(/^[+0-9 ()-]{8,30}$/, "Use a valid number, e.g. +31 6 12345678.");
-
-const guardianSchema = z.object({
-  guardianName: z.string().min(2, "Fill in their name.").max(80),
-  guardianEmail: z.email("That email address doesn't look right."),
-  guardianPhone: phone,
-  guardianConsent: z.literal("on", { error: "A parent or guardian has to give permission." }),
-});
+const guardianSchema = (tr: Dict) =>
+  z.object({
+    guardianName: z.string().min(2, tr.age.errGName).max(80),
+    guardianEmail: z.email(tr.form.errEmail),
+    guardianPhone: z
+      .string()
+      .min(1, tr.age.errGPhone)
+      .regex(/^[+0-9 ()-]{8,30}$/, tr.form.errPhoneFormat),
+    guardianConsent: z.literal("on", { error: tr.age.errConsent }),
+  });
 
 /** Columns added by 0005 and 0006; insertCompat drops any the database doesn't have yet. */
 export const GUARDIAN_COLUMNS = ["dob", "is_minor", "guardian_name", "guardian_email", "guardian_phone", "guardian_consent_at"];
@@ -41,7 +41,7 @@ const dobLabel = (dob: string) =>
  * Date of birth for every sign-up; under 18 (on the day of signing up, studio
  * time) also needs a parent or guardian with their permission.
  */
-export function readGuardian(fd: FormData): { values: Record<string, string>; result: Ok | Err } {
+export function readGuardian(fd: FormData, tr: Dict): { values: Record<string, string>; result: Ok | Err } {
   const get = (k: string) => String(fd.get(k) ?? "").trim();
   const values = {
     dob: get("dob"),
@@ -52,9 +52,9 @@ export function readGuardian(fd: FormData): { values: Record<string, string>; re
   };
 
   const today = studioDate(new Date());
-  if (!values.dob) return { values, result: { ok: false, errors: { dob: "Fill in your date of birth." } } };
+  if (!values.dob) return { values, result: { ok: false, errors: { dob: tr.age.errDob } } };
   if (!isIsoDate(values.dob) || values.dob > today || values.dob < "1920-01-01") {
-    return { values, result: { ok: false, errors: { dob: "That date doesn't look right." } } };
+    return { values, result: { ok: false, errors: { dob: tr.age.errDobInvalid } } };
   }
   const age = ageOn(values.dob, today);
   const dobLine = `Date of birth: ${dobLabel(values.dob)} (${age})`;
@@ -63,7 +63,7 @@ export function readGuardian(fd: FormData): { values: Record<string, string>; re
     return { values, result: { ok: true, minor: false, columns: { dob: values.dob, is_minor: false }, lines: [dobLine], guardian: null } };
   }
 
-  const parsed = guardianSchema.safeParse(values);
+  const parsed = guardianSchema(tr).safeParse(values);
   if (!parsed.success) {
     const errors: Record<string, string> = {};
     for (const issue of parsed.error.issues) errors[String(issue.path[0])] ??= issue.message;

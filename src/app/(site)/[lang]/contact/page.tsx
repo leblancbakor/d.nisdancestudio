@@ -3,6 +3,7 @@ import { ContactForm } from "@/components/forms/ContactForm";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { getContactPage, getSiteSettings } from "@/lib/content";
 import { pageMetadata } from "@/lib/seo";
+import { getI18n } from "@/i18n/server";
 
 export async function generateMetadata(): Promise<Metadata> {
   return pageMetadata((await getContactPage()).seo, "/contact");
@@ -28,13 +29,13 @@ function Row({ label, value, href }: { label: string; value: string; href: strin
 }
 
 export default async function ContactPage() {
-  const [page, settings] = await Promise.all([getContactPage(), getSiteSettings()]);
+  const [page, settings, { tr }] = await Promise.all([getContactPage(), getSiteSettings(), getI18n()]);
   const { address: a, social: s, scheduleSummary } = settings;
   const mapsUrl = a.mapsUrl || `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${a.street} ${a.postcode} ${a.city}`)}`;
 
   const direct = [
-    s.whatsapp ? { label: "WhatsApp", value: s.whatsappNumber || "Open chat", href: s.whatsapp } : null,
-    s.email ? { label: "Email", value: s.email, href: `mailto:${s.email}` } : null,
+    s.whatsapp ? { label: "WhatsApp", value: s.whatsappNumber || tr.contact.openChat, href: s.whatsapp } : null,
+    s.email ? { label: tr.form.email, value: s.email, href: `mailto:${s.email}` } : null,
   ].filter((x): x is { label: string; value: string; href: string } => !!x);
 
   const socials = [
@@ -58,7 +59,7 @@ export default async function ContactPage() {
 
         <div className="flex flex-col gap-8 md:gap-10">
           <div className="flex flex-col gap-2.5 border-t border-sky pt-6 md:gap-3 md:pt-7">
-            <h2 className="text-xs tracking-[0.12em] text-sky">Studio</h2>
+            <h2 className="text-xs tracking-[0.12em] text-sky">{tr.contact.studio}</h2>
             <address className="text-base not-italic leading-[1.6]">
               {a.street}
               <br />
@@ -68,19 +69,19 @@ export default async function ContactPage() {
           </div>
           {direct.length ? (
             <div className="flex flex-col gap-1.5 border-t border-hairline pt-6 md:pt-7">
-              <h2 className="mb-1 text-xs tracking-[0.12em] text-sky">Direct</h2>
+              <h2 className="mb-1 text-xs tracking-[0.12em] text-sky">{tr.contact.direct}</h2>
               <ul>{direct.map((d) => <Row key={d.label} {...d} />)}</ul>
             </div>
           ) : null}
           {socials.length ? (
             <div className="flex flex-col gap-1.5 border-t border-hairline pt-6 md:pt-7">
-              <h2 className="mb-1 text-xs tracking-[0.12em] text-sky">Social</h2>
+              <h2 className="mb-1 text-xs tracking-[0.12em] text-sky">{tr.contact.social}</h2>
               <ul>
                 {socials.map((d) => <Row key={d.label} {...d} />)}
                 {!s.spotify ? (
                   <li className="flex min-h-11 items-center justify-between text-base text-white/50">
                     <span>Spotify</span>
-                    <span>Coming soon</span>
+                    <span>{tr.contact.comingSoon}</span>
                   </li>
                 ) : (
                   <Row label="Spotify" value="Playlist" href={s.spotify} />
@@ -105,12 +106,12 @@ export default async function ContactPage() {
           </span>
         ) : null}
         <div className="relative flex flex-col gap-2.5 md:gap-3">
-          <p className="text-xs tracking-[0.12em] text-sky">Find us</p>
+          <p className="text-xs tracking-[0.12em] text-sky">{tr.contact.findUs}</p>
           <h2 id="map-title" className="t-display text-2xl leading-[1.05] md:text-[40px]">
             {page.mapHeading}
           </h2>
           <a href={mapsUrl} target="_blank" rel="noopener noreferrer" className="link-underline self-start">
-            Open in Google Maps
+            {tr.contact.openMaps}
           </a>
         </div>
       </section>
