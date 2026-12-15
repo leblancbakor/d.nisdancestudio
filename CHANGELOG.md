@@ -5,6 +5,7 @@ Every change to the site, newest first. The full detail of each change is in the
 
 ## 2026-12-15
 
+- **Design log:** new `DESIGN-LOG.md` with every visual change and the concepts behind it (screenshots in `docs/design/`), starting with what we still had from earlier rounds. New concepts and design changes get an entry there too.
 - **Dutch version (branch `dutch-version`):** the whole site in Dutch under `/nl` (`/nl/classes`, …); English stays at the plain addresses.
   - **Switch:** "EN / NL" in the header goes to the same page in the other language and remembers the choice.
   - **Suggestion bar:** visitors whose browser is set to Dutch get a one-time bar on English pages ("Deze site is ook in het Nederlands"). It never redirects by itself.

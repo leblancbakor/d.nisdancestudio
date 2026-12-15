@@ -1,0 +1,115 @@
+# Design log
+
+How the look and feel of dnisdancestudio.nl changes over time. Each entry has
+the concepts we compared, what we picked and why, with screenshots in
+[`docs/design/`](docs/design). Code changes are in [CHANGELOG.md](CHANGELOG.md).
+
+Status: **Live** (on the site) · **Branch** (built, not merged) · **Parked** (decided to wait) · **Open** (concepts, no choice yet)
+
+---
+
+## 2026-12-15 · Form dropdowns · Open
+
+The class, date and plan dropdowns are the browser's plain select boxes. Three directions:
+
+| A · Custom dropdown | B · Tap to pick (no dropdowns) | C · List, then summary |
+| --- | --- | --- |
+| ![](docs/design/2026-12-15-dropdown-a.jpg) | ![](docs/design/2026-12-15-dropdown-b.jpg) | ![](docs/design/2026-12-15-dropdown-c.jpg) |
+| Same layout as now, but our own styled list with extra info per option (spots left, closed days). | Classes as tiles, dates as big date blocks in a swipeable row. Fewest taps on a phone. | The chosen class collapses into a summary; dates as a list with times. Calm and clear. |
+
+## 2026-12-15 · Dutch version · Branch `dutch-version`
+
+Whole site in Dutch under `/nl`. Picked **A + C** from three switch concepts:
+an "EN / NL" switch in the header, plus a one-time suggestion bar for visitors
+whose browser is set to Dutch (never an automatic redirect). Rejected: the switch
+only inside the menu (too hidden).
+
+| Header switch | Suggestion bar, phone | Suggestion bar, desktop |
+| --- | --- | --- |
+| ![](docs/design/2026-12-15-dutch-home.jpg) | ![](docs/design/2026-12-15-dutch-suggest-mobile.jpg) | ![](docs/design/2026-12-15-dutch-suggest-desktop.jpg) |
+
+## 2026-12-15 · Under-18 sign-ups · Live
+
+Age choice as two big buttons; "Under 18" opens the parent or guardian fields
+with a blue line on the left so it reads as one block. Admin got an "Under 18" tab.
+
+| Form | Admin |
+| --- | --- |
+| ![](docs/design/2026-12-15-under18-form.jpg) | ![](docs/design/2026-12-15-under18-admin.jpg) |
+
+## 2026-12-15 · Music (Spotify) · Live
+
+Three concepts: A Spotify's own player, B a cover grid like the Instagram grid,
+C genre tags per class. Picked **A** (fully automatic: edit the playlist in
+Spotify and the site follows). Only one player plays at a time. Known limit:
+Spotify shows its own "Get Spotify" banner to visitors who aren't logged in.
+
+| Community | Classes |
+| --- | --- |
+| ![](docs/design/2026-12-15-spotify-community.jpg) | ![](docs/design/2026-12-15-spotify-classes.jpg) |
+
+## 2026-12-15 · SEO details · Live
+
+Every image has alt text; the home page heading reads "D.NIS Dance Studio · Dance
+classes in Leeuwarden" for Google while looking the same on screen.
+
+## 2026-12-14 · KvK number in the footer · Live
+
+![](docs/design/2026-12-14-footer-kvk.jpg)
+
+## 2026-12-07 · Menu socials · Live
+
+YouTube replaced by Spotify in the full-screen menu.
+
+## 2026-12-05 · Hero fade into the page · Live
+
+The hero photo/video ended in a hard line. Four concepts compared with the original:
+
+| Original | A · Long fade | B · Short fade | C | D |
+| --- | --- | --- | --- | --- |
+| ![](docs/design/2026-12-05-hero-blend-none.jpg) | ![](docs/design/2026-12-05-hero-blend-a.jpg) | ![](docs/design/2026-12-05-hero-blend-b.jpg) | ![](docs/design/2026-12-05-hero-blend-c.jpg) | ![](docs/design/2026-12-05-hero-blend-d.jpg) |
+
+Tried **B** first, then settled on **A, the long fade** (the hero melts into the black over half its height).
+
+![Final](docs/design/2026-12-05-hero-final.jpg)
+
+## 2026-12-04 · Sign-up: one choice instead of two forms · Live
+
+Two sign-up forms next to each other were confusing. Three concepts; picked **C:
+choice cards** (free trial or regular classes), with the class times beside the form on desktop.
+
+| Before | A | B | C | Final (C) |
+| --- | --- | --- | --- | --- |
+| ![](docs/design/2026-12-04-signup-current.jpg) | ![](docs/design/2026-12-04-signup-concept-a.jpg) | ![](docs/design/2026-12-04-signup-concept-b.jpg) | ![](docs/design/2026-12-04-signup-concept-c.jpg) | ![](docs/design/2026-12-04-signup-final-c.jpg) |
+
+## 2026-12-04 · About page in two columns (desktop) · Parked (branch `about-two-columns`)
+
+Intro and founder bio side by side on large screens. Waiting for the final texts.
+
+| Intro, before / after | Founder, before / after |
+| --- | --- |
+| ![](docs/design/2026-12-04-about-intro-compare.jpg) | ![](docs/design/2026-12-04-about-founder-compare.jpg) |
+
+## 2026-12-04 · Smaller fixes · Live
+
+- **Menu** fits every screen height, including 1366×768 laptops.
+- **"No classes" box** on the agenda for holidays.
+- **Visitor statistics** tab in the admin.
+
+| Menu at 1366×768 | Closed days on the agenda | Visitor stats |
+| --- | --- | --- |
+| ![](docs/design/2026-12-04-menu-1366.jpg) | ![](docs/design/2026-12-04-agenda-closed.jpg) | ![](docs/design/2026-12-04-admin-stats.jpg) |
+
+## 2026-12-03 · Book us page and announcement bar · Live
+
+A page for festivals, workshops and shows, and a blue announcement bar (e.g. Christmas break) set in Sanity.
+
+| Book us | Announcement bar |
+| --- | --- |
+| ![](docs/design/2026-12-03-book-us.jpg) | ![](docs/design/2026-12-03-announcement.jpg) |
+
+## Earlier (no screenshots kept)
+
+- Sticky header that hides while scrolling down and returns when scrolling up; "back to top" button.
+- No visible page scrollbar; text can't be accidentally selected while swiping.
+- Full DDS logo as favicon (192×192, for Google).
