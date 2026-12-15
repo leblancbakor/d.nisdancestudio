@@ -56,10 +56,19 @@ narrower; tablets and phones keep one column. The intro text stays one column
 | --- | --- |
 | ![](docs/design/2026-12-15-about-founder-columns-1440.jpg) | ![](docs/design/2026-12-15-about-founder-columns-1920.jpg) |
 
-## 2026-12-15 · Under-18 sign-ups · Live
+## 2026-12-15 · Date of birth instead of age buttons · Live
 
-Age choice as two big buttons; "Under 18" opens the parent or guardian fields
-with a blue line on the left so it reads as one block. Admin got an "Under 18" tab.
+Dinan wants everyone's date of birth. The two age buttons are replaced by a date of
+birth field; a date under 18 opens the parent or guardian block by itself. The admin
+shows "Born 20 Jun 2011 · 15" on each booking.
+
+![](docs/design/2026-12-15-dob-guardian-form.jpg)
+
+## 2026-12-15 · Under-18 sign-ups · Live (first version)
+
+First version: age choice as two big buttons ("18 or older" / "Under 18"), later
+replaced by date of birth (above). The parent or guardian fields have a blue line
+on the left so they read as one block. Admin got an "Under 18" tab.
 
 | Form | Admin |
 | --- | --- |
@@ -80,6 +89,10 @@ Spotify shows its own "Get Spotify" banner to visitors who aren't logged in.
 
 Every image has alt text; the home page heading reads "D.NIS Dance Studio · Dance
 classes in Leeuwarden" for Google while looking the same on screen.
+
+## 2026-12-15 · Contact page socials · Live
+
+YouTube removed from the Contact page (the menu already swapped it for Spotify on 7 Dec).
 
 ## 2026-12-14 · KvK number in the footer · Live
 
