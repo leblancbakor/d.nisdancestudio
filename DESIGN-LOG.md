@@ -28,6 +28,17 @@ only inside the menu (too hidden).
 | --- | --- | --- |
 | ![](docs/design/2026-12-15-dutch-home.jpg) | ![](docs/design/2026-12-15-dutch-suggest-mobile.jpg) | ![](docs/design/2026-12-15-dutch-suggest-desktop.jpg) |
 
+## 2026-12-15 · Founder bio in two columns (desktop) · Live
+
+With the real bio (five paragraphs) the text ran far past the photo. On large
+screens the bio now flows over two columns and the photo column is a bit
+narrower; tablets and phones keep one column. The intro text stays one column
+(the earlier concept put both in columns).
+
+| Before (top) / after (bottom), 1440 wide | 1920 wide |
+| --- | --- |
+| ![](docs/design/2026-12-15-about-founder-columns-1440.jpg) | ![](docs/design/2026-12-15-about-founder-columns-1920.jpg) |
+
 ## 2026-12-15 · Under-18 sign-ups · Live
 
 Age choice as two big buttons; "Under 18" opens the parent or guardian fields
@@ -82,9 +93,9 @@ choice cards** (free trial or regular classes), with the class times beside the 
 | --- | --- | --- | --- | --- |
 | ![](docs/design/2026-12-04-signup-current.jpg) | ![](docs/design/2026-12-04-signup-concept-a.jpg) | ![](docs/design/2026-12-04-signup-concept-b.jpg) | ![](docs/design/2026-12-04-signup-concept-c.jpg) | ![](docs/design/2026-12-04-signup-final-c.jpg) |
 
-## 2026-12-04 · About page in two columns (desktop) · Parked (branch `about-two-columns`)
+## 2026-12-04 · About page in two columns (desktop) · Partly live
 
-Intro and founder bio side by side on large screens. Waiting for the final texts.
+First concept: intro and founder bio in columns. On 15 Dec only the founder bio went live (see above); the intro stays one column.
 
 | Intro, before / after | Founder, before / after |
 | --- | --- |

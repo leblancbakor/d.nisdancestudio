@@ -57,7 +57,7 @@ export default async function AboutPage() {
       {page.founder ? (
         <section
           aria-labelledby="founder-title"
-          className="on-blue flex flex-col gap-5 bg-brand-blue px-gutter py-16 md:grid md:grid-cols-[5fr_7fr] md:items-center md:gap-20 md:px-gutter-lg md:py-[120px]"
+          className="on-blue flex flex-col gap-5 bg-brand-blue px-gutter py-16 md:grid md:grid-cols-[5fr_7fr] md:items-center md:gap-20 md:px-gutter-lg md:py-[120px] lg:grid-cols-[4fr_8fr] lg:gap-16"
         >
           <div data-parallax="0.85" className="relative h-[440px] overflow-hidden bg-ground md:h-[clamp(480px,44vw,640px)]">
             <CmsImage image={page.founder.portrait} sizes="(min-width: 768px) 40vw, 100vw" position="50% 20%" />
@@ -67,7 +67,8 @@ export default async function AboutPage() {
             <h2 id="founder-title" className="t-display text-[38px] leading-[0.98] md:text-[clamp(48px,4.4vw,64px)] md:leading-[0.95] md:tracking-[-0.03em]">
               {page.founder.name}
             </h2>
-            <div className="flex max-w-[560px] flex-col gap-3 text-[15px] leading-[1.55] text-white/85 md:gap-4 md:text-base md:leading-[1.6]">
+            {/* Bio in two text columns on desktop; one column on phones and tablets. */}
+            <div className="flex max-w-[560px] flex-col gap-3 text-[15px] leading-[1.55] text-white/85 md:gap-4 md:text-base md:leading-[1.6] lg:block lg:max-w-none lg:columns-2 lg:gap-x-10 lg:[&>p]:mb-4 lg:[&>p:last-child]:mb-0">
               {page.founder.bio.map((p, i) => (
                 <p key={i}><Rich text={p} /></p>
               ))}

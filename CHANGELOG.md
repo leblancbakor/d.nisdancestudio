@@ -5,6 +5,7 @@ Every change to the site, newest first. The full detail of each change is in the
 
 ## 2026-12-15
 
+- **About, founder bio:** two text columns on desktop (photo column slightly narrower); tablets and phones unchanged. Intro text stays one column.
 - **Design log:** new `DESIGN-LOG.md` with every visual change and the concepts behind it (screenshots in `docs/design/`), starting with what we still had from earlier rounds. New concepts and design changes get an entry there too.
 - **SEO, alt texts:** every image now has alt text. The alt filled in Sanity wins; when it's empty the site uses a descriptive default (e.g. "K-pop dance class at D.NIS Dance Studio in Leeuwarden"). Class cards, Instagram and TikTok thumbnails, opportunity and Book us tiles, the logo and the menu background no longer have empty alts.
 - **SEO, home h1:** reads "D.NIS Dance Studio · Dance classes in Leeuwarden" (was "D.NISDANCESTUDIO", the logo lines without spaces). Looks the same on screen.
