@@ -3,6 +3,10 @@
 Every change to the site, newest first. The full detail of each change is in the
 [commit history](https://github.com/leblancbakor/d.nisdancestudio/commits/main).
 
+## 2026-12-16
+
+- **Sanity, Dutch copies:** "Link to" and "Light-blue accent" are hidden on Dutch copies (links always come from the English page), and required fields in buttons, cards and lists no longer show red there; an empty Dutch field just shows the English text.
+
 ## 2026-12-15
 
 - **Form animations:** dropdowns fade and slide open/closed, the chosen tick pops in; class picking is now tappable rows with an animated tick; trial/regular choice cards press in and the chosen form eases in; the parent or guardian block eases in. Off with reduced motion.

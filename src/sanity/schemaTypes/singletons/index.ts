@@ -4,14 +4,7 @@ import { HomeIcon } from "@sanity/icons/Home";
 import { defineArrayMember, defineField, defineType } from "sanity";
 import { noEmDash } from "../objects";
 
-/**
- * Required on the English documents only: a Dutch copy ("…-nl") takes its
- * photos and settings from the English one, so it may leave them empty.
- */
-const isDutchCopy = (id?: string) => (id ?? "").replace(/^drafts\./, "").endsWith("-nl");
-// eslint-disable-next-line @typescript-eslint/no-explicit-any -- works for every Rule type
-const requiredInEnglish = <R extends { custom: (fn: (v: unknown, ctx: any) => true | string) => R }>(r: R): R =>
-  r.custom((v, ctx) => (isDutchCopy(ctx.document?._id) || (v !== undefined && v !== null && v !== "") ? true : "Required"));
+import { requiredInEnglish } from "../dutch";
 
 const links = (name: string, title: string, description?: string) =>
   defineField({ name, title, description, type: "array", of: [defineArrayMember({ type: "link" })] });
